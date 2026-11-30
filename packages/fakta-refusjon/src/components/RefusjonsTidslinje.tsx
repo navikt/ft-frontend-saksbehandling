@@ -1,6 +1,6 @@
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
 
-import { Buildings3Icon, PersonPencilFillIcon } from '@navikt/aksel-icons';
+import { Buildings3Icon, PersonPencilFillIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, HStack, Spacer, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
@@ -47,13 +47,7 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
                 end={dayjs(p.tom).toDate()}
                 status={utledUtfallsFarge(p.utfall)}
                 onSelectPeriod={() => onSelectAndel(andelIndex)}
-                icon={
-                  p.kilde === 'SAKSBEHANDLER' ? (
-                    <PersonPencilFillIcon
-                      title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })}
-                    />
-                  ) : undefined
-                }
+                icon={utledPeriodeIkon(p, intl)}
               >
                 <VStack gap="space-8">
                   <LabeledValue
@@ -77,6 +71,16 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
       </Timeline>
     </Box>
   );
+};
+
+const utledPeriodeIkon = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number], intl: IntlShape) => {
+  if (periode.utfall === 'AVSLÅTT') {
+    return <XMarkOctagonIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
+  }
+  if (periode.kilde === 'SAKSBEHANDLER') {
+    return <PersonPencilFillIcon title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })} />;
+  }
+  return undefined;
 };
 
 const utledUtfallsFarge = (utfall?: 'INNVILGET' | 'AVSLÅTT' | 'REDUSERT') => {
