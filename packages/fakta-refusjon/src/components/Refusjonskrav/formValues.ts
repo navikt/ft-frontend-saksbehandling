@@ -1,5 +1,4 @@
-import type { UtfallÅrsak } from '../../types/aksjonspunkt';
-import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
+import type { RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
 
 export type OverstyrRefusjonFormValues = {
   erOverstyring: boolean;
@@ -24,5 +23,5 @@ type RefusjonPeriode = Omit<RefusjonsperiodeDto, 'refusjonPrMnd' | 'tom'> & {
   opprinneligFom?: string;
   tom?: string;
   refusjonPrMnd: number | string | null | undefined;
-  overstyringsÅrsak?: UtfallÅrsak;
+  overstyringsÅrsak?: RefusjonUtfallÅrsak;
 };

@@ -5,9 +5,9 @@
   "RefusjonsTidslinje.Periode": "Periode",
   "RefusjonsTidslinje.AvslåttEtterFrist": "Refusjonskravet er avslått fordi det ble sendt inn etter fristen. Pengene utbetales direkte til bruker.",
   "RefusjonskravForm.Årsak": "Årsak til overstyring",
-  "RefusjonskravForm.Årsak.KONKURS": "Konkurs",
+  "RefusjonskravForm.Årsak.IKKE_INNENFOR_FRIST": "Ikke innenfor fristen",
   "RefusjonskravForm.Årsak.UTMELDT": "Utmeldt",
-  "RefusjonskravForm.Årsak.AVTALT_MED_ARBEIDSGIVER": "Avtalt med arbeidsgiver",
+  "RefusjonskravForm.Årsak.ALLEREDE_DIREKTE_UTBETALT": "Allerede utbetalt direkte",
   "RefusjonskravForm.RefusjonsbeløpPrMnd": "Refusjonsbeløp per måned",
   "RefusjonskravForm.OverlappendeKrav": "Refusjonskrav fra ulike kilder overlapper for samme arbeidsgiver. Avklar hvilke perioder som skal gjelde før du sender inn.",
 
