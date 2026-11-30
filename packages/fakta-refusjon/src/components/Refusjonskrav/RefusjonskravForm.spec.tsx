@@ -163,10 +163,10 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].perioder).toEqual([
-      { fom: '2025-01-01', tom: '2025-03-31', refusjonsbeløpPrMnd: 0, utfallÅrsak: undefined },
-      { fom: '2025-04-01', tom: '2025-04-30', refusjonsbeløpPrMnd: 35000, utfallÅrsak: undefined },
-      { fom: '2025-05-01', tom: '2025-06-30', refusjonsbeløpPrMnd: 10000, utfallÅrsak: undefined },
+    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+      { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 0, utfallÅrsak: undefined },
+      { fom: '2025-04-01', tom: '2025-04-30', refusjonPrMnd: 35000, utfallÅrsak: undefined },
+      { fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000, utfallÅrsak: undefined },
     ]);
   });
 
@@ -266,7 +266,7 @@ describe('RefusjonskravForm', () => {
     },
     {
       endring: 'lagt til årsak på avslått periode',
-      endre: perioder => [{ ...perioder[0], overstyringsÅrsak: 'KONKURS' }, perioder[1]],
+      endre: perioder => [{ ...perioder[0], overstyringsÅrsak: 'UTMELDT' }, perioder[1]],
     },
   ] satisfies {
     endring: string;
