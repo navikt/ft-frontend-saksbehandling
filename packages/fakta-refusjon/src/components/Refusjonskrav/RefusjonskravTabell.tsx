@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { HourglassBottomFilledIcon } from '@navikt/aksel-icons';
+import { BriefcaseClockIcon, HourglassBottomFilledIcon } from '@navikt/aksel-icons';
 import { Button, Table, Tag, VStack } from '@navikt/ds-react';
 
 import { BeløpLabel, DateLabel, NoWrap, PeriodLabel } from '@navikt/ft-ui-komponenter';
@@ -97,6 +97,11 @@ export const RefusjonskravTabell = ({
                 {andel.kilde === 'SAKSBEHANDLER' && (
                   <Tag size="small" variant="moderate" data-color="warning">
                     <FormattedMessage id="RefusjonskravTabell.Overstyrt" />
+                  </Tag>
+                )}
+                {andel.erTilkommetAndel && (
+                  <Tag size="small" variant="moderate" data-color="info" icon={<BriefcaseClockIcon aria-hidden />}>
+                    <FormattedMessage id="RefusjonskravTabell.Tilkommet" />
                   </Tag>
                 )}
                 {refusjonsperioder.some(erAvslåttEtterFrist) && (
