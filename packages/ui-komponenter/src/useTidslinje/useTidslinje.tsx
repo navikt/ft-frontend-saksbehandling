@@ -11,7 +11,7 @@ interface TidslinjePeriode {
 
 export interface UseTidslinjeProps {
   perioder: TidslinjePeriode[];
-  controllerSize?: TidslinjeControllerProps['size'];
+  controllerSize?: NonNullable<TidslinjeControllerProps['size']>;
 }
 
 export interface UseTidslinjeResult {
