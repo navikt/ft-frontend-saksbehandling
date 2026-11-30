@@ -1,6 +1,6 @@
 import { type JSX, useState } from 'react';
 
-import { KeyVerticalFillIcon, KeyVerticalIcon } from '@navikt/aksel-icons';
+import { KeyVerticalIcon } from '@navikt/aksel-icons';
 import { Button } from '@navikt/ds-react';
 
 import { createIntl } from '@navikt/ft-utils';
@@ -131,7 +131,7 @@ export const useOverstyring = ({
         type="button"
         variant="tertiary"
         size="small"
-        icon={<KeyVerticalFillIcon aria-hidden />}
+        icon={<KeyVerticalIcon aria-hidden />}
         onClick={avbrytOverstyring}
         disabled={isSubmitting}
       >

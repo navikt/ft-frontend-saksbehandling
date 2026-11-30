@@ -2,7 +2,7 @@ import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { PlusCircleIcon, TrashIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, Button, ErrorMessage, HStack, Tag, VStack } from '@navikt/ds-react';
+import { Box, Button, Detail, ErrorMessage, HStack, Tag, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
 import { RhfDatepicker, RhfSelect, RhfTextField } from '@navikt/ft-form-hooks';
@@ -76,7 +76,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
 
   return (
     <Box asChild background="neutral-soft" borderRadius="8" padding="space-16">
-      <VStack gap="space-8">
+      <VStack gap="space-16">
         {fields.map((field, index) => {
           const opprinneligFom = field.opprinneligFom ?? field.fom;
           const låstPeriode = låstePerioder.find(periode => periode.fom === opprinneligFom);
@@ -86,7 +86,6 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
             <VStack
               as="section"
               key={field.id}
-              gap="space-8"
               aria-label={intl.formatMessage({ id: 'RefusjonskravOverstyring.Periode' }, { nummer: index + 1 })}
             >
               <HStack gap="space-16" align="start">
@@ -157,6 +156,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                     <Button
                       type="button"
                       variant="tertiary"
+                      data-color="neutral"
                       size="small"
                       icon={<TrashIcon aria-hidden />}
                       onClick={() => fjernPeriode(index)}
@@ -169,9 +169,9 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                 )}
               </HStack>
               {låstPeriode && (
-                <BodyShort size="small">
+                <Detail>
                   <FormattedMessage id="RefusjonskravOverstyring.AvslåttEtterFrist" />
-                </BodyShort>
+                </Detail>
               )}
             </VStack>
           );

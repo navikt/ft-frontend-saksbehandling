@@ -20,6 +20,7 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
   const intl = useIntl();
   const perioder = refusjonsandeler.flatMap(andel => andel.refusjonsperioder);
   const { timelineProps, controllerElement } = useTidslinje({
+    controllerSize: 'xsmall',
     perioder: perioder.map(periode => ({
       ...periode,
       tom: periode.tom === TIDENES_ENDE ? dayjs(periode.fom).endOf('month').format(ISO_DATE_FORMAT) : periode.tom,

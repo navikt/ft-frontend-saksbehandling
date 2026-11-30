@@ -2,7 +2,7 @@ import { type JSX, useId, useMemo, useState } from 'react';
 
 import dayjs from 'dayjs';
 
-import { TidslinjeController } from './TidslinjeController';
+import { TidslinjeController, type TidslinjeControllerProps } from './TidslinjeController';
 
 interface TidslinjePeriode {
   fom: string;
@@ -11,6 +11,7 @@ interface TidslinjePeriode {
 
 export interface UseTidslinjeProps {
   perioder: TidslinjePeriode[];
+  controllerSize?: TidslinjeControllerProps['size'];
 }
 
 export interface UseTidslinjeResult {
@@ -18,7 +19,7 @@ export interface UseTidslinjeResult {
   controllerElement: JSX.Element;
 }
 
-export const useTidslinje = ({ perioder }: UseTidslinjeProps): UseTidslinjeResult => {
+export const useTidslinje = ({ perioder, controllerSize }: UseTidslinjeProps): UseTidslinjeResult => {
   const generatedId = useId();
   const timelineId = `tidslinje-${generatedId}`;
   const controllerId = `tidslinje-kontroller-${generatedId}`;
@@ -61,6 +62,7 @@ export const useTidslinje = ({ perioder }: UseTidslinjeProps): UseTidslinjeResul
     },
     controllerElement: (
       <TidslinjeController
+        size={controllerSize}
         id={controllerId}
         aria-controls={timelineId}
         kanGåFremover={!tomDato.add(1, 'month').isAfter(originalTomDato)}

@@ -8,6 +8,7 @@ import messages from '../../i18n/nb_NO.json';
 const intl = createIntl(messages);
 
 export interface TidslinjeControllerProps {
+  size?: 'small' | 'xsmall';
   id: string;
   'aria-controls': string;
   kanGåFremover: boolean;
@@ -21,6 +22,7 @@ export interface TidslinjeControllerProps {
 }
 
 export const TidslinjeController = ({
+  size = 'small',
   id,
   'aria-controls': ariaControls,
   kanGåFremover,
@@ -39,7 +41,7 @@ export const TidslinjeController = ({
           data-color="neutral"
           icon={<PlusIcon title={intl.formatMessage({ id: 'TilbakekrevingTimeline.ZoomInn' })} />}
           variant="secondary"
-          size="small"
+          size={size}
           type="button"
           disabled={!kanZoomeInn}
           onClick={onZoomInn}
@@ -48,7 +50,7 @@ export const TidslinjeController = ({
           data-color="neutral"
           icon={<MinusIcon title={intl.formatMessage({ id: 'TilbakekrevingTimeline.ZoomUt' })} />}
           variant="secondary"
-          size="small"
+          size={size}
           type="button"
           disabled={!kanZoomeUt}
           onClick={onZoomUt}
@@ -59,7 +61,7 @@ export const TidslinjeController = ({
           data-color="neutral"
           icon={<ChevronLeftIcon title={intl.formatMessage({ id: 'TilbakekrevingTimeline.ScrollTilVenstre' })} />}
           variant="secondary"
-          size="small"
+          size={size}
           type="button"
           disabled={!kanGåBakover}
           onClick={onForrige}
@@ -68,7 +70,7 @@ export const TidslinjeController = ({
           data-color="neutral"
           icon={<ChevronRightIcon title={intl.formatMessage({ id: 'TilbakekrevingTimeline.ScrollTilHøyre' })} />}
           variant="secondary"
-          size="small"
+          size={size}
           type="button"
           disabled={!kanGåFremover}
           onClick={onNeste}
