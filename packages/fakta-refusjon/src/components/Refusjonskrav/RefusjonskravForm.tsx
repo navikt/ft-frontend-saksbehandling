@@ -200,7 +200,7 @@ const buildInitialValues = (
         : `${andel.arbeidsgiverIdent}${arbeidsforholdIdSuffiks}`,
       refusjonsperioder: andel.refusjonsperioder
         .toSorted(sortPeriodsByFom)
-        .map(periode => ({ ...periode, tom: periode.tom || TIDENES_ENDE })),
+        .map(periode => ({ ...periode, opprinneligFom: periode.fom, tom: periode.tom || TIDENES_ENDE })),
     };
   }),
 });

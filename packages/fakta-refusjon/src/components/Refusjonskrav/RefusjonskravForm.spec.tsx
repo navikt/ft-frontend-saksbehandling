@@ -46,8 +46,12 @@ describe('RefusjonskravForm', () => {
           ...andel,
           arbeidsgiverTittel: 'Brunostfabrikken AS (999999999)',
           refusjonsperioder: [
-            andel.refusjonsperioder[0],
-            { ...andel.refusjonsperioder[1], utfallBegrunnelse: 'Tidligere vurdert' },
+            { ...andel.refusjonsperioder[0], opprinneligFom: andel.refusjonsperioder[0].fom },
+            {
+              ...andel.refusjonsperioder[1],
+              opprinneligFom: andel.refusjonsperioder[1].fom,
+              utfallBegrunnelse: 'Tidligere vurdert',
+            },
           ],
         },
       ],
@@ -186,6 +190,55 @@ describe('RefusjonskravForm', () => {
     expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
     expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
     expect(innhold.queryByRole('button', { name: /Fjern periode|Legg til periode/ })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { refusjonsandel: refusjonsandelMedFristAvslag, dato: '01.01.2025' },
+    { refusjonsandel: refusjonsandelMedFristAvslag, dato: '01.04.2025' },
+    { refusjonsandel: refusjonsandelerForTreArbeidsgivere[0], dato: '01.01.2025' },
+  ])(
+    'lar nye perioder med beskyttet dato $dato rettes og slettes etter gjenåpning',
+    async ({ refusjonsandel, dato }) => {
+      renderForm({ refusjonsandeler: [refusjonsandel] });
+      await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
+
+      const nyPeriode = () =>
+        within(within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('region', { name: 'Periode 3' }));
+      await userEvent.type(nyPeriode().getByRole('textbox', { name: 'Periode fra og med' }), dato);
+      await userEvent.type(nyPeriode().getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '10000');
+      expect(nyPeriode().getByRole('button', { name: 'Fjern periode 3' })).toBeEnabled();
+
+      const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
+      await userEvent.click(rad.getByRole('button', { name: 'Vis mindre' }));
+      await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
+      expect(nyPeriode().queryByText('Avslått periode')).not.toBeInTheDocument();
+      const startdato = nyPeriode().getByRole('textbox', { name: 'Periode fra og med' });
+      await userEvent.clear(startdato);
+      await userEvent.type(startdato, '01.05.2025');
+      expect(startdato).toHaveValue('01.05.2025');
+      await userEvent.click(nyPeriode().getByRole('button', { name: 'Fjern periode 3' }));
+      expect(screen.queryByRole('region', { name: 'Periode 3' })).not.toBeInTheDocument();
+    },
+  );
+
+  it('lar en eksisterende redigerbar periode rettes når datoen flyttes til en beskyttet dato', async () => {
+    renderForm({ refusjonsandeler: [refusjonsandelerForTreArbeidsgivere[0]] });
+    await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
+    const periode = () =>
+      within(within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('region', { name: 'Periode 2' }));
+    const startdato = periode().getByRole('textbox', { name: 'Periode fra og med' });
+    await userEvent.clear(startdato);
+    await userEvent.type(startdato, '01.01.2025');
+
+    const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
+    await userEvent.click(rad.getByRole('button', { name: 'Vis mindre' }));
+    await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
+    const gjenåpnetStartdato = periode().getByRole('textbox', { name: 'Periode fra og med' });
+    await userEvent.clear(gjenåpnetStartdato);
+    await userEvent.type(gjenåpnetStartdato, '01.04.2025');
+    expect(gjenåpnetStartdato).toHaveValue('01.04.2025');
+    expect(periode().getByRole('button', { name: 'Fjern periode 2' })).toBeEnabled();
   });
 
   it.each([

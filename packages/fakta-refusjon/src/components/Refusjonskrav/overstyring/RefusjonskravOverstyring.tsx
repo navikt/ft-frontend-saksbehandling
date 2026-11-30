@@ -78,8 +78,9 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
     <Box asChild background="neutral-soft" borderRadius="8" padding="space-16">
       <VStack gap="space-8">
         {fields.map((field, index) => {
-          const låstPeriode = låstePerioder.find(periode => periode.fom === perioder[index]?.fom);
-          const erStartdatoLåst = index === 0 || låsteStartdatoer.has(perioder[index]?.fom);
+          const opprinneligFom = field.opprinneligFom ?? field.fom;
+          const låstPeriode = låstePerioder.find(periode => periode.fom === opprinneligFom);
+          const erStartdatoLåst = index === 0 || låsteStartdatoer.has(opprinneligFom);
 
           return (
             <VStack
@@ -205,6 +206,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
               onClick={() =>
                 append({
                   ...notEmpty(sisteOverstyrbareOriginal),
+                  opprinneligFom: '',
                   fom: '',
                   tom: perioder.toSorted(sortPeriodsByFom).at(-1)?.tom || TIDENES_ENDE,
                   refusjonPrMnd: undefined,
