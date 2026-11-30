@@ -554,6 +554,87 @@ describe('RefusjonskravForm', () => {
     expect(submitCallback).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { navn: 'beløp', endring: { refusjonPrMnd: 50000 }, forventetKilde: 'SAKSBEHANDLER' },
+    { navn: 'startdato', endring: { fom: '2025-01-02' }, forventetKilde: 'SAKSBEHANDLER' },
+    { navn: 'sluttdato', endring: { tom: '2025-02-28' }, forventetKilde: 'SAKSBEHANDLER' },
+    { navn: 'årsak', endring: { overstyringsÅrsak: 'UTMELDT' }, forventetKilde: 'SAKSBEHANDLER' },
+    { navn: 'uendret beløp som tekst', endring: { refusjonPrMnd: '42000' }, forventetKilde: 'INNTEKTSMELDING' },
+  ] satisfies {
+    navn: string;
+    endring: Partial<RefusjonsAndelFormValues['refusjonsperioder'][number]>;
+    forventetKilde: string;
+  }[])(
+    'utleder kilde ved $navn og beholder original kilde på uendrede andeler',
+    async ({ endring, forventetKilde }) => {
+      const submitCallback = vi.fn().mockResolvedValue(undefined);
+      const refusjonsandeler = [
+        {
+          ...refusjonsandelerForTreArbeidsgivere[0],
+          refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
+        },
+        refusjonsandelerForTreArbeidsgivere[1],
+        { ...refusjonsandelerForTreArbeidsgivere[2], kilde: 'SAKSBEHANDLER' as const },
+      ];
+      renderOverstyring({
+        submitCallback,
+        refusjonsandeler,
+        formData: {
+          erOverstyring: true,
+          begrunnelse: 'Overstyrt',
+          refusjonsandeler: refusjonsandeler.map((andel, index) => ({
+            ...andel,
+            arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
+            refusjonsperioder: andel.refusjonsperioder.map(periode => ({
+              ...periode,
+              ...(index === 0 ? endring : {}),
+            })),
+          })),
+        },
+      });
+
+      await submitForm();
+
+      expect(submitCallback).toHaveBeenCalledTimes(1);
+      expect(submitCallback.mock.calls[0][0].refusjonskrav.map(({ kilde }: { kilde: string }) => kilde)).toEqual([
+        forventetKilde,
+        'INNTEKTSMELDING',
+        'SAKSBEHANDLER',
+      ]);
+      expect(refusjonsandeler[0].kilde).toBe('INNTEKTSMELDING');
+    },
+  );
+
+  it('sender saksbehandler som kilde når en periode fjernes uten å endre de gjenværende periodene', async () => {
+    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const andel = refusjonsandelerForTreArbeidsgivere[0];
+    renderOverstyring({
+      submitCallback,
+      refusjonsandeler: [andel],
+      formData: {
+        erOverstyring: true,
+        begrunnelse: 'Siste periode er fjernet',
+        refusjonsandeler: [
+          {
+            ...andel,
+            arbeidsgiverTittel: 'Brunostfabrikken AS',
+            refusjonsperioder: [andel.refusjonsperioder[0]],
+          },
+        ],
+      },
+    });
+
+    await submitForm();
+
+    expect(submitCallback).toHaveBeenCalledTimes(1);
+    expect(submitCallback.mock.calls[0][0].refusjonskrav[0]).toEqual(
+      expect.objectContaining({
+        kilde: 'SAKSBEHANDLER',
+        refusjonsperioder: [expect.objectContaining({ fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 42000 })],
+      }),
+    );
+  });
+
   it.each(['IKKE_INNENFOR_FRIST', 'UTMELDT', 'ALLEREDE_DIREKTE_UTBETALT'] as const)(
     'bevarer mottatt utfallsårsak %s uten å sende den som en manuell overstyringsårsak',
     async utfallÅrsak => {
@@ -788,7 +869,7 @@ describe('RefusjonskravForm', () => {
         refusjonskrav: [
           {
             arbeidsgiverIdent: '999999999',
-            kilde: 'INNTEKTSMELDING',
+            kilde: 'SAKSBEHANDLER',
             refusjonsperioder: [
               {
                 fom: '2025-01-01',
@@ -1309,7 +1390,7 @@ describe('RefusjonskravForm', () => {
           refusjonskrav: [
             {
               arbeidsgiverIdent: '999999999',
-              kilde: 'INNTEKTSMELDING',
+              kilde: 'SAKSBEHANDLER',
               refusjonsperioder: [
                 expect.objectContaining({
                   fom: '2025-01-01',

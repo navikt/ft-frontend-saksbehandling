@@ -229,10 +229,12 @@ const utledRefusjonskrav = (
 ): OverstyrRefusjonskravSubmitType['refusjonskrav'] => {
   const kravPerAndel = new Map<string, OverstyrRefusjonskravSubmitType['refusjonskrav'][number]>();
   for (const andel of andeler) {
-    const perioder = utledRefusjonsperioder(
-      andel.refusjonsperioder,
-      finnOpprinneligAndel(andel, opprinneligeAndeler),
-    ).map(rad => ({
+    const original = finnOpprinneligAndel(andel, opprinneligeAndeler);
+    const utlededePerioder = utledRefusjonsperioder(andel.refusjonsperioder, original);
+    const erEndret =
+      utlededePerioder.length !== original.refusjonsperioder.length ||
+      utlededePerioder.some(periode => periode.kilde !== original.kilde);
+    const perioder = utlededePerioder.map(rad => ({
       fom: rad.fom,
       tom: rad.tom,
       refusjonPrMnd: rad.refusjonPrMnd,
@@ -243,7 +245,7 @@ const utledRefusjonskrav = (
     kravPerAndel.set(andelNøkkel, {
       arbeidsgiverIdent: andel.arbeidsgiverIdent,
       ...(andel.arbeidsforholdId ? { arbeidsforholdId: andel.arbeidsforholdId } : {}),
-      kilde: andel.kilde,
+      kilde: erEndret ? 'SAKSBEHANDLER' : original.kilde,
       refusjonsperioder: [...(eksisterendeKrav?.refusjonsperioder ?? []), ...perioder],
     });
   }
