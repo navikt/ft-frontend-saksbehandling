@@ -1,12 +1,13 @@
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
 
-import { Buildings3Icon, PersonPencilFillIcon } from '@navikt/aksel-icons';
-import { Box, HStack, Spacer, Timeline, VStack } from '@navikt/ds-react';
+import { Buildings3Icon, PersonPencilFillIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
+import { BodyShort, Box, HStack, Spacer, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
 import { BeløpLabel, LabeledValue, PeriodLabel, useTidslinje } from '@navikt/ft-ui-komponenter';
 import { ISO_DATE_FORMAT, TIDENES_ENDE } from '@navikt/ft-utils';
 
+import { erAvslåttEtterFrist } from './Refusjonskrav/erAvslåttEtterFrist';
 import type { RefusjonsAndelTilVisning } from './Refusjonskrav/formValues';
 import { refusjonsandelNøkkel } from './Refusjonskrav/refusjonsandelNøkkel';
 
@@ -19,6 +20,7 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
   const intl = useIntl();
   const perioder = refusjonsandeler.flatMap(andel => andel.refusjonsperioder);
   const { timelineProps, controllerElement } = useTidslinje({
+    controllerSize: 'xsmall',
     perioder: perioder.map(periode => ({
       ...periode,
       tom: periode.tom === TIDENES_ENDE ? dayjs(periode.fom).endOf('month').format(ISO_DATE_FORMAT) : periode.tom,
@@ -45,13 +47,7 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
                 end={dayjs(p.tom).toDate()}
                 status={utledUtfallsFarge(p.utfall)}
                 onSelectPeriod={() => onSelectAndel(andelIndex)}
-                icon={
-                  p.kilde === 'SAKSBEHANDLER' ? (
-                    <PersonPencilFillIcon
-                      title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })}
-                    />
-                  ) : undefined
-                }
+                icon={utledPeriodeIkon(p, intl)}
               >
                 <VStack gap="space-8">
                   <LabeledValue
@@ -62,6 +58,11 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
                     label={<FormattedMessage id="RefusjonskravForm.RefusjonsbeløpPrMnd" />}
                     value={<BeløpLabel beløp={p.refusjonPrMnd} kr />}
                   />
+                  {erAvslåttEtterFrist(p) && (
+                    <BodyShort size="small">
+                      <FormattedMessage id="RefusjonsTidslinje.AvslåttEtterFrist" />
+                    </BodyShort>
+                  )}
                 </VStack>
               </Timeline.Period>
             ))}
@@ -70,6 +71,16 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
       </Timeline>
     </Box>
   );
+};
+
+const utledPeriodeIkon = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number], intl: IntlShape) => {
+  if (periode.utfall === 'AVSLÅTT') {
+    return <XMarkOctagonIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
+  }
+  if (periode.kilde === 'SAKSBEHANDLER') {
+    return <PersonPencilFillIcon title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })} />;
+  }
+  return undefined;
 };
 
 const utledUtfallsFarge = (utfall?: 'INNVILGET' | 'AVSLÅTT' | 'REDUSERT') => {

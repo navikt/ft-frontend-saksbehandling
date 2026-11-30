@@ -21,6 +21,7 @@ export type RefusjonsAndelTilVisning = Omit<RefusjonsAndelFormValues, 'refusjons
 };
 
 type RefusjonPeriode = Omit<RefusjonsperiodeDto, 'refusjonPrMnd' | 'tom'> & {
+  opprinneligFom?: string;
   tom?: string;
   refusjonPrMnd: number | string | null | undefined;
   overstyringsÅrsak?: UtfallÅrsak;

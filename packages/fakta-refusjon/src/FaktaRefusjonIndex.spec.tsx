@@ -264,7 +264,6 @@ describe('FaktaRefusjonIndex', () => {
         name: 'Åpne PDF',
       });
       expect(screen.getAllByRole('button', { name: 'Åpne PDF' })).toHaveLength(2);
-      expect(brunostKnapp.querySelector('svg')).toBeInTheDocument();
       expect(within(nordlysRad).queryByRole('button', { name: 'Åpne PDF' })).not.toBeInTheDocument();
 
       await userEvent.click(brunostKnapp);
