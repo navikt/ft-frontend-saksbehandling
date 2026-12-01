@@ -27,11 +27,6 @@
   "AktsomhetGradForsettFormPanel.Andel": "Andel som skal tilbakekreves",
   "AktsomhetGradForsettFormPanel.Renter": "Det legges til 10 % renter",
 
-  "TilbakekrevingTimeline.ZoomInn": "Zoom inn",
-  "TilbakekrevingTimeline.ZoomUt": "Zoom ut",
-  "TilbakekrevingTimeline.ScrollTilVenstre": "Scroll til venstre",
-  "TilbakekrevingTimeline.ScrollTilHogre": "Scroll til høyre",
-
   "PeriodeController.nextPeriod": "Neste periode",
   "PeriodeController.nextPeriodShort": "Neste",
   "PeriodeController.prevPeriod": "Forrige periode",
