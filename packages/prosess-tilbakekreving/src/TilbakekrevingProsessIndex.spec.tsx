@@ -8,6 +8,32 @@ import * as stories from './TilbakekrevingProsessIndex.stories';
 const { Default, MedToPerioder } = composeStories(stories);
 
 describe('TilbakekrevingProsessIndex', () => {
+  it('zoomer og navigerer tidslinjen uten å endre valgt vurderingsperiode', async () => {
+    render(<MedToPerioder />);
+
+    const forrige = screen.getByRole('button', { name: 'Scroll til venstre' });
+    const neste = screen.getByRole('button', { name: 'Scroll til høyre' });
+    expect(forrige).toBeDisabled();
+    expect(neste).toBeDisabled();
+    expect(screen.getByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Zoom inn' }));
+
+    expect(forrige).toBeEnabled();
+    expect(neste).toBeEnabled();
+
+    await userEvent.click(neste);
+
+    expect(neste).toBeDisabled();
+    expect(screen.getByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
+
+    await userEvent.click(forrige);
+    await userEvent.click(screen.getByRole('button', { name: 'Zoom ut' }));
+
+    expect(forrige).toBeDisabled();
+    expect(neste).toBeDisabled();
+  });
+
   it.each([false, true])(
     'kopierer vurderingen uten å endre originalen når målperioden har flere ytelser: %s',
     async harFlereYtelser => {

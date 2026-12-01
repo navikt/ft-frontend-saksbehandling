@@ -8,6 +8,32 @@ import * as stories from './ForeldelseProsessIndex.stories';
 const { Default, UtenAksjonspunkt } = composeStories(stories);
 
 describe('ForeldelseProsessIndex', () => {
+  it('zoomer og navigerer tidslinjen uten å endre valgt foreldelsesperiode', async () => {
+    render(<Default />);
+
+    const forrige = screen.getByRole('button', { name: 'Scroll til venstre' });
+    const neste = screen.getByRole('button', { name: 'Scroll til høyre' });
+    expect(forrige).toBeDisabled();
+    expect(neste).toBeDisabled();
+    expect(screen.getByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Zoom inn' }));
+
+    expect(forrige).toBeEnabled();
+    expect(neste).toBeEnabled();
+
+    await userEvent.click(neste);
+
+    expect(neste).toBeDisabled();
+    expect(screen.getByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
+
+    await userEvent.click(forrige);
+    await userEvent.click(screen.getByRole('button', { name: 'Zoom ut' }));
+
+    expect(forrige).toBeDisabled();
+    expect(neste).toBeDisabled();
+  });
+
   it('skal vurdere to perioder og så bekrefte', async () => {
     const lagre = vi.fn(() => Promise.resolve());
     render(<Default submitCallback={lagre} />);
