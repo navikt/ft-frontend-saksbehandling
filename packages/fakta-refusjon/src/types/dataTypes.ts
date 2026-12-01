@@ -14,6 +14,7 @@ export type RefusjonsandelDto = {
   arbeidsforholdId?: string;
   journalpostId?: string;
   kilde: RefusjonKilde;
+  erTilkommetAndel?: boolean;
   refusjonsperioder: RefusjonsperiodeDto[];
 };
 
