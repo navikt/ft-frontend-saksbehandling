@@ -15,7 +15,7 @@ interface Props {
 
 export const GenderIcon = ({ gender, isChild = false, size = 30 }: Props) => {
   let Icon = FigureCombinationFillIcon;
-  let backgroundColor = 'var(--ax-neutral-500)';
+  let backgroundColor = 'var(--ax-text-neutral-decoration)';
   let title = 'Ukjent kjønn';
 
   if (gender === Gender.male) {
