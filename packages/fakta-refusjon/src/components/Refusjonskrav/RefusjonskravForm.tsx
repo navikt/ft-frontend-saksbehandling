@@ -1,7 +1,7 @@
 import { useForm, useWatch } from 'react-hook-form';
 import { FormattedMessage } from 'react-intl';
 
-import { Box, ErrorMessage, Heading, HStack, VStack } from '@navikt/ds-react';
+import { BodyShort, Box, ErrorMessage, Heading, HStack, VStack } from '@navikt/ds-react';
 
 import { RhfForm, RhfTextarea, SubmitButton } from '@navikt/ft-form-hooks';
 import { hasValidDate, hasValidInteger, maxLength, minLength, minValue, required } from '@navikt/ft-form-validators';
@@ -100,6 +100,19 @@ export const RefusjonskravForm = ({
     },
     isSubmitting: formMethods.formState.isSubmitting,
   });
+
+  if (refusjonsandeler.length === 0) {
+    return (
+      <VStack gap="space-20">
+        <Heading size="small" level="2">
+          <FormattedMessage id="FaktaRefusjonIndex.Tittel" />
+        </Heading>
+        <BodyShort size="small" textColor="subtle">
+          <FormattedMessage id="RefusjonskravForm.IngenRefusjonskrav" />
+        </BodyShort>
+      </VStack>
+    );
+  }
 
   return (
     <RhfForm

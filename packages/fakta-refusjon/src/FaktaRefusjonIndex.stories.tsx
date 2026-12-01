@@ -59,6 +59,10 @@ export const Lesemodus: Story = {
   args: { readOnly: true },
 };
 
+export const IngenRefusjonsandeler: Story = {
+  args: { refusjonsandeler: [] },
+};
+
 export const TilkommetArbeidsforhold: Story = {
   args: {
     refusjonsandeler: refusjonsandelerMedÅpenSlutt.map((andel, index) => ({

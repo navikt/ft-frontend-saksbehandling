@@ -6,12 +6,24 @@ import { vi } from 'vitest';
 import { FaktaRefusjonIndex } from './FaktaRefusjonIndex';
 import * as stories from './FaktaRefusjonIndex.stories';
 
-const { SaksbehandlerUtenTidligereOverstyring, Førstegangsoverstyring } = composeStories(stories);
+const { SaksbehandlerUtenTidligereOverstyring, Førstegangsoverstyring, IngenRefusjonsandeler } =
+  composeStories(stories);
 
 const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('FaktaRefusjonIndex', () => {
+  it('beholder overskriften og viser tomtilstand uten tabell eller overstyring når det ikke finnes andeler', () => {
+    render(<IngenRefusjonsandeler />);
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Refusjonskrav' })).toBeVisible();
+    expect(screen.getByText('Ingen refusjonskrav')).toBeVisible();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
   it('viser én innsendt-dato fra dokumentet per andel, uavhengig av periodene', () => {
     render(<Førstegangsoverstyring />);
 
