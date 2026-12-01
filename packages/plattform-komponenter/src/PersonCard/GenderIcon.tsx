@@ -20,11 +20,11 @@ export const GenderIcon = ({ gender, isChild = false, size = 30 }: Props) => {
 
   if (gender === Gender.male) {
     Icon = SilhouetteFillIcon;
-    backgroundColor = 'var(--ax-accent-500)';
+    backgroundColor = 'var(--ax-text-accent-decoration)';
     title = 'Mann';
   } else if (gender === Gender.female) {
     Icon = FigureOutwardFillIcon;
-    backgroundColor = 'var(--ax-danger-500)';
+    backgroundColor = 'var(--ax-text-danger-decoration)';
     title = 'Kvinne';
   }
 

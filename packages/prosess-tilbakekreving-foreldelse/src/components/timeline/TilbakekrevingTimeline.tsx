@@ -39,10 +39,10 @@ const formaterPerioder = (perioder: TidslinjePeriode[] = []): Periode[] =>
 
 const finnIkonGittRelasjon = (relasjonsRolleType: string): ReactElement => {
   if (relasjonsRolleType === RelasjonsRolleType.MOR || relasjonsRolleType === RelasjonsRolleType.MEDMOR) {
-    return <FigureOutwardFillIcon width={20} height={20} color="var(--ax-danger-500)" />;
+    return <FigureOutwardFillIcon width={20} height={20} color="var(--ax-text-danger-decoration)" />;
   }
   if (relasjonsRolleType === RelasjonsRolleType.FAR) {
-    return <SilhouetteFillIcon width={20} height={20} color="var(--ax-accent-700)" />;
+    return <SilhouetteFillIcon width={20} height={20} color="var(--ax-text-accent-decoration)" />;
   }
   return <FigureCombinationIcon width={20} height={20} />;
 };
