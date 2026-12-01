@@ -3,7 +3,7 @@ import { type ReactElement } from 'react';
 import {
   CheckmarkCircleIcon,
   ExclamationmarkTriangleIcon,
-  FigureCombinationIcon,
+  FigureCombinationFillIcon,
   FigureOutwardFillIcon,
   SilhouetteFillIcon,
   XMarkOctagonIcon,
@@ -44,7 +44,7 @@ const finnIkonGittRelasjon = (relasjonsRolleType: string): ReactElement => {
   if (relasjonsRolleType === RelasjonsRolleType.FAR) {
     return <SilhouetteFillIcon width={20} height={20} color="var(--ax-text-accent-decoration)" />;
   }
-  return <FigureCombinationIcon width={20} height={20} color="var(--ax-text-neutral-decoration)" />;
+  return <FigureCombinationFillIcon width={20} height={20} color="var(--ax-text-neutral-decoration)" />;
 };
 
 const PERIODE_STATUS_IKON_MAP = {
