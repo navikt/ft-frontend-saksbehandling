@@ -1,7 +1,7 @@
 {
   "name": "@navikt/ft-fakta-fordel-beregningsgrunnlag",
   "description": "Fordeling av foreslått beregningsgrunnlag og fastsetting av refusjon",
-  "version": "18.1.6",
+  "version": "18.1.7",
   "license": "MIT",
   "type": "module",
   "types": "./dist/index.d.ts",
