@@ -11,7 +11,7 @@ export type AksjonspunktRefusjon = {
 };
 
 export type OverstyrRefusjonskravSubmitType = AksjonspunktTilBekreftelse<'OVERSTYR_REFUSJONSKRAV'> & {
-  refusjonskrav: {
+  overstyrteAndeler: {
     arbeidsgiverIdent: string;
     arbeidsforholdId?: string;
     kilde: RefusjonKilde;

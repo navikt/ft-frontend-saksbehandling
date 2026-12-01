@@ -15,6 +15,7 @@ import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
 import { RefusjonsTidslinje } from '../RefusjonsTidslinje';
 import { erAvslåttEtterFrist } from './erAvslåttEtterFrist';
 import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues, RefusjonsAndelTilVisning } from './formValues';
+import { erEndretRefusjonsperiode } from './overstyring/erEndretRefusjonsperiode';
 import { erGyldigeLåstePerioder } from './overstyring/erGyldigeLåstePerioder';
 import { erGyldigOppdeling } from './overstyring/erGyldigOppdeling';
 import { RefusjonskravOverstyring } from './overstyring/RefusjonskravOverstyring';
@@ -226,9 +227,11 @@ const finnOpprinneligAndel = (
 const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndeler: RefusjonsandelDto[]) =>
   andeler.every(andel => {
     const original = finnOpprinneligAndel(andel, opprinneligeAndeler);
+    const perioder = utledRefusjonsperioder(andel.refusjonsperioder, original);
     return (
-      erGyldigOppdeling(utledRefusjonsperioder(andel.refusjonsperioder, original), original.refusjonsperioder) &&
+      erGyldigOppdeling(perioder, original.refusjonsperioder) &&
       erGyldigeLåstePerioder(andel.refusjonsperioder, original) &&
+      perioder.every(periode => !erEndretRefusjonsperiode(periode, original) || !!periode.overstyringsÅrsak) &&
       andel.refusjonsperioder.every(periode => {
         const beløp = periode.refusjonPrMnd ?? '';
         return !required(beløp) && !hasValidInteger(beløp) && !minValue(0)(beløp);
@@ -239,8 +242,8 @@ const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndel
 const utledRefusjonskrav = (
   andeler: RefusjonsAndelFormValues[],
   opprinneligeAndeler: RefusjonsandelDto[],
-): OverstyrRefusjonskravSubmitType['refusjonskrav'] => {
-  const kravPerAndel = new Map<string, OverstyrRefusjonskravSubmitType['refusjonskrav'][number]>();
+): OverstyrRefusjonskravSubmitType['overstyrteAndeler'] => {
+  const kravPerAndel = new Map<string, OverstyrRefusjonskravSubmitType['overstyrteAndeler'][number]>();
   for (const andel of andeler) {
     const original = finnOpprinneligAndel(andel, opprinneligeAndeler);
     const utlededePerioder = utledRefusjonsperioder(andel.refusjonsperioder, original);
@@ -268,10 +271,10 @@ const utledRefusjonskrav = (
   }));
 };
 
-const harOverlapp = (krav: OverstyrRefusjonskravSubmitType['refusjonskrav']) => {
+const harOverlapp = (krav: OverstyrRefusjonskravSubmitType['overstyrteAndeler']) => {
   const perioderPerArbeidsforhold = new Map<
     string,
-    OverstyrRefusjonskravSubmitType['refusjonskrav'][number]['refusjonsperioder']
+    OverstyrRefusjonskravSubmitType['overstyrteAndeler'][number]['refusjonsperioder']
   >();
   for (const andel of krav) {
     const nøkkel = JSON.stringify([andel.arbeidsgiverIdent, andel.arbeidsforholdId || undefined]);
@@ -302,5 +305,5 @@ const transformValues = (
   '@type': 'OVERSTYR_REFUSJONSKRAV',
   kode: 'OVERSTYR_REFUSJONSKRAV',
   begrunnelse: values.begrunnelse,
-  refusjonskrav: utledRefusjonskrav(values.refusjonsandeler, opprinneligeAndeler),
+  overstyrteAndeler: utledRefusjonskrav(values.refusjonsandeler, opprinneligeAndeler),
 });
