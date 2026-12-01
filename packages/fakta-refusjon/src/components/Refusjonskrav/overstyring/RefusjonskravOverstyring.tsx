@@ -143,7 +143,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                     </Tag>
                   </Box>
                 ) : (
-                  endredePerioder.some(p => p.fom === perioder[index]?.fom) && (
+                  (perioder[index]?.overstyringsÅrsak || endredePerioder.some(p => p.fom === perioder[index]?.fom)) && (
                     <RhfSelect
                       control={control}
                       name={`${name}.${index}.overstyringsÅrsak`}

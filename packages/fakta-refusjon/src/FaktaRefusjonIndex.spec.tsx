@@ -6,18 +6,32 @@ import { vi } from 'vitest';
 import { FaktaRefusjonIndex } from './FaktaRefusjonIndex';
 import * as stories from './FaktaRefusjonIndex.stories';
 
-const { SaksbehandlerUtenTidligereOverstyring, Førstegangsoverstyring, IngenRefusjonsandeler } =
+const { SaksbehandlerUtenTidligereOverstyring, Førstegangsoverstyring, IngenRefusjonsandeler, LangtArbeidsgivernavn } =
   composeStories(stories);
 
 const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('FaktaRefusjonIndex', () => {
+  it('viser hele arbeidsgivernavnet i tooltip over tidslinjelabelen', async () => {
+    render(<LangtArbeidsgivernavn />);
+
+    const navn = screen.getByRole('heading', { level: 3, name: /Brunostfabrikken og ostehøvelproduksjonen/ });
+    await userEvent.hover(navn);
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
+    );
+  });
+
   it('beholder overskriften og viser tomtilstand uten tabell eller overstyring når det ikke finnes andeler', () => {
     render(<IngenRefusjonsandeler />);
 
     expect(screen.getByRole('heading', { level: 2, name: 'Refusjonskrav' })).toBeVisible();
-    expect(screen.getByText('Ingen refusjonskrav')).toBeVisible();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(
+      screen.getByText('Arbeidsgiver har ikke krevd refusjon. Pengene utbetales direkte til bruker.'),
+    ).toBeVisible();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

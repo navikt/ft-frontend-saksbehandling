@@ -1,7 +1,7 @@
 import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
 
-import { Buildings3Icon, PersonPencilFillIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, HStack, Spacer, Timeline, VStack } from '@navikt/ds-react';
+import { Buildings3Icon, PersonPencilFillIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
+import { BodyShort, Box, HStack, Spacer, Timeline, Tooltip, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
 import { BeløpLabel, LabeledValue, PeriodLabel, useTidslinje } from '@navikt/ft-ui-komponenter';
@@ -36,9 +36,17 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
       <Timeline {...timelineProps}>
         {refusjonsandeler.map((andel, andelIndex) => (
           <Timeline.Row
-            label={andel.arbeidsgiverTittel}
+            label={
+              <HStack gap="space-8" wrap={false} maxWidth="15rem">
+                <Buildings3Icon aria-hidden style={{ flexShrink: 0 }} />
+                <Tooltip content={andel.arbeidsgiverTittel} describesChild>
+                  <BodyShort as="h3" size="small" truncate tabIndex={0}>
+                    {andel.arbeidsgiverTittel}
+                  </BodyShort>
+                </Tooltip>
+              </HStack>
+            }
             key={refusjonsandelNøkkel(andel)}
-            icon={<Buildings3Icon aria-hidden />}
           >
             {andel.refusjonsperioder.map(p => (
               <Timeline.Period
@@ -75,7 +83,7 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
 
 const utledPeriodeIkon = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number], intl: IntlShape) => {
   if (periode.utfall === 'AVSLÅTT') {
-    return <XMarkOctagonIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
+    return <XMarkOctagonFillIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
   }
   if (periode.kilde === 'SAKSBEHANDLER') {
     return <PersonPencilFillIcon title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })} />;
