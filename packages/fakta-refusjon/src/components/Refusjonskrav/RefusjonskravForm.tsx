@@ -103,11 +103,11 @@ export const RefusjonskravForm = ({
 
   if (refusjonsandeler.length === 0) {
     return (
-      <VStack gap="space-20">
+      <VStack gap="space-16">
         <Heading size="small" level="2">
           <FormattedMessage id="FaktaRefusjonIndex.Tittel" />
         </Heading>
-        <BodyShort size="small" textColor="subtle">
+        <BodyShort textColor="subtle">
           <FormattedMessage id="RefusjonskravForm.IngenRefusjonskrav" />
         </BodyShort>
       </VStack>
