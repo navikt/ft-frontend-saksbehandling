@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -13,6 +14,7 @@ import { ISO_DATE_FORMAT, notEmpty, periodFormat, sortPeriodsByFom, TIDENES_ENDE
 import type { RefusjonsandelDto, RefusjonUtfallÅrsak } from '../../../types/dataTypes';
 import { erAvslåttEtterFrist } from '../erAvslåttEtterFrist';
 import type { OverstyrRefusjonFormValues } from '../formValues';
+import { erEndretRefusjonsperiode } from './erEndretRefusjonsperiode';
 import { erGyldigeLåstePerioder } from './erGyldigeLåstePerioder';
 import { erGyldigOppdeling } from './erGyldigOppdeling';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
@@ -25,7 +27,7 @@ interface Props {
 
 export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnly }: Props) => {
   const intl = useIntl();
-  const { control, setValue } = useFormContext<OverstyrRefusjonFormValues>();
+  const { control, setValue, getValues, clearErrors, trigger } = useFormContext<OverstyrRefusjonFormValues>();
   const name = `refusjonsandeler.${andelIndex}.refusjonsperioder` as const;
   const { fields, append, remove } = useFieldArray({
     control,
@@ -44,15 +46,26 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
     ]),
   ]);
   const sisteOverstyrbareOriginal = opprinneligePerioder.findLast(periode => !erAvslåttEtterFrist(periode));
-  const utlededePerioder = utledRefusjonsperioder(perioder, opprinneligAndel);
+  const { utlededePerioder, endredePerioder, uendredeÅrsaksfelt } = useMemo(() => {
+    const utledede = utledRefusjonsperioder(perioder, opprinneligAndel);
+    const endrede = utledede.filter(periode => erEndretRefusjonsperiode(periode, opprinneligAndel));
+    return {
+      utlededePerioder: utledede,
+      endredePerioder: endrede,
+      uendredeÅrsaksfelt: perioder.flatMap((periode, index) =>
+        endrede.some(p => p.fom === periode.fom) ? [] : [`${name}.${index}.overstyringsÅrsak` as const],
+      ),
+    };
+  }, [perioder, opprinneligAndel, name]);
   const harGyldigOppdeling = erGyldigOppdeling(utlededePerioder, opprinneligAndel.refusjonsperioder);
   const harGyldigeLåstePerioder = erGyldigeLåstePerioder(perioder, opprinneligAndel);
-  const endredePerioder = utlededePerioder.filter(
-    periode =>
-      !opprinneligAndel.refusjonsperioder.some(
-        original => original.fom === periode.fom && original.refusjonPrMnd === periode.refusjonPrMnd,
-      ),
-  );
+
+  useEffect(() => {
+    if (uendredeÅrsaksfelt.length > 0) {
+      clearErrors(uendredeÅrsaksfelt);
+      void trigger(uendredeÅrsaksfelt);
+    }
+  }, [uendredeÅrsaksfelt, clearErrors, trigger]);
 
   const fjernPeriode = (periodeIndexSomSkalFjernes: number) => {
     const perioderSortertEtterFom = perioder
@@ -135,6 +148,17 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                       control={control}
                       name={`${name}.${index}.overstyringsÅrsak`}
                       label={<FormattedMessage id="RefusjonskravForm.Årsak" />}
+                      validate={[
+                        value => {
+                          const gjeldendePerioder = getValues(name);
+                          const periode = utledRefusjonsperioder(gjeldendePerioder, opprinneligAndel).find(
+                            p => p.fom === gjeldendePerioder[index]?.fom,
+                          );
+                          return periode && erEndretRefusjonsperiode(periode, opprinneligAndel)
+                            ? required(value)
+                            : undefined;
+                        },
+                      ]}
                       readOnly={readOnly}
                       selectValues={[
                         <option key="IKKE_INNENFOR_FRIST" value={'IKKE_INNENFOR_FRIST' satisfies RefusjonUtfallÅrsak}>

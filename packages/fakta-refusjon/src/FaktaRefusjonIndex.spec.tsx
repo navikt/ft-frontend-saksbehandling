@@ -163,6 +163,7 @@ describe('FaktaRefusjonIndex', () => {
     const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '50000');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Årsak til overstyring' }), 'UTMELDT');
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Første overstyring');
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
@@ -172,7 +173,7 @@ describe('FaktaRefusjonIndex', () => {
         '@type': 'OVERSTYR_REFUSJONSKRAV',
         kode: 'OVERSTYR_REFUSJONSKRAV',
         begrunnelse: 'Første overstyring',
-        refusjonskrav: expect.arrayContaining([
+        overstyrteAndeler: expect.arrayContaining([
           expect.objectContaining({
             arbeidsgiverIdent: '999999999',
             refusjonsperioder: expect.arrayContaining([expect.objectContaining({ refusjonPrMnd: 50000 })]),
@@ -208,6 +209,7 @@ describe('FaktaRefusjonIndex', () => {
     })[0];
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '50000');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Årsak til overstyring' }), 'UTMELDT');
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Første overstyring');
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));

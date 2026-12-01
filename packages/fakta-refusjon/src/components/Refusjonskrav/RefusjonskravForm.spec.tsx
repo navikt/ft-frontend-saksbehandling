@@ -22,6 +22,52 @@ const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('RefusjonskravForm', () => {
+  it.each([{ refusjonPrMnd: 50000 }, { fom: '2025-01-02' }, { tom: '2025-02-28' }])(
+    'krever årsak for mellomlagret endring med lukket rad: %j',
+    async endring => {
+      const submitCallback = vi.fn().mockResolvedValue(undefined);
+      const andel = {
+        ...refusjonsandelerForTreArbeidsgivere[0],
+        refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
+      };
+      renderOverstyring({
+        refusjonsandeler: [andel],
+        submitCallback,
+        formData: {
+          erOverstyring: true,
+          begrunnelse: 'Endret refusjon',
+          refusjonsandeler: [
+            {
+              ...andel,
+              arbeidsgiverTittel: 'Brunostfabrikken AS',
+              refusjonsperioder: [{ ...andel.refusjonsperioder[0], ...endring }],
+            },
+          ],
+        },
+      });
+
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
+      await submitForm();
+      expect(submitCallback).not.toHaveBeenCalled();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+      await velgÅrsaker();
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
+      await submitForm();
+      expect(submitCallback).toHaveBeenCalledWith(
+        expect.objectContaining({
+          overstyrteAndeler: [
+            expect.objectContaining({
+              refusjonsperioder: [expect.objectContaining({ utfallÅrsak: 'UTMELDT' })],
+            }),
+          ],
+        }),
+      );
+      expect(submitCallback.mock.calls[0][0]).not.toHaveProperty('refusjonskrav');
+    },
+  );
+
   it('beholder DTO-strukturen i skjemadata og sorterer periodene innenfor hver andel', () => {
     const setFormData = vi.fn();
     const andel = refusjonsandelerForTreArbeidsgivere[0];
@@ -159,14 +205,15 @@ describe('RefusjonskravForm', () => {
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Periode fra og med' }), '01.05.2025');
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '10000');
     expect(nyPeriode.getByRole('button', { name: 'Fjern periode 3' })).toBeEnabled();
+    await velgÅrsaker();
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret innvilget refusjon');
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 0, utfallÅrsak: undefined },
-      { fom: '2025-04-01', tom: '2025-04-30', refusjonPrMnd: 35000, utfallÅrsak: undefined },
-      { fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000, utfallÅrsak: undefined },
+      { fom: '2025-04-01', tom: '2025-04-30', refusjonPrMnd: 35000, utfallÅrsak: 'UTMELDT' },
+      { fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000, utfallÅrsak: 'UTMELDT' },
     ]);
   });
 
@@ -331,7 +378,7 @@ describe('RefusjonskravForm', () => {
             '@type': 'OVERSTYR_REFUSJONSKRAV',
             kode: 'OVERSTYR_REFUSJONSKRAV',
             begrunnelse: 'Overstyrt',
-            refusjonskrav: expect.arrayContaining([
+            overstyrteAndeler: expect.arrayContaining([
               expect.objectContaining({
                 arbeidsgiverIdent: '999999999',
                 refusjonsperioder: expect.arrayContaining([
@@ -369,7 +416,7 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-      expect(submitCallback.mock.calls[0][0].refusjonskrav[0].arbeidsgiverIdent).toBe('1234567890123');
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].arbeidsgiverIdent).toBe('1234567890123');
     },
   );
 
@@ -390,7 +437,7 @@ describe('RefusjonskravForm', () => {
     await submitForm();
 
     expect(submitCallback).toHaveBeenCalledTimes(1);
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0]).toEqual(
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0]).toEqual(
       expect.objectContaining({
         arbeidsgiverIdent: andel.arbeidsgiverIdent,
         arbeidsforholdId: andel.arbeidsforholdId,
@@ -413,7 +460,7 @@ describe('RefusjonskravForm', () => {
     await submitForm();
 
     expect(submitCallback).toHaveBeenCalledTimes(1);
-    expect(submitCallback.mock.calls[0][0].refusjonskrav).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
       expect.objectContaining({ arbeidsforholdId: 'arbeidsgiver-1' }),
       expect.objectContaining({ arbeidsforholdId: 'arbeidsgiver-2' }),
     ]);
@@ -482,6 +529,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.clear(dato);
     await userEvent.type(dato, '15.02.2025');
 
+    await velgÅrsaker();
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled();
     await expectTidslinjePeriode(0, '01.01.2025 - 31.01.2025');
     await expectTidslinjePeriode(1, '01.02.2025 - 14.02.2025');
@@ -510,7 +558,7 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-      expect(submitCallback.mock.calls[0][0].refusjonskrav).toEqual([
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
         {
           arbeidsgiverIdent: andel.arbeidsgiverIdent,
           ...(arbeidsforholdId ? { arbeidsforholdId } : {}),
@@ -593,10 +641,12 @@ describe('RefusjonskravForm', () => {
         },
       });
 
+      await userEvent.click(screen.getAllByRole('button', { name: 'Vis mer' })[0]);
+      await velgÅrsaker();
       await submitForm();
 
       expect(submitCallback).toHaveBeenCalledTimes(1);
-      expect(submitCallback.mock.calls[0][0].refusjonskrav.map(({ kilde }: { kilde: string }) => kilde)).toEqual([
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler.map(({ kilde }: { kilde: string }) => kilde)).toEqual([
         forventetKilde,
         'INNTEKTSMELDING',
         'SAKSBEHANDLER',
@@ -627,7 +677,7 @@ describe('RefusjonskravForm', () => {
     await submitForm();
 
     expect(submitCallback).toHaveBeenCalledTimes(1);
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0]).toEqual(
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0]).toEqual(
       expect.objectContaining({
         kilde: 'SAKSBEHANDLER',
         refusjonsperioder: [expect.objectContaining({ fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 42000 })],
@@ -653,10 +703,14 @@ describe('RefusjonskravForm', () => {
       await userEvent.type(beløp, '50000');
       expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue('');
       await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
+      expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
+      await submitForm();
+      expect(submitCallback).not.toHaveBeenCalled();
+      await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), 'UTMELDT');
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-      expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder[0].utfallÅrsak).toBeUndefined();
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0].utfallÅrsak).toBe('UTMELDT');
       unmount();
       expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].utfallÅrsak).toBe(utfallÅrsak);
     },
@@ -732,6 +786,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     await userEvent.type(innhold.getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
     await userEvent.type(innhold.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '0');
+    await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
     unmount();
 
@@ -866,7 +921,7 @@ describe('RefusjonskravForm', () => {
         '@type': 'OVERSTYR_REFUSJONSKRAV',
         kode: 'OVERSTYR_REFUSJONSKRAV',
         begrunnelse: 'Overstyrt',
-        refusjonskrav: [
+        overstyrteAndeler: [
           {
             arbeidsgiverIdent: '999999999',
             kilde: 'SAKSBEHANDLER',
@@ -907,12 +962,12 @@ describe('RefusjonskravForm', () => {
     expect(getTidslinjePerioder()).toHaveLength(1);
     await userEvent.click(submitButton);
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(2));
-    expect(submitCallback.mock.calls[1][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       expect.objectContaining({ fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 50000 }),
     ]);
   });
 
-  it('viser årsak bare ved endret fom eller beløp, ikke når tom utledes på nytt', async () => {
+  it('viser årsak ved endret beløp og for begge perioder ved oppdeling', async () => {
     renderOverstyring();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
@@ -935,7 +990,7 @@ describe('RefusjonskravForm', () => {
     expect(førstePeriode.queryByRole('combobox')).not.toBeInTheDocument();
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '0');
-    expect(førstePeriode.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(førstePeriode.getByRole('combobox', { name: 'Årsak til overstyring' })).toBeInTheDocument();
     await userEvent.click(fjernPeriode);
     expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
   });
@@ -985,7 +1040,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       expect.objectContaining({ refusjonPrMnd: 42000, utfallÅrsak }),
     ]);
   });
@@ -1002,7 +1057,7 @@ describe('RefusjonskravForm', () => {
           {
             ...andel,
             arbeidsgiverTittel: 'Brunostfabrikken AS',
-            refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom }],
+            refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom, overstyringsÅrsak: 'UTMELDT' }],
           },
         ],
       },
@@ -1013,7 +1068,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(submitButton);
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       expect.objectContaining({ fom: '2025-01-01', tom }),
     ]);
   });
@@ -1058,10 +1113,11 @@ describe('RefusjonskravForm', () => {
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Periode fra og med' }), '01.08.2025');
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '0');
     expect(getTidslinjePerioder()).toHaveLength(2);
+    await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       expect.objectContaining({ fom: '2025-01-01', tom: '2025-07-31' }),
       expect.objectContaining({ fom: '2025-08-01', tom: TIDENES_ENDE }),
     ]);
@@ -1083,9 +1139,10 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     await userEvent.type(beløp, '37 500');
     expect(beløp).toHaveValue('37500');
+    await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       expect.objectContaining({ refusjonPrMnd: 37500 }),
     ]);
   });
@@ -1169,10 +1226,11 @@ describe('RefusjonskravForm', () => {
       expect(getTidslinjePerioder()).toHaveLength(1);
       await userEvent.hover(getTidslinjePerioder()[0]);
       expect(await screen.findByRole('dialog', {}, { timeout: 2000 })).toHaveTextContent('0 kr');
+      await velgÅrsaker();
       await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-      expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
         expect.objectContaining({ refusjonPrMnd: 0 }),
       ]);
     },
@@ -1224,6 +1282,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.type(dato, '01.02.2025');
     expect(getTidslinjePerioder()).toHaveLength(2);
     await expectTidslinjePeriode(0, '01.01.2025 - 31.01.2025');
+    await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
   });
@@ -1252,7 +1311,7 @@ describe('RefusjonskravForm', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-      expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
 
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
       const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('textbox', {
@@ -1260,12 +1319,13 @@ describe('RefusjonskravForm', () => {
       });
       await userEvent.clear(beløp);
       await userEvent.type(beløp, '500');
+      await velgÅrsaker();
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(2));
-      expect(submitCallback.mock.calls[1][0].refusjonskrav[0].refusjonsperioder).toEqual([
+      expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
         expect.objectContaining({ refusjonPrMnd: 500 }),
       ]);
-      expect(submitCallback.mock.calls[1][0].refusjonskrav[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
+      expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
       unmount();
       expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].utfall).toBe(utfall);
     },
@@ -1354,7 +1414,7 @@ describe('RefusjonskravForm', () => {
     expect(within(førstePeriode).getByText('01.01.2025')).toBeInTheDocument();
     expect(within(innhold).getByRole('textbox', { name: 'Refusjonsbeløp per måned' })).toHaveValue('42000');
     expect(within(innhold).queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
   });
 
   it('beregner sammenhengende sluttdatoer også når en opprinnelig mellomgrense flyttes', async () => {
@@ -1382,12 +1442,13 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(within(innhold).getByRole('button', { name: 'Legg til periode' }));
     await userEvent.type(within(innhold).getAllByRole('textbox', { name: 'Periode fra og med' })[1], '01.02.2025');
     await userEvent.type(within(innhold).getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[2], '40000');
+    await velgÅrsaker();
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() =>
       expect(submitCallback).toHaveBeenCalledWith(
         expect.objectContaining({
-          refusjonskrav: [
+          overstyrteAndeler: [
             {
               arbeidsgiverIdent: '999999999',
               kilde: 'SAKSBEHANDLER',
@@ -1432,10 +1493,11 @@ describe('RefusjonskravForm', () => {
       within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('button', { name: 'Fjern periode 2' }),
     );
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Periodene er slått sammen');
+    await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       expect.objectContaining({ fom: '2025-01-01', tom, refusjonPrMnd: 42000 }),
     ]);
   });
@@ -1466,10 +1528,11 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(
       within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('button', { name: 'Fjern periode 2' }),
     );
+    await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder).toEqual([
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
       expect.objectContaining({ fom: '2025-01-01', tom: '2025-01-31' }),
       expect.objectContaining({ fom: '2025-02-01', tom: '2025-08-31' }),
     ]);
@@ -1485,11 +1548,12 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     await userEvent.type(innhold.getAllByRole('textbox', { name: 'Periode fra og med' })[1], '01.05.2025');
     await userEvent.type(innhold.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[2], '10000');
+    await velgÅrsaker();
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Ny periode');
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder.at(-1)).toEqual(
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
       expect.objectContaining({ fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000 }),
     );
     expect(refusjonsandeler[0].refusjonsperioder[0].fom).toBe('2025-04-01');
@@ -1521,10 +1585,11 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Periode fra og med' }), fom);
     await userEvent.type(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '30000');
+    await velgÅrsaker();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder.at(-1)).toEqual(
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
       expect.objectContaining({ tom: tom || TIDENES_ENDE, refusjonPrMnd: 30000 }),
     );
   });
@@ -1555,10 +1620,11 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
     await userEvent.type(screen.getAllByRole('textbox', { name: 'Periode fra og med' })[2], '01.07.2025');
     await userEvent.type(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[3], '30000');
+    await velgÅrsaker();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].refusjonskrav[0].refusjonsperioder.at(-1)).toEqual(
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
       expect.objectContaining({ fom: '2025-07-01', tom: '2025-08-31' }),
     );
   });
@@ -1599,6 +1665,12 @@ const submitForm = async () => {
     throw new Error('Fant ikke refusjonsskjemaet');
   }
   await act(async () => fireEvent.submit(form));
+};
+
+const velgÅrsaker = async () => {
+  for (const felt of screen.queryAllByRole('combobox', { name: 'Årsak til overstyring' })) {
+    await userEvent.selectOptions(felt, 'UTMELDT');
+  }
 };
 
 const renderOverstyring = (props: Partial<ComponentProps<typeof RefusjonskravForm>> = {}) => {
