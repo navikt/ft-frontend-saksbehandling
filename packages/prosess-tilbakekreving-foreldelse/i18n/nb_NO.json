@@ -33,10 +33,6 @@
   "TilbakekrevingTimeline.ImageText": "Personinformasjon",
   "TilbakekrevingTimeline.Woman": "Kvinne",
   "TilbakekrevingTimeline.Man": "Mann",
-  "TilbakekrevingTimeline.ZoomInn": "Zoom inn",
-  "TilbakekrevingTimeline.ZoomUt": "Zoom ut",
-  "TilbakekrevingTimeline.ScrollTilVenstre": "Scroll til venstre",
-  "TilbakekrevingTimeline.ScrollTilHogre": "Scroll til høyre",
 
   "PeriodeController.nextPeriod": "Neste periode",
   "PeriodeController.nextPeriodShort": "Neste",
