@@ -63,6 +63,18 @@ export const IngenRefusjonsandeler: Story = {
   args: { refusjonsandeler: [] },
 };
 
+export const LangtArbeidsgivernavn: Story = {
+  args: {
+    arbeidsgiverOpplysningerPerId: {
+      ...arbeidsgiverOpplysningerPerId,
+      [refusjonsandelerMedÅpenSlutt[0].arbeidsgiverIdent]: {
+        ...arbeidsgiverOpplysningerPerId[refusjonsandelerMedÅpenSlutt[0].arbeidsgiverIdent],
+        navn: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
+      },
+    },
+  },
+};
+
 export const TilkommetArbeidsforhold: Story = {
   args: {
     refusjonsandeler: refusjonsandelerMedÅpenSlutt.map((andel, index) => ({

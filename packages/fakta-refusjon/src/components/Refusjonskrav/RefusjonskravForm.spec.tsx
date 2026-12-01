@@ -995,7 +995,7 @@ describe('RefusjonskravForm', () => {
     expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
-  it('skjuler en forhåndsutfylt årsak når fom og beløp er uendret', async () => {
+  it('viser en forhåndsutfylt årsak når datoer og beløp er uendret', async () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       formData: {
@@ -1012,7 +1012,7 @@ describe('RefusjonskravForm', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
-    expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue('IKKE_INNENFOR_FRIST');
     const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '50000');
@@ -1023,7 +1023,7 @@ describe('RefusjonskravForm', () => {
     ['Ikke innenfor fristen', 'IKKE_INNENFOR_FRIST'],
     ['Utmeldt', 'UTMELDT'],
     ['Allerede utbetalt direkte', 'ALLEREDE_DIREKTE_UTBETALT'],
-  ])('bevarer valgt årsak %s når beløpet tilbakestilles og skjuler årsaksfeltet', async (navn, utfallÅrsak) => {
+  ])('bevarer og viser valgt årsak %s når beløpet tilbakestilles', async (navn, utfallÅrsak) => {
     const submitCallback = vi.fn().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
@@ -1036,7 +1036,7 @@ describe('RefusjonskravForm', () => {
     expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveDisplayValue(navn);
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '42000');
-    expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveDisplayValue(navn);
     await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
