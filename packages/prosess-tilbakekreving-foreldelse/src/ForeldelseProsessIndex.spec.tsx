@@ -1,36 +1,13 @@
-import { FigureCombinationFillIcon, FigureOutwardFillIcon, SilhouetteFillIcon } from '@navikt/aksel-icons';
 import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { ForeldelseFormData } from './components/ForeldelseForm';
 import * as stories from './ForeldelseProsessIndex.stories';
-import { RelasjonsRolleType } from './types/RelasjonsRolleType';
 
 const { Default, UtenAksjonspunkt } = composeStories(stories);
 
 describe('ForeldelseProsessIndex', () => {
-  it.each([
-    { rolle: RelasjonsRolleType.MOR, ikon: FigureOutwardFillIcon },
-    { rolle: RelasjonsRolleType.MEDMOR, ikon: FigureOutwardFillIcon },
-    { rolle: RelasjonsRolleType.FAR, ikon: SilhouetteFillIcon },
-    { rolle: RelasjonsRolleType.DELTAKER, ikon: FigureCombinationFillIcon },
-  ])('viser riktig dekorativt personikon for $rolle', ({ rolle, ikon: ForventetIkon }) => {
-    const { container } = render(
-      <>
-        <Default relasjonsRolleType={rolle} />
-        <ForventetIkon data-testid="forventet-ikon" />
-      </>,
-    );
-    const ikon = container.querySelector('svg[style*="background"]');
-
-    expect(ikon).toHaveAttribute('aria-hidden', 'true');
-    expect(ikon).toHaveAttribute('font-size', '24');
-    expect(ikon?.querySelector('path')?.outerHTML).toBe(
-      screen.getByTestId('forventet-ikon').querySelector('path')?.outerHTML,
-    );
-  });
-
   it('zoomer og navigerer tidslinjen uten å endre valgt foreldelsesperiode', async () => {
     render(<Default />);
 

@@ -61,7 +61,7 @@ describe('GenderIcon', () => {
   });
 
   it.each([
-    { size: 'small', piksler: 24 },
+    { size: 'small', piksler: 20 },
     { size: 'medium', piksler: 30 },
     { size: 'large', piksler: 40 },
   ] as const)('viser size=$size med $piksler piksler', ({ size, piksler }) => {

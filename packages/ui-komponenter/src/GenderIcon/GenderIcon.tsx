@@ -24,7 +24,7 @@ export const GenderIcon = ({
   fontSize,
   'aria-hidden': ariaHidden,
 }: Props) => {
-  const iconSize = { small: 24, medium: 30, large: 40 }[size];
+  const iconSize = { small: 20, medium: 30, large: 40 }[size];
   let Icon = FigureCombinationFillIcon;
   let backgroundColor = 'var(--ax-neutral-500)';
   let title = 'Ukjent kjønn';
