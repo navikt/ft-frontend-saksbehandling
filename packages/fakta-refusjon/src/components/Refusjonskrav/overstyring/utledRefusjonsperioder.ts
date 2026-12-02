@@ -26,7 +26,7 @@ export const utledRefusjonsperioder = (
       periode.refusjonPrMnd === null || periode.refusjonPrMnd === undefined || periode.refusjonPrMnd === ''
         ? Number.NaN
         : Number(periode.refusjonPrMnd);
-    const utfall = refusjonPrMnd === 0 ? 'AVSLÅTT' : periode.utfall;
+    const utfall = periode.utfall;
 
     if (!original) {
       return {

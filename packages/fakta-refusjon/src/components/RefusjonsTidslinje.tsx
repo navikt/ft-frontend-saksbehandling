@@ -53,7 +53,8 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
                 key={`${p.fom}-${p.tom}`}
                 start={dayjs(p.fom).toDate()}
                 end={dayjs(p.tom).toDate()}
-                status={utledUtfallsFarge(p.utfall)}
+                status={utledUtfallsFarge(p)}
+                statusLabel={utledStatusLabel(p, intl)}
                 onSelectPeriod={() => onSelectAndel(andelIndex)}
                 icon={utledPeriodeIkon(p, intl)}
               >
@@ -91,12 +92,31 @@ const utledPeriodeIkon = (periode: RefusjonsAndelTilVisning['refusjonsperioder']
   return undefined;
 };
 
-const utledUtfallsFarge = (utfall?: 'INNVILGET' | 'AVSLÅTT' | 'REDUSERT') => {
-  switch (utfall) {
+const utledStatusLabel = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number], intl: IntlShape) => {
+  if (periode.utfall === 'AVSLÅTT') {
+    return intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' });
+  }
+  if (periode.kilde === 'SAKSBEHANDLER') {
+    return intl.formatMessage({ id: 'RefusjonskravTabell.Overstyrt' });
+  }
+  return intl.formatMessage({
+    id: periode.refusjonPrMnd === 0 ? 'RefusjonsTidslinje.IngenRefusjon' : 'RefusjonsTidslinje.Refusjon',
+  });
+};
+
+const utledUtfallsFarge = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number]) => {
+  if (periode.utfall === 'AVSLÅTT') {
+    return 'danger';
+  }
+  if (periode.kilde === 'SAKSBEHANDLER') {
+    return 'warning';
+  }
+  if (periode.refusjonPrMnd === 0) {
+    return 'neutral';
+  }
+  switch (periode.utfall) {
     case 'INNVILGET':
       return 'success';
-    case 'AVSLÅTT':
-      return 'danger';
     case 'REDUSERT':
       return 'info';
     default:

@@ -5,13 +5,15 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
+import * as formHooks from '@navikt/ft-form-hooks';
 import { createIntl, formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
 
 import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidgiverOpplysningerPerId';
 import { dokumenterPåSaken } from '../../../testdata/dokumenter';
 import { refusjonsandelerForTreArbeidsgivere, refusjonsandelMedFristAvslag } from '../../../testdata/refusjonsandeler';
 import type { AksjonspunktRefusjon } from '../../types/aksjonspunkt';
-import type { RefusjonsAndelFormValues } from './formValues';
+import type { RefusjonsandelDto } from '../../types/dataTypes';
+import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './formValues';
 import { RefusjonskravForm } from './RefusjonskravForm';
 
 import messages from '../../../i18n/nb_NO.json';
@@ -67,6 +69,269 @@ describe('RefusjonskravForm', () => {
       expect(submitCallback.mock.calls[0][0]).not.toHaveProperty('refusjonskrav');
     },
   );
+
+  it('sorterer begge kolonner i begge retninger uten å flytte skjemafelt, ekspansjon eller dokumentkobling', async () => {
+    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const åpneDokument = vi.fn();
+    const refusjonsandeler = refusjonsandelerForTreArbeidsgivere.toReversed();
+    renderOverstyring({ refusjonsandeler, submitCallback, åpneDokument });
+    const radnavn = () =>
+      within(screen.getByRole('table'))
+        .getAllByRole('row')
+        .filter(rad => within(rad).queryAllByRole('cell').length === 7)
+        .map(rad => within(rad).getAllByRole('cell')[0].textContent?.split(' (')[0]);
+    const fraKolonne = screen.getByRole('columnheader', { name: 'Refusjon fra' });
+    const arbeidsgiverKolonne = screen.getByRole('columnheader', { name: 'Arbeidsgiver' });
+
+    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Ostehøvel Outlet AS', 'Nordlys Teknologi AS']);
+    expect(fraKolonne).toHaveAttribute('aria-sort', 'ascending');
+    await userEvent.click(getTidslinjePerioder()[1]);
+    const beløp = within(getÅpentAndelInnhold('Ostehøvel Outlet AS')).getByRole('textbox', {
+      name: 'Refusjonsbeløp per måned',
+    });
+    await userEvent.clear(beløp);
+    await userEvent.type(beløp, '33000');
+    await velgÅrsaker();
+    await userEvent.click(within(fraKolonne).getByRole('button'));
+    expect(radnavn()).toEqual(['Nordlys Teknologi AS', 'Ostehøvel Outlet AS', 'Brunostfabrikken AS']);
+    expect(fraKolonne).toHaveAttribute('aria-sort', 'descending');
+
+    await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
+    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Nordlys Teknologi AS', 'Ostehøvel Outlet AS']);
+    expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'ascending');
+    await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
+    expect(radnavn()).toEqual(['Ostehøvel Outlet AS', 'Nordlys Teknologi AS', 'Brunostfabrikken AS']);
+    expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'descending');
+    expect(
+      within(getÅpentAndelInnhold('Ostehøvel Outlet AS')).getByRole('textbox', {
+        name: 'Refusjonsbeløp per måned',
+      }),
+    ).toHaveValue('33000');
+    const ostehøvelRad = within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ }));
+    await userEvent.click(ostehøvelRad.getByRole('button', { name: 'Åpne PDF' }));
+    expect(åpneDokument).toHaveBeenLastCalledWith('123456790', '222222222');
+    await userEvent.click(ostehøvelRad.getByRole('button', { name: 'Vis mindre' }));
+    await userEvent.click(getTidslinjePerioder()[1]);
+    expect(ostehøvelRad.getByRole('button', { name: 'Vis mindre' })).toBeVisible();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret refusjon');
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
+      expect.objectContaining({
+        arbeidsgiverIdent: '777777777',
+        refusjonsperioder: [expect.objectContaining({ refusjonPrMnd: 28000 })],
+      }),
+      expect.objectContaining({
+        arbeidsgiverIdent: '888888888',
+        refusjonsperioder: [expect.objectContaining({ refusjonPrMnd: 33000 })],
+      }),
+      expect.objectContaining({
+        arbeidsgiverIdent: '999999999',
+        refusjonsperioder: [
+          expect.objectContaining({ refusjonPrMnd: 42000 }),
+          expect.objectContaining({ refusjonPrMnd: 37500 }),
+        ],
+      }),
+    ]);
+    expect(refusjonsandeler).toEqual(refusjonsandelerForTreArbeidsgivere.toReversed());
+  });
+
+  it('skiller andeler for samme arbeidsgiver med ulik kilde ved sortering', async () => {
+    const original = refusjonsandelerForTreArbeidsgivere[0];
+    const åpneDokument = vi.fn();
+    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    renderOverstyring({
+      åpneDokument,
+      submitCallback,
+      refusjonsandeler: [
+        {
+          ...original,
+          kilde: 'SAKSBEHANDLER',
+          journalpostId: '123456790',
+          refusjonsperioder: [original.refusjonsperioder[1]],
+        },
+        { ...original, refusjonsperioder: [original.refusjonsperioder[0]] },
+      ],
+    });
+    const rader = () => screen.getAllByRole('row', { name: /Brunostfabrikken AS/ });
+    expect(within(rader()[0]).getAllByRole('cell')[1]).toHaveTextContent('01.01.2025');
+    await userEvent.click(within(rader()[0]).getByRole('button', { name: 'Vis mer' }));
+    const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('textbox', {
+      name: 'Refusjonsbeløp per måned',
+    });
+    await userEvent.clear(beløp);
+    await userEvent.type(beløp, '43000');
+    await velgÅrsaker();
+    await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
+    expect(within(rader()[0]).getByRole('button', { name: 'Vis mer' })).toBeVisible();
+    expect(within(rader()[1]).getByRole('button', { name: 'Vis mindre' })).toBeVisible();
+    await userEvent.click(within(rader()[0]).getByRole('button', { name: 'Åpne PDF' }));
+    expect(åpneDokument).toHaveBeenLastCalledWith('123456790', '222222222');
+    await userEvent.click(within(rader()[1]).getByRole('button', { name: 'Åpne PDF' }));
+    expect(åpneDokument).toHaveBeenLastCalledWith('123456789', '111111111');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret første periode');
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
+      expect.objectContaining({
+        arbeidsgiverIdent: original.arbeidsgiverIdent,
+        refusjonsperioder: [expect.objectContaining({ fom: '2025-04-01', refusjonPrMnd: 37500 })],
+      }),
+      expect.objectContaining({
+        arbeidsgiverIdent: original.arbeidsgiverIdent,
+        refusjonsperioder: [expect.objectContaining({ fom: '2025-01-01', refusjonPrMnd: 43000 })],
+      }),
+    ]);
+  });
+
+  it('beholder deterministisk rekkefølge ved lik refusjonsstart og håndterer tomme perioder', async () => {
+    renderForm({
+      refusjonsandeler: [
+        { ...refusjonsandelerForTreArbeidsgivere[2], refusjonsperioder: [] },
+        refusjonsandelerForTreArbeidsgivere[0],
+        {
+          ...refusjonsandelerForTreArbeidsgivere[1],
+          refusjonsperioder: [{ ...refusjonsandelerForTreArbeidsgivere[1].refusjonsperioder[0], fom: '2025-01-01' }],
+        },
+      ],
+    });
+    const navn = () =>
+      within(screen.getByRole('table'))
+        .getAllByRole('row')
+        .slice(1)
+        .map(rad => within(rad).getAllByRole('cell')[0].textContent);
+    const opprinneligRekkefølge = navn();
+    expect(opprinneligRekkefølge.at(-1)).toContain('Nordlys Teknologi AS');
+    await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
+    expect(navn()).toEqual(opprinneligRekkefølge);
+    await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
+    expect(navn()).toEqual(opprinneligRekkefølge);
+  });
+
+  it('viser bekreftede perioder og beløp under redigering og etter submit frem til nye props mottas', async () => {
+    const original = refusjonsandelerForTreArbeidsgivere[0];
+    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const props = {
+      ...original,
+      refusjonsperioder: [original.refusjonsperioder[0]],
+    };
+    const { rerender } = renderOverstyring({ refusjonsandeler: [props], submitCallback });
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    const beløp = screen.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
+    await userEvent.clear(beløp);
+    await userEvent.type(beløp, '50000');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret refusjon');
+    await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
+    await userEvent.type(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '0');
+    await velgÅrsaker();
+    expect(getTidslinjePerioder()).toHaveLength(1);
+    await userEvent.hover(getTidslinjePerioder()[0]);
+    const tooltip = await screen.findByRole('dialog', {}, { timeout: 2000 });
+    expect(within(tooltip).getByText(/42\s000/)).toHaveTextContent('kr');
+    expect(tooltip).toHaveTextContent('01.01.2025 - 31.03.2025');
+    await userEvent.unhover(getTidslinjePerioder()[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+    expect(getTidslinjePerioder()).toHaveLength(1);
+    rerender(
+      <RefusjonskravForm
+        aksjonspunkt={[{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO' }]}
+        refusjonsandeler={[
+          {
+            ...props,
+            refusjonsperioder: [
+              { ...props.refusjonsperioder[0], tom: '2025-01-31', refusjonPrMnd: 49000 },
+              { ...props.refusjonsperioder[0], fom: '2025-02-01', refusjonPrMnd: 0 },
+            ],
+          },
+        ]}
+        dokumenter={dokumenterPåSaken}
+        åpneDokument={vi.fn()}
+        arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
+        readOnly={false}
+        erOverstyrer
+        submitCallback={submitCallback}
+        setFormData={vi.fn()}
+      />,
+    );
+    expect(getTidslinjePerioder()).toHaveLength(2);
+    await userEvent.hover(getTidslinjePerioder()[0]);
+    expect(within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(/49\s000/)).toHaveTextContent(
+      'kr',
+    );
+    expect(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[0]).toHaveValue('50000');
+  });
+
+  it.each([
+    { utfall: 'INNVILGET', beløp: 0, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Ingen refusjon' },
+    { utfall: undefined, beløp: 0, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Ingen refusjon' },
+    { utfall: 'INNVILGET', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'success', status: 'Refusjon' },
+    { utfall: 'REDUSERT', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'info', status: 'Refusjon' },
+    { utfall: 'INNVILGET', beløp: 42000, kilde: 'SAKSBEHANDLER', farge: 'warning', status: 'Overstyrt' },
+    { utfall: 'INNVILGET', beløp: 0, kilde: 'SAKSBEHANDLER', farge: 'warning', status: 'Overstyrt' },
+    { utfall: 'AVSLÅTT', beløp: 0, kilde: 'SAKSBEHANDLER', farge: 'danger', status: 'Avslått periode' },
+    { utfall: 'AVSLÅTT', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'danger', status: 'Avslått periode' },
+  ] satisfies {
+    utfall: RefusjonsandelDto['refusjonsperioder'][number]['utfall'];
+    beløp: number;
+    kilde: RefusjonsandelDto['kilde'];
+    farge: string;
+    status: string;
+  }[])('viser $status med $farge for $kilde / $utfall / $beløp', ({ utfall, beløp, kilde, farge, status }) => {
+    const original = refusjonsandelerForTreArbeidsgivere[0];
+    renderForm({
+      refusjonsandeler: [
+        {
+          ...original,
+          kilde,
+          refusjonsperioder: [{ ...original.refusjonsperioder[0], utfall, refusjonPrMnd: beløp }],
+        },
+      ],
+    });
+    const periode = getTidslinjePerioder()[0];
+    expect(periode).toHaveAttribute('data-color', farge);
+    expect(periode).toHaveAccessibleName(new RegExp(status));
+    expect(!!within(periode).queryByTitle('Avslått periode')).toBe(utfall === 'AVSLÅTT');
+    expect(!!within(periode).queryByTitle('Endret av saksbehandler')).toBe(
+      kilde === 'SAKSBEHANDLER' && utfall !== 'AVSLÅTT',
+    );
+  });
+
+  it('beholder bekreftet tidslinje og kladd når innsendingen feiler', async () => {
+    const original = refusjonsandelerForTreArbeidsgivere[0];
+    const submitCallback = vi.fn().mockRejectedValue(new Error('Lagring feilet'));
+    const formData: OverstyrRefusjonFormValues = {
+      erOverstyring: true,
+      begrunnelse: 'Endret refusjon',
+      refusjonsandeler: [
+        {
+          ...original,
+          arbeidsgiverTittel: 'Brunostfabrikken AS (999999999)',
+          refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonPrMnd: 50000, overstyringsÅrsak: 'UTMELDT' }],
+        },
+      ],
+    };
+    const formSpy = vi.spyOn(formHooks, 'RhfForm');
+    renderOverstyring({ formData, submitCallback });
+    const onSubmit = formSpy.mock.lastCall?.[0].onSubmit;
+    formSpy.mockRestore();
+    if (!onSubmit) {
+      throw new Error('Fant ikke innsending av skjemaet');
+    }
+
+    await act(async () => {
+      await expect(onSubmit(formData)).rejects.toThrow('Lagring feilet');
+    });
+    expect(submitCallback).toHaveBeenCalledTimes(1);
+    await userEvent.hover(getTidslinjePerioder()[0]);
+    expect(within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(/42\s000/)).toHaveTextContent(
+      'kr',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    expect(screen.getByRole('textbox', { name: 'Refusjonsbeløp per måned' })).toHaveValue('50000');
+    expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Endret refusjon');
+  });
 
   it('beholder DTO-strukturen i skjemadata og sorterer periodene innenfor hver andel', () => {
     const setFormData = vi.fn();
@@ -493,7 +758,13 @@ describe('RefusjonskravForm', () => {
         },
       });
 
-      await userEvent.click(screen.getAllByRole('button', { name: 'Vis mer' })[1]);
+      await userEvent.click(
+        within(
+          screen.getByRole('row', {
+            name: new RegExp(`${andreArbeidsgiver.arbeidsgiverIdent}.*${andreArbeidsgiver.arbeidsforholdId.slice(-4)}`),
+          }),
+        ).getByRole('button', { name: 'Vis mer' }),
+      );
       const innhold = within(screen.getByRole('region', { name: 'Periode 1' }));
       expect(innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' })).toHaveValue('46000');
     },
@@ -532,8 +803,8 @@ describe('RefusjonskravForm', () => {
     await velgÅrsaker();
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled();
     await expectTidslinjePeriode(0, '01.01.2025 - 31.01.2025');
-    await expectTidslinjePeriode(1, '01.02.2025 - 14.02.2025');
-    await expectTidslinjePeriode(2, '15.02.2025 - 28.02.2025');
+    await expectTidslinjePeriode(1, '01.02.2025 - 28.02.2025');
+    expect(getTidslinjePerioder()).toHaveLength(2);
   });
 
   it.each([undefined, 'arbeidsgiver-1'])(
@@ -791,12 +1062,13 @@ describe('RefusjonskravForm', () => {
     unmount();
 
     renderOverstyring({ formData: setFormData.mock.calls[0][0], arbeidsgiverOpplysningerPerId: {} });
-    expect(screen.getAllByText('Brunostfabrikken AS (999999999)')).toHaveLength(2);
+    expect(within(screen.getByRole('table')).getByText('Brunostfabrikken AS (999999999)')).toBeVisible();
+    expect(screen.getByText('999999999')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Mellomlagret overstyring');
     expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
-    expect(getTidslinjePerioder()).toHaveLength(2);
-    await userEvent.click(getTidslinjePerioder()[1]);
+    expect(getTidslinjePerioder()).toHaveLength(1);
+    await userEvent.click(getTidslinjePerioder()[0]);
     expect(
       within(getÅpentAndelInnhold('Brunostfabrikken AS'))
         .getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })
@@ -824,9 +1096,9 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(within(innhold).getByRole('button', { name: 'Legg til periode' }));
     await userEvent.type(within(innhold).getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
     await userEvent.type(within(innhold).getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '0');
-    expect(getTidslinjePerioder()).toHaveLength(2);
+    expect(getTidslinjePerioder()).toHaveLength(1);
 
-    await userEvent.click(getTidslinjePerioder()[1]);
+    await userEvent.click(getTidslinjePerioder()[0]);
     await userEvent.click(
       within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('button', { name: 'Legg til periode' }),
     );
@@ -877,7 +1149,31 @@ describe('RefusjonskravForm', () => {
     expect(within(ostehøvelRad).getByRole('button', { name: 'Vis mindre' })).toBeInTheDocument();
   });
 
-  it('deler opp refusjonsperioder, oppdaterer tidslinjen og lagrer både høyere beløp og null ved overstyring', async () => {
+  it('kobler bekreftet tidslinje til riktig mellomlagret andel når DTO-rekkefølgen endres', async () => {
+    renderOverstyring({
+      refusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
+      formData: {
+        erOverstyring: true,
+        begrunnelse: 'Mellomlagret overstyring',
+        refusjonsandeler: refusjonsandelerForTreArbeidsgivere.map(andel => ({
+          ...andel,
+          arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
+        })),
+      },
+    });
+
+    await userEvent.click(getTidslinjePerioder()[0]);
+    expect(
+      within(getÅpentAndelInnhold('Nordlys Teknologi AS')).getByRole('textbox', {
+        name: 'Refusjonsbeløp per måned',
+      }),
+    ).toHaveValue('28000');
+    expect(
+      within(screen.getByRole('row', { name: /Brunostfabrikken AS/ })).getByRole('button', { name: 'Vis mer' }),
+    ).toBeVisible();
+  });
+
+  it('deler opp refusjonsperioder og lagrer både høyere beløp og null uten å endre bekreftet tidslinje', async () => {
     const submitCallback = vi.fn().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
@@ -911,9 +1207,8 @@ describe('RefusjonskravForm', () => {
     );
     expect(screen.getByRole('button', { name: 'Vis mindre' })).toBeInTheDocument();
     expect(submitButton).toBeEnabled();
-    await expectTidslinjePeriode(0, '01.01.2025 - 31.01.2025');
-    await expectTidslinjePeriode(1, '01.02.2025 - 31.03.2025');
-    expect(getTidslinjePerioder()).toHaveLength(2);
+    await expectTidslinjePeriode(0, '01.01.2025 - 31.03.2025');
+    expect(getTidslinjePerioder()).toHaveLength(1);
     await userEvent.click(submitButton);
 
     await waitFor(() =>
@@ -944,7 +1239,7 @@ describe('RefusjonskravForm', () => {
       }),
     );
 
-    await userEvent.click(getTidslinjePerioder()[1]);
+    await userEvent.click(getTidslinjePerioder()[0]);
     const gjenåpnet = getÅpentAndelInnhold('Brunostfabrikken AS');
     expect(
       within(gjenåpnet)
@@ -1112,7 +1407,7 @@ describe('RefusjonskravForm', () => {
     const nyPeriode = within(innhold.getByRole('region', { name: 'Periode 2' }));
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Periode fra og med' }), '01.08.2025');
     await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '0');
-    expect(getTidslinjePerioder()).toHaveLength(2);
+    expect(getTidslinjePerioder()).toHaveLength(1);
     await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
@@ -1214,7 +1509,7 @@ describe('RefusjonskravForm', () => {
       expect(celler[1]).toBeEmptyDOMElement();
       expect(celler[2]).toBeEmptyDOMElement();
       expect(celler[3].textContent).toBe('20.12.2024');
-      expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+      expect(screen.queryAllByRole('listitem')).toHaveLength(1);
       expect(beløp).toHaveValue(verdi);
       expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
       await submitForm();
@@ -1225,7 +1520,9 @@ describe('RefusjonskravForm', () => {
       expect(celler[2]).toHaveTextContent('0 kr');
       expect(getTidslinjePerioder()).toHaveLength(1);
       await userEvent.hover(getTidslinjePerioder()[0]);
-      expect(await screen.findByRole('dialog', {}, { timeout: 2000 })).toHaveTextContent('0 kr');
+      expect(within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(/42\s000/)).toHaveTextContent(
+        'kr',
+      );
       await velgÅrsaker();
       await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
@@ -1280,8 +1577,8 @@ describe('RefusjonskravForm', () => {
 
     await userEvent.clear(dato);
     await userEvent.type(dato, '01.02.2025');
-    expect(getTidslinjePerioder()).toHaveLength(2);
-    await expectTidslinjePeriode(0, '01.01.2025 - 31.01.2025');
+    expect(getTidslinjePerioder()).toHaveLength(1);
+    await expectTidslinjePeriode(0, '01.01.2025 - 31.03.2025');
     await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));

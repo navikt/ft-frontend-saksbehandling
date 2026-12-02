@@ -247,6 +247,13 @@ describe('FaktaRefusjonIndex', () => {
 
     const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
     expect(rad.getByText('Overstyrt')).toBeVisible();
+    expect(getTidslinjePerioder()[0]).toHaveAttribute('data-color', 'warning');
+    expect(getTidslinjePerioder()[0]).toHaveAccessibleName(/Overstyrt/);
+    await userEvent.hover(getTidslinjePerioder()[0]);
+    expect(within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(/51\s000/)).toHaveTextContent(
+      'kr',
+    );
+    await userEvent.unhover(getTidslinjePerioder()[0]);
     expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Vurdert av backend');
     expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
     await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
