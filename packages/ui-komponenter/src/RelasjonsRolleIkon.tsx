@@ -1,17 +1,26 @@
 import type { ReactElement } from 'react';
 
-import { FigureCombinationFillIcon, FigureOutwardFillIcon, SilhouetteFillIcon } from '@navikt/aksel-icons';
+import {
+  FigureChildFillIcon,
+  FigureCombinationFillIcon,
+  FigureOutwardFillIcon,
+  SilhouetteFillIcon,
+} from '@navikt/aksel-icons';
 
 interface Props {
   rolle?: 'EKTE' | 'BARN' | 'FARA' | 'MORA' | 'REPA' | 'MMOR' | 'ANPA' | '-';
+  fontSize?: number | string;
 }
 
-export const RelasjonsRolleIkon = ({ rolle }: Props): ReactElement => {
+export const RelasjonsRolleIkon = ({ rolle, fontSize = 24 }: Props): ReactElement => {
   if (rolle === 'MORA' || rolle === 'MMOR') {
-    return <FigureOutwardFillIcon aria-hidden width={20} height={20} color="var(--ax-text-danger-decoration)" />;
+    return <FigureOutwardFillIcon aria-hidden fontSize={fontSize} color="var(--ax-text-danger-decoration)" />;
   }
   if (rolle === 'FARA') {
-    return <SilhouetteFillIcon aria-hidden width={20} height={20} color="var(--ax-text-accent-decoration)" />;
+    return <SilhouetteFillIcon aria-hidden fontSize={fontSize} color="var(--ax-text-accent-decoration)" />;
   }
-  return <FigureCombinationFillIcon aria-hidden width={20} height={20} color="var(--ax-text-neutral-decoration)" />;
+  if (rolle === 'BARN') {
+    return <FigureChildFillIcon aria-hidden fontSize={fontSize} color="var(--ax-text-neutral-decoration)" />;
+  }
+  return <FigureCombinationFillIcon aria-hidden fontSize={fontSize} color="var(--ax-text-neutral-decoration)" />;
 };

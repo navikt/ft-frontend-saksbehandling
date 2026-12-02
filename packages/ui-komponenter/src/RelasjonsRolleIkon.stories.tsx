@@ -1,4 +1,7 @@
+import { Table } from '@navikt/ds-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import { alleKodeverk } from '@navikt/ft-frontend-storybook-utils';
 
 import { RelasjonsRolleIkon } from './RelasjonsRolleIkon';
 
@@ -6,11 +9,20 @@ const roller = ['MORA', 'MMOR', 'FARA', 'EKTE', 'BARN', 'REPA', 'ANPA', '-', und
 
 const meta = {
   component: RelasjonsRolleIkon,
+  args: { fontSize: 24 },
   argTypes: {
     rolle: {
-      control: 'select',
+      control: {
+        type: 'select',
+        labels: {
+          ...Object.fromEntries(alleKodeverk.RelasjonsRolleType.map(({ kode, navn }) => [kode, navn])),
+          '-': 'Ukjent rolle',
+          undefined: 'Mangler rolle',
+        },
+      },
       options: [...roller],
     },
+    fontSize: { control: 'text' },
   },
 } satisfies Meta<typeof RelasjonsRolleIkon>;
 
@@ -30,23 +42,39 @@ export const Medmor: Story = {
   args: { rolle: 'MMOR' },
 };
 
-export const AlleRoller = () => (
-  <table>
-    <thead>
-      <tr>
-        <th>Relasjonsrolle</th>
-        <th>Ikon</th>
-      </tr>
-    </thead>
-    <tbody>
-      {roller.map(rolle => (
-        <tr key={rolle ?? 'mangler'}>
-          <td>{rolle ?? 'Mangler rolle'}</td>
-          <td>
-            <RelasjonsRolleIkon rolle={rolle} />
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-);
+export const Barn: Story = {
+  args: { rolle: 'BARN' },
+};
+
+export const Stor: Story = {
+  args: { rolle: 'MORA', fontSize: 32 },
+};
+
+export const AlleRoller: Story = {
+  render: ({ fontSize }) => (
+    <Table size="small">
+      <Table.Header>
+        <Table.Row>
+          <Table.HeaderCell scope="col">Relasjonsrolle</Table.HeaderCell>
+          <Table.HeaderCell scope="col">Kode</Table.HeaderCell>
+          <Table.HeaderCell scope="col">Ikon</Table.HeaderCell>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        {roller.map(rolle => (
+          <Table.Row key={rolle ?? 'mangler'}>
+            <Table.HeaderCell scope="row">
+              {rolle === undefined
+                ? 'Mangler rolle'
+                : (alleKodeverk.RelasjonsRolleType.find(({ kode }) => kode === rolle)?.navn ?? 'Ukjent rolle')}
+            </Table.HeaderCell>
+            <Table.DataCell>{rolle}</Table.DataCell>
+            <Table.DataCell>
+              <RelasjonsRolleIkon rolle={rolle} fontSize={fontSize} />
+            </Table.DataCell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table>
+  ),
+};
