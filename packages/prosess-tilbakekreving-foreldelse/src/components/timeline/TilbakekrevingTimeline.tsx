@@ -71,14 +71,7 @@ export const TilbakekrevingTimeline = ({
       <Timeline {...timelineProps}>
         <Timeline.Row
           label={relasjonsRolleTypeKodeverk.find(k => k.kode === relasjonsRolleType)?.navn || '-'}
-          icon={
-            <GenderIcon
-              aria-hidden
-              gender={finnKjønnGittRelasjon(relasjonsRolleType)}
-              isChild={relasjonsRolleType === 'BARN'}
-              size="small"
-            />
-          }
+          icon={<GenderIcon aria-hidden gender={finnKjønnGittRelasjon(relasjonsRolleType)} size="small" />}
         >
           {formatertePerioder.map(periode => (
             <Timeline.Period

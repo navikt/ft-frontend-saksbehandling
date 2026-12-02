@@ -1,9 +1,4 @@
-import {
-  FigureChildFillIcon,
-  FigureCombinationFillIcon,
-  FigureOutwardFillIcon,
-  SilhouetteFillIcon,
-} from '@navikt/aksel-icons';
+import { FigureCombinationFillIcon, FigureOutwardFillIcon, SilhouetteFillIcon } from '@navikt/aksel-icons';
 import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -19,7 +14,6 @@ describe('ForeldelseProsessIndex', () => {
     { rolle: RelasjonsRolleType.MOR, ikon: FigureOutwardFillIcon },
     { rolle: RelasjonsRolleType.MEDMOR, ikon: FigureOutwardFillIcon },
     { rolle: RelasjonsRolleType.FAR, ikon: SilhouetteFillIcon },
-    { rolle: RelasjonsRolleType.BARN, ikon: FigureChildFillIcon },
     { rolle: RelasjonsRolleType.DELTAKER, ikon: FigureCombinationFillIcon },
   ])('viser riktig dekorativt personikon for $rolle', ({ rolle, ikon: ForventetIkon }) => {
     const { container } = render(
