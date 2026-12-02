@@ -5,10 +5,9 @@ import { BodyShort, Button, CopyButton, HStack, Link, Popover, Tooltip } from '@
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 
+import { type Gender, GenderIcon } from '@navikt/ft-ui-komponenter';
 import { createIntl, formaterFødselsnummer } from '@navikt/ft-utils';
 
-import { Gender } from './Gender';
-import { GenderIcon } from './GenderIcon';
 import { VisittKort } from './VisittKort';
 
 import messages from '../../i18n/nb_NO.json';

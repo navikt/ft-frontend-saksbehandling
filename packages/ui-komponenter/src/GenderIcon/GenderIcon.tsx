@@ -1,0 +1,49 @@
+import {
+  FigureChildFillIcon,
+  FigureCombinationFillIcon,
+  FigureOutwardFillIcon,
+  SilhouetteFillIcon,
+} from '@navikt/aksel-icons';
+
+import styles from './genderIcon.module.css';
+
+export type Gender = 'K' | 'M' | '-';
+
+export type GenderIconSize = 'small' | 'medium' | 'large';
+
+interface Props {
+  gender?: Gender;
+  isChild?: boolean;
+  size?: GenderIconSize;
+  'aria-hidden'?: boolean;
+}
+
+export const GenderIcon = ({ gender, isChild = false, size = 'medium', 'aria-hidden': ariaHidden }: Props) => {
+  const iconSize = { small: 20, medium: 30, large: 40 }[size];
+  let Icon = FigureCombinationFillIcon;
+  let title = 'Ukjent kjønn';
+
+  if (gender === 'M') {
+    Icon = SilhouetteFillIcon;
+    title = 'Mann';
+  } else if (gender === 'K') {
+    Icon = FigureOutwardFillIcon;
+    title = 'Kvinne';
+  }
+
+  if (isChild) {
+    Icon = FigureChildFillIcon;
+    title = 'Barn';
+  }
+
+  return (
+    <Icon
+      aria-hidden={ariaHidden}
+      data-gender={gender}
+      fontSize={iconSize}
+      color="white"
+      title={ariaHidden ? undefined : title}
+      className={styles.icon}
+    />
+  );
+};

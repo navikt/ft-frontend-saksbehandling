@@ -1,17 +1,10 @@
 import { type ReactElement } from 'react';
 
-import {
-  CheckmarkCircleIcon,
-  ExclamationmarkTriangleIcon,
-  FigureCombinationIcon,
-  FigureOutwardFillIcon,
-  SilhouetteFillIcon,
-  XMarkOctagonIcon,
-} from '@navikt/aksel-icons';
+import { CheckmarkCircleIcon, ExclamationmarkTriangleIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { HStack, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
-import { useTidslinje } from '@navikt/ft-ui-komponenter';
+import { type Gender, GenderIcon, useTidslinje } from '@navikt/ft-ui-komponenter';
 import { sortPeriodsByFom } from '@navikt/ft-utils';
 
 import type { KodeverkMedNavn } from '../../types/kodeverkMedNavn';
@@ -41,16 +34,6 @@ const formaterPerioder = (periodItems: TidslinjePeriode[] = []): Periode[] =>
     ...p,
     status: finnStatus(p),
   }));
-
-const finnIkonGittRelasjon = (relasjonsRolleType: RelasjonsRolleType): ReactElement => {
-  if (relasjonsRolleType === 'MORA' || relasjonsRolleType === 'MMOR') {
-    return <FigureOutwardFillIcon width={20} height={20} color="var(--ax-danger-500)" />;
-  }
-  if (relasjonsRolleType === 'FARA') {
-    return <SilhouetteFillIcon width={20} height={20} color="var(--ax-accent-700)" />;
-  }
-  return <FigureCombinationIcon width={20} height={20} />;
-};
 
 interface Props {
   perioder: TidslinjePeriode[];
@@ -87,7 +70,7 @@ export const TilbakekrevingTimeline = ({
       <Timeline {...timelineProps}>
         <Timeline.Row
           label={relasjonsRolleTypeKodeverk.find(k => k.kode === relasjonsRolleType)?.navn || '-'}
-          icon={finnIkonGittRelasjon(relasjonsRolleType)}
+          icon={<GenderIcon aria-hidden gender={finnKjønnGittRelasjon(relasjonsRolleType)} size="small" />}
         >
           {formatertePerioder.map(periode => (
             <Timeline.Period
@@ -107,4 +90,14 @@ export const TilbakekrevingTimeline = ({
       <HStack justify="end">{controllerElement}</HStack>
     </VStack>
   );
+};
+
+const finnKjønnGittRelasjon = (relasjonsRolleType: RelasjonsRolleType): Gender => {
+  if (relasjonsRolleType === 'MORA' || relasjonsRolleType === 'MMOR') {
+    return 'K';
+  }
+  if (relasjonsRolleType === 'FARA') {
+    return 'M';
+  }
+  return '-';
 };

@@ -17,6 +17,8 @@ export { FaktaBoks } from './src/FaktaBoks/FaktaBoks';
 export { FaktaGruppe } from './src/FaktaGruppe';
 export { AvsnittSkiller } from './src/AvsnittSkiller';
 export { EditedIcon } from './src/EditedIcon';
+export { GenderIcon } from './src/GenderIcon/GenderIcon';
+export type { Gender, GenderIconSize } from './src/GenderIcon/GenderIcon';
 export { LabelWithHeader } from './src/LabelWithHeader';
 export { usePrevious } from './src/hooks/usePrevious';
 export { ErrorBoundary } from './src/ErrorBoundary/ErrorBoundary';

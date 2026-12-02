@@ -1,20 +1,13 @@
 import { type ReactElement } from 'react';
 
-import {
-  CheckmarkCircleIcon,
-  ExclamationmarkTriangleIcon,
-  FigureCombinationIcon,
-  FigureOutwardFillIcon,
-  SilhouetteFillIcon,
-  XMarkOctagonIcon,
-} from '@navikt/aksel-icons';
+import { CheckmarkCircleIcon, ExclamationmarkTriangleIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { HStack, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
-import { useTidslinje } from '@navikt/ft-ui-komponenter';
+import { type Gender, GenderIcon, useTidslinje } from '@navikt/ft-ui-komponenter';
 
 import type { KodeverkMedNavn } from '../../types/kodeverkMedNavn';
-import { RelasjonsRolleType } from '../../types/RelasjonsRolleType';
+import type { RelasjonsRolleType } from '../../types/RelasjonsRolleType';
 import type { TidslinjePeriode } from '../../types/TidslinjePeriode';
 
 type Periode = {
@@ -36,16 +29,6 @@ const formaterPerioder = (perioder: TidslinjePeriode[] = []): Periode[] =>
     tom: periode.tom,
     status: finnStatus(periode),
   }));
-
-const finnIkonGittRelasjon = (relasjonsRolleType: string): ReactElement => {
-  if (relasjonsRolleType === RelasjonsRolleType.MOR || relasjonsRolleType === RelasjonsRolleType.MEDMOR) {
-    return <FigureOutwardFillIcon width={20} height={20} color="var(--ax-danger-500)" />;
-  }
-  if (relasjonsRolleType === RelasjonsRolleType.FAR) {
-    return <SilhouetteFillIcon width={20} height={20} color="var(--ax-accent-700)" />;
-  }
-  return <FigureCombinationIcon width={20} height={20} />;
-};
 
 const PERIODE_STATUS_IKON_MAP = {
   danger: <XMarkOctagonIcon />,
@@ -88,7 +71,7 @@ export const TilbakekrevingTimeline = ({
       <Timeline {...timelineProps}>
         <Timeline.Row
           label={relasjonsRolleTypeKodeverk.find(k => k.kode === relasjonsRolleType)?.navn || '-'}
-          icon={finnIkonGittRelasjon(relasjonsRolleType)}
+          icon={<GenderIcon aria-hidden gender={finnKjønnGittRelasjon(relasjonsRolleType)} size="small" />}
         >
           {formatertePerioder.map(periode => (
             <Timeline.Period
@@ -108,4 +91,14 @@ export const TilbakekrevingTimeline = ({
       <HStack justify="end">{controllerElement}</HStack>
     </VStack>
   );
+};
+
+const finnKjønnGittRelasjon = (relasjonsRolleType: RelasjonsRolleType): Gender => {
+  if (relasjonsRolleType === 'MORA' || relasjonsRolleType === 'MMOR') {
+    return 'K';
+  }
+  if (relasjonsRolleType === 'FARA') {
+    return 'M';
+  }
+  return '-';
 };
