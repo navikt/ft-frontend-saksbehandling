@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
-import * as formHooks from '@navikt/ft-form-hooks';
+import { RhfForm } from '@navikt/ft-form-hooks';
 import { createIntl, formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
 
 import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidgiverOpplysningerPerId';
@@ -17,6 +17,11 @@ import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './for
 import { RefusjonskravForm } from './RefusjonskravForm';
 
 import messages from '../../../i18n/nb_NO.json';
+
+vi.mock(import('@navikt/ft-form-hooks'), async importOriginal => {
+  const original = await importOriginal();
+  return { ...original, RhfForm: vi.fn(original.RhfForm) };
+});
 
 const intl = createIntl(messages);
 
@@ -86,6 +91,8 @@ describe('RefusjonskravForm', () => {
     expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Ostehøvel Outlet AS', 'Nordlys Teknologi AS']);
     expect(fraKolonne).toHaveAttribute('aria-sort', 'ascending');
     await userEvent.click(getTidslinjePerioder()[1]);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const beløp = within(getÅpentAndelInnhold('Ostehøvel Outlet AS')).getByRole('textbox', {
       name: 'Refusjonsbeløp per måned',
     });
@@ -113,8 +120,12 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(ostehøvelRad.getByRole('button', { name: 'Vis mindre' }));
     await userEvent.click(getTidslinjePerioder()[1]);
     expect(ostehøvelRad.getByRole('button', { name: 'Vis mindre' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret refusjon');
-    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+    const bekreftKnapp = screen.getByRole('button', { name: 'Bekreft og fortsett' });
+    await waitFor(() => expect(bekreftKnapp).toBeEnabled());
+    await userEvent.click(bekreftKnapp);
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
       expect.objectContaining({
@@ -266,6 +277,7 @@ describe('RefusjonskravForm', () => {
   it.each([
     { utfall: 'INNVILGET', beløp: 0, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Ingen refusjon' },
     { utfall: undefined, beløp: 0, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Ingen refusjon' },
+    { utfall: undefined, beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Refusjon' },
     { utfall: 'INNVILGET', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'success', status: 'Refusjon' },
     { utfall: 'REDUSERT', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'info', status: 'Refusjon' },
     { utfall: 'INNVILGET', beløp: 42000, kilde: 'SAKSBEHANDLER', farge: 'warning', status: 'Overstyrt' },
@@ -312,10 +324,10 @@ describe('RefusjonskravForm', () => {
         },
       ],
     };
-    const formSpy = vi.spyOn(formHooks, 'RhfForm');
+    const formSpy = vi.mocked(RhfForm);
+    formSpy.mockClear();
     renderOverstyring({ formData, submitCallback });
     const onSubmit = formSpy.mock.lastCall?.[0].onSubmit;
-    formSpy.mockRestore();
     if (!onSubmit) {
       throw new Error('Fant ikke innsending av skjemaet');
     }

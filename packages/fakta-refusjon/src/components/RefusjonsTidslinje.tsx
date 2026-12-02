@@ -1,6 +1,6 @@
 import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
 
-import { Buildings3Icon, PersonPencilFillIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
+import { Buildings3Icon, PersonPencilIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, HStack, Spacer, Timeline, Tooltip, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
@@ -84,10 +84,10 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
 
 const utledPeriodeIkon = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number], intl: IntlShape) => {
   if (periode.utfall === 'AVSLÅTT') {
-    return <XMarkOctagonFillIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
+    return <XMarkOctagonIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
   }
   if (periode.kilde === 'SAKSBEHANDLER') {
-    return <PersonPencilFillIcon title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })} />;
+    return <PersonPencilIcon title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })} />;
   }
   return undefined;
 };
@@ -114,12 +114,11 @@ const utledUtfallsFarge = (periode: RefusjonsAndelTilVisning['refusjonsperioder'
   if (periode.refusjonPrMnd === 0) {
     return 'neutral';
   }
-  switch (periode.utfall) {
-    case 'INNVILGET':
-      return 'success';
-    case 'REDUSERT':
-      return 'info';
-    default:
-      return 'warning';
+  if (periode.utfall === 'INNVILGET') {
+    return 'success';
   }
+  if (periode.utfall === 'REDUSERT') {
+    return 'info';
+  }
+  return 'neutral';
 };
