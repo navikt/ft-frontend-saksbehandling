@@ -4,7 +4,7 @@ import { CheckmarkCircleIcon, ExclamationmarkTriangleIcon, XMarkOctagonIcon } fr
 import { HStack, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
-import { RelasjonsRolleIkon, useTidslinje } from '@navikt/ft-ui-komponenter';
+import { Gender, GenderIcon, useTidslinje } from '@navikt/ft-ui-komponenter';
 import { sortPeriodsByFom } from '@navikt/ft-utils';
 
 import type { KodeverkMedNavn } from '../../types/kodeverkMedNavn';
@@ -70,7 +70,7 @@ export const TilbakekrevingTimeline = ({
       <Timeline {...timelineProps}>
         <Timeline.Row
           label={relasjonsRolleTypeKodeverk.find(k => k.kode === relasjonsRolleType)?.navn || '-'}
-          icon={<RelasjonsRolleIkon rolle={relasjonsRolleType === 'DELTAKER' ? '-' : relasjonsRolleType} />}
+          icon={<GenderIcon aria-hidden gender={finnKjønnGittRelasjon(relasjonsRolleType)} size="small" />}
         >
           {formatertePerioder.map(periode => (
             <Timeline.Period
@@ -90,4 +90,14 @@ export const TilbakekrevingTimeline = ({
       <HStack justify="end">{controllerElement}</HStack>
     </VStack>
   );
+};
+
+const finnKjønnGittRelasjon = (relasjonsRolleType: RelasjonsRolleType): Gender => {
+  if (relasjonsRolleType === 'MORA' || relasjonsRolleType === 'MMOR') {
+    return Gender.female;
+  }
+  if (relasjonsRolleType === 'FARA') {
+    return Gender.male;
+  }
+  return Gender.unknown;
 };

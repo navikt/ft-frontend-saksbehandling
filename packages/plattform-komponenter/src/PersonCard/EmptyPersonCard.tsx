@@ -1,6 +1,7 @@
 import { BodyShort } from '@navikt/ds-react';
 
-import { GenderIcon } from './GenderIcon';
+import { GenderIcon } from '@navikt/ft-ui-komponenter';
+
 import { VisittKort } from './VisittKort';
 
 interface Props {

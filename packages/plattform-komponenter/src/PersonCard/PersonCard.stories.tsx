@@ -1,8 +1,9 @@
 import { HStack, Tag } from '@navikt/ds-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { Gender } from '@navikt/ft-ui-komponenter';
+
 import { EmptyPersonCard } from './EmptyPersonCard';
-import { Gender } from './Gender';
 import { PersonCard } from './PersonCard';
 
 const meta = {
