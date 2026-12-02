@@ -1,20 +1,13 @@
 import { type ReactElement } from 'react';
 
-import {
-  CheckmarkCircleIcon,
-  ExclamationmarkTriangleIcon,
-  FigureCombinationFillIcon,
-  FigureOutwardFillIcon,
-  SilhouetteFillIcon,
-  XMarkOctagonIcon,
-} from '@navikt/aksel-icons';
+import { CheckmarkCircleIcon, ExclamationmarkTriangleIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { HStack, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
-import { useTidslinje } from '@navikt/ft-ui-komponenter';
+import { RelasjonsRolleIkon, useTidslinje } from '@navikt/ft-ui-komponenter';
 
 import type { KodeverkMedNavn } from '../../types/kodeverkMedNavn';
-import { RelasjonsRolleType } from '../../types/RelasjonsRolleType';
+import type { RelasjonsRolleType } from '../../types/RelasjonsRolleType';
 import type { TidslinjePeriode } from '../../types/TidslinjePeriode';
 
 type Periode = {
@@ -36,16 +29,6 @@ const formaterPerioder = (perioder: TidslinjePeriode[] = []): Periode[] =>
     tom: periode.tom,
     status: finnStatus(periode),
   }));
-
-const finnIkonGittRelasjon = (relasjonsRolleType: string): ReactElement => {
-  if (relasjonsRolleType === RelasjonsRolleType.MOR || relasjonsRolleType === RelasjonsRolleType.MEDMOR) {
-    return <FigureOutwardFillIcon width={20} height={20} color="var(--ax-text-danger-decoration)" />;
-  }
-  if (relasjonsRolleType === RelasjonsRolleType.FAR) {
-    return <SilhouetteFillIcon width={20} height={20} color="var(--ax-text-accent-decoration)" />;
-  }
-  return <FigureCombinationFillIcon width={20} height={20} color="var(--ax-text-neutral-decoration)" />;
-};
 
 const PERIODE_STATUS_IKON_MAP = {
   danger: <XMarkOctagonIcon />,
@@ -88,7 +71,7 @@ export const TilbakekrevingTimeline = ({
       <Timeline {...timelineProps}>
         <Timeline.Row
           label={relasjonsRolleTypeKodeverk.find(k => k.kode === relasjonsRolleType)?.navn || '-'}
-          icon={finnIkonGittRelasjon(relasjonsRolleType)}
+          icon={<RelasjonsRolleIkon rolle={relasjonsRolleType === 'DELTAKER' ? '-' : relasjonsRolleType} />}
         >
           {formatertePerioder.map(periode => (
             <Timeline.Period

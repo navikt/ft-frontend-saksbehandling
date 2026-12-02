@@ -1,17 +1,10 @@
 import { type ReactElement } from 'react';
 
-import {
-  CheckmarkCircleIcon,
-  ExclamationmarkTriangleIcon,
-  FigureCombinationFillIcon,
-  FigureOutwardFillIcon,
-  SilhouetteFillIcon,
-  XMarkOctagonIcon,
-} from '@navikt/aksel-icons';
+import { CheckmarkCircleIcon, ExclamationmarkTriangleIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { HStack, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
-import { useTidslinje } from '@navikt/ft-ui-komponenter';
+import { RelasjonsRolleIkon, useTidslinje } from '@navikt/ft-ui-komponenter';
 import { sortPeriodsByFom } from '@navikt/ft-utils';
 
 import type { KodeverkMedNavn } from '../../types/kodeverkMedNavn';
@@ -41,16 +34,6 @@ const formaterPerioder = (periodItems: TidslinjePeriode[] = []): Periode[] =>
     ...p,
     status: finnStatus(p),
   }));
-
-const finnIkonGittRelasjon = (relasjonsRolleType: RelasjonsRolleType): ReactElement => {
-  if (relasjonsRolleType === 'MORA' || relasjonsRolleType === 'MMOR') {
-    return <FigureOutwardFillIcon width={20} height={20} color="var(--ax-text-danger-decoration)" />;
-  }
-  if (relasjonsRolleType === 'FARA') {
-    return <SilhouetteFillIcon width={20} height={20} color="var(--ax-text-accent-decoration)" />;
-  }
-  return <FigureCombinationFillIcon width={20} height={20} color="var(--ax-text-neutral-decoration)" />;
-};
 
 interface Props {
   perioder: TidslinjePeriode[];
@@ -87,7 +70,7 @@ export const TilbakekrevingTimeline = ({
       <Timeline {...timelineProps}>
         <Timeline.Row
           label={relasjonsRolleTypeKodeverk.find(k => k.kode === relasjonsRolleType)?.navn || '-'}
-          icon={finnIkonGittRelasjon(relasjonsRolleType)}
+          icon={<RelasjonsRolleIkon rolle={relasjonsRolleType === 'DELTAKER' ? '-' : relasjonsRolleType} />}
         >
           {formatertePerioder.map(periode => (
             <Timeline.Period
