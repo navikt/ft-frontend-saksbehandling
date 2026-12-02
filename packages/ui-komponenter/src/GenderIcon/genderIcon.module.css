@@ -3,10 +3,10 @@
   border-radius: 50%;
 }
 
-.male {
+.icon[data-gender='M'] {
   background-color: var(--ax-accent-500);
 }
 
-.female {
+.icon[data-gender='K'] {
   background-color: var(--ax-danger-500);
 }
