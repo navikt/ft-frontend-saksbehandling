@@ -8,7 +8,6 @@ const meta = {
   argTypes: {
     gender: { control: 'select', options: ['K', 'M', '-'] },
     size: { control: 'select', options: ['small', 'medium', 'large'] },
-    fontSize: { control: 'text' },
   },
 } satisfies Meta<typeof GenderIcon>;
 

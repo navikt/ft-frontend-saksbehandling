@@ -15,17 +15,10 @@ interface Props {
   gender?: Gender;
   isChild?: boolean;
   size?: GenderIconSize;
-  fontSize?: number | string;
   'aria-hidden'?: boolean;
 }
 
-export const GenderIcon = ({
-  gender,
-  isChild = false,
-  size = 'medium',
-  fontSize,
-  'aria-hidden': ariaHidden,
-}: Props) => {
+export const GenderIcon = ({ gender, isChild = false, size = 'medium', 'aria-hidden': ariaHidden }: Props) => {
   const iconSize = { small: 20, medium: 30, large: 40 }[size];
   let Icon = FigureCombinationFillIcon;
   let title = 'Ukjent kjønn';
@@ -47,7 +40,7 @@ export const GenderIcon = ({
     <Icon
       aria-hidden={ariaHidden}
       data-gender={gender}
-      fontSize={fontSize ?? iconSize}
+      fontSize={iconSize}
       color="white"
       title={ariaHidden ? undefined : title}
       className={styles.icon}
