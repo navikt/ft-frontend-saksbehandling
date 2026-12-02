@@ -1,13 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Gender } from './Gender';
 import { GenderIcon } from './GenderIcon';
 
 const meta = {
   component: GenderIcon,
-  args: { gender: Gender.female, size: 'medium' },
+  args: { gender: 'K', size: 'medium' },
   argTypes: {
-    gender: { control: 'select', options: Object.values(Gender) },
+    gender: { control: 'select', options: ['K', 'M', '-'] },
     size: { control: 'select', options: ['small', 'medium', 'large'] },
     fontSize: { control: 'text' },
   },
@@ -20,15 +19,15 @@ type Story = StoryObj<typeof meta>;
 export const Kvinne: Story = {};
 
 export const Mann: Story = {
-  args: { gender: Gender.male },
+  args: { gender: 'M' },
 };
 
 export const Ukjent: Story = {
-  args: { gender: Gender.unknown },
+  args: { gender: '-' },
 };
 
 export const Barn: Story = {
-  args: { gender: Gender.unknown, isChild: true },
+  args: { gender: '-', isChild: true },
 };
 
 export const Liten: Story = {

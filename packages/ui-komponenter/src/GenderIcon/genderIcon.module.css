@@ -1,0 +1,12 @@
+.icon {
+  background-color: var(--ax-neutral-500);
+  border-radius: 50%;
+}
+
+.male {
+  background-color: var(--ax-accent-500);
+}
+
+.female {
+  background-color: var(--ax-danger-500);
+}

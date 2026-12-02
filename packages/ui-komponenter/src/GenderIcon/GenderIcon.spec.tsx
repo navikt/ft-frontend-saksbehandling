@@ -6,40 +6,35 @@ import {
 } from '@navikt/aksel-icons';
 import { render } from '@testing-library/react';
 
-import { Gender } from './Gender';
 import { GenderIcon } from './GenderIcon';
 
 describe('GenderIcon', () => {
   it.each([
     {
-      gender: Gender.female,
+      gender: 'K',
       isChild: false,
       ikon: FigureOutwardFillIcon,
       tittel: 'Kvinne',
-      bakgrunn: 'var(--ax-danger-500)',
     },
     {
-      gender: Gender.male,
+      gender: 'M',
       isChild: false,
       ikon: SilhouetteFillIcon,
       tittel: 'Mann',
-      bakgrunn: 'var(--ax-accent-500)',
     },
     {
-      gender: undefined,
+      gender: '-',
       isChild: false,
       ikon: FigureCombinationFillIcon,
       tittel: 'Ukjent kjønn',
-      bakgrunn: 'var(--ax-neutral-500)',
     },
     {
-      gender: Gender.female,
+      gender: 'K',
       isChild: true,
       ikon: FigureChildFillIcon,
       tittel: 'Barn',
-      bakgrunn: 'var(--ax-danger-500)',
     },
-  ])('viser $tittel med riktig ikon og bakgrunn', ({ gender, isChild, ikon: ForventetIkon, tittel, bakgrunn }) => {
+  ] as const)('viser $tittel med riktig ikon', ({ gender, isChild, ikon: ForventetIkon, tittel }) => {
     const { container } = render(
       <>
         <GenderIcon gender={gender} isChild={isChild} />
@@ -50,7 +45,6 @@ describe('GenderIcon', () => {
 
     expect(resultat).toHaveAccessibleName(tittel);
     expect(resultat).toHaveAttribute('color', 'white');
-    expect(resultat?.style.backgroundColor).toBe(bakgrunn);
     expect(resultat?.querySelector('path')?.outerHTML).toBe(forventet?.querySelector('path')?.outerHTML);
   });
 

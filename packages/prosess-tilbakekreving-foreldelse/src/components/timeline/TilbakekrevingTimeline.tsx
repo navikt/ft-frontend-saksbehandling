@@ -4,7 +4,7 @@ import { CheckmarkCircleIcon, ExclamationmarkTriangleIcon, XMarkOctagonIcon } fr
 import { HStack, Timeline, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
-import { Gender, GenderIcon, useTidslinje } from '@navikt/ft-ui-komponenter';
+import { type Gender, GenderIcon, useTidslinje } from '@navikt/ft-ui-komponenter';
 
 import type { KodeverkMedNavn } from '../../types/kodeverkMedNavn';
 import type { RelasjonsRolleType } from '../../types/RelasjonsRolleType';
@@ -95,10 +95,10 @@ export const TilbakekrevingTimeline = ({
 
 const finnKjønnGittRelasjon = (relasjonsRolleType: RelasjonsRolleType): Gender => {
   if (relasjonsRolleType === 'MORA' || relasjonsRolleType === 'MMOR') {
-    return Gender.female;
+    return 'K';
   }
   if (relasjonsRolleType === 'FARA') {
-    return Gender.male;
+    return 'M';
   }
-  return Gender.unknown;
+  return '-';
 };

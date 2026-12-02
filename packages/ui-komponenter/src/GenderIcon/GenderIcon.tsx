@@ -5,7 +5,11 @@ import {
   SilhouetteFillIcon,
 } from '@navikt/aksel-icons';
 
-import { Gender } from './Gender';
+import { classNames } from '@navikt/ft-utils';
+
+import styles from './genderIcon.module.css';
+
+export type Gender = 'K' | 'M' | '-';
 
 export type GenderIconSize = 'small' | 'medium' | 'large';
 
@@ -26,16 +30,16 @@ export const GenderIcon = ({
 }: Props) => {
   const iconSize = { small: 20, medium: 30, large: 40 }[size];
   let Icon = FigureCombinationFillIcon;
-  let backgroundColor = 'var(--ax-neutral-500)';
+  let genderClass: string | undefined;
   let title = 'Ukjent kjønn';
 
-  if (gender === Gender.male) {
+  if (gender === 'M') {
     Icon = SilhouetteFillIcon;
-    backgroundColor = 'var(--ax-accent-500)';
+    genderClass = styles.male;
     title = 'Mann';
-  } else if (gender === Gender.female) {
+  } else if (gender === 'K') {
     Icon = FigureOutwardFillIcon;
-    backgroundColor = 'var(--ax-danger-500)';
+    genderClass = styles.female;
     title = 'Kvinne';
   }
 
@@ -50,7 +54,7 @@ export const GenderIcon = ({
       fontSize={fontSize ?? iconSize}
       color="white"
       title={ariaHidden ? undefined : title}
-      style={{ backgroundColor, borderRadius: '50%' }}
+      className={classNames(styles.icon, genderClass)}
     />
   );
 };

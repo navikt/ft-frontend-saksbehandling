@@ -1,17 +1,17 @@
 import { HStack, Tag } from '@navikt/ds-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Gender } from '@navikt/ft-ui-komponenter';
-
 import { EmptyPersonCard } from './EmptyPersonCard';
 import { PersonCard } from './PersonCard';
+
+import '@navikt/ft-ui-komponenter/dist/style.css';
 
 const meta = {
   component: PersonCard,
   args: {
     name: 'Ekstremt Langt Navn Navnesen For Å Teste Hva Som Skjer Med Brytningen',
     fodselsnummer: '01019541978',
-    gender: Gender.female,
+    gender: 'K',
     url: '#',
   },
 } satisfies Meta<typeof PersonCard>;
@@ -37,32 +37,32 @@ export const FlereVedSiden: Story = {
     <HStack wrap={false}>
       <PersonCard
         name="Ekstremt Langt Navn Navnesen For Å Teste Hva Som Skjer Med Brytningen"
-        gender={Gender.female}
+        gender="K"
         fodselsnummer="12345612345"
         url="#"
         isActive
       />
-      <PersonCard name="Voksen Mann" gender={Gender.male} fodselsnummer="12345612345" url="#" />
+      <PersonCard name="Voksen Mann" gender="M" fodselsnummer="12345612345" url="#" />
     </HStack>
   ),
 };
 
 export const VoksenKvinne: Story = {
-  args: { name: 'Voksen Kvinne', gender: Gender.female, fodselsnummer: '12345612345' },
+  args: { name: 'Voksen Kvinne', gender: 'K', fodselsnummer: '12345612345' },
 };
 
 export const VoksenMann: Story = {
-  args: { name: 'Voksen Mann', gender: Gender.male, fodselsnummer: '12345612345' },
+  args: { name: 'Voksen Mann', gender: 'M', fodselsnummer: '12345612345' },
 };
 
 export const NøytralVoksen: Story = {
-  args: { name: 'Nøytral Voksen', gender: Gender.unknown, fodselsnummer: '12345612345' },
+  args: { name: 'Nøytral Voksen', gender: '-', fodselsnummer: '12345612345' },
 };
 
 export const Barn: Story = {
   args: {
     name: 'Barn Barnesen',
-    gender: Gender.unknown,
+    gender: '-',
     isChild: true,
     childAge: '4 mnd',
     fodselsnummer: '1',
@@ -73,7 +73,7 @@ export const Barn: Story = {
 export const MedLabel: Story = {
   args: {
     name: 'Pest Tersonsen',
-    gender: Gender.female,
+    gender: 'K',
     fodselsnummer: '12345612346',
     url: undefined,
     renderLabelContent: () => (
