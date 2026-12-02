@@ -18,10 +18,7 @@ import { RefusjonskravForm } from './RefusjonskravForm';
 
 import messages from '../../../i18n/nb_NO.json';
 
-vi.mock(import('@navikt/ft-form-hooks'), async importOriginal => {
-  const original = await importOriginal();
-  return { ...original, RhfForm: vi.fn(original.RhfForm) };
-});
+vi.mock(import('@navikt/ft-form-hooks'), { spy: true });
 
 const intl = createIntl(messages);
 
