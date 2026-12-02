@@ -2606,36 +2606,6 @@ export const alleKodeverk = {
       navn: 'Engangsstønad',
     },
   ],
-  RelasjonsRolleType: [
-    {
-      kode: 'EKTE',
-      navn: 'Ektefelle',
-    },
-    {
-      kode: 'BARN',
-      navn: 'Barn',
-    },
-    {
-      kode: 'FARA',
-      navn: 'Far',
-    },
-    {
-      kode: 'MORA',
-      navn: 'Mor',
-    },
-    {
-      kode: 'REPA',
-      navn: 'Registrert partner',
-    },
-    {
-      kode: 'MMOR',
-      navn: 'Medmor',
-    },
-    {
-      kode: 'ANPA',
-      navn: 'Annen part fra søknad',
-    },
-  ],
   Region: [
     {
       kode: 'EOS',
