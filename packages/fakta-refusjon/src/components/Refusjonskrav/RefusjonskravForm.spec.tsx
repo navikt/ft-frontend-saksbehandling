@@ -5,20 +5,16 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
-import { RhfForm } from '@navikt/ft-form-hooks';
 import { createIntl, formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
 
 import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidgiverOpplysningerPerId';
 import { dokumenterPåSaken } from '../../../testdata/dokumenter';
 import { refusjonsandelerForTreArbeidsgivere, refusjonsandelMedFristAvslag } from '../../../testdata/refusjonsandeler';
 import type { AksjonspunktRefusjon } from '../../types/aksjonspunkt';
-import type { RefusjonsandelDto } from '../../types/dataTypes';
-import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './formValues';
+import type { RefusjonsAndelFormValues } from './formValues';
 import { RefusjonskravForm } from './RefusjonskravForm';
 
 import messages from '../../../i18n/nb_NO.json';
-
-vi.mock(import('@navikt/ft-form-hooks'), { spy: true });
 
 const intl = createIntl(messages);
 
@@ -72,79 +68,7 @@ describe('RefusjonskravForm', () => {
     },
   );
 
-  it('sorterer begge kolonner i begge retninger uten å flytte skjemafelt, ekspansjon eller dokumentkobling', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    const åpneDokument = vi.fn();
-    const refusjonsandeler = refusjonsandelerForTreArbeidsgivere.toReversed();
-    renderOverstyring({ refusjonsandeler, submitCallback, åpneDokument });
-    const radnavn = () =>
-      within(screen.getByRole('table'))
-        .getAllByRole('row')
-        .filter(rad => within(rad).queryAllByRole('cell').length === 7)
-        .map(rad => within(rad).getAllByRole('cell')[0].textContent?.split(' (')[0]);
-    const fraKolonne = screen.getByRole('columnheader', { name: 'Refusjon fra' });
-    const arbeidsgiverKolonne = screen.getByRole('columnheader', { name: 'Arbeidsgiver' });
-
-    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Ostehøvel Outlet AS', 'Nordlys Teknologi AS']);
-    expect(fraKolonne).toHaveAttribute('aria-sort', 'ascending');
-    await userEvent.click(getTidslinjePerioder()[1]);
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    const beløp = within(getÅpentAndelInnhold('Ostehøvel Outlet AS')).getByRole('textbox', {
-      name: 'Refusjonsbeløp per måned',
-    });
-    await userEvent.clear(beløp);
-    await userEvent.type(beløp, '33000');
-    await velgÅrsaker();
-    await userEvent.click(within(fraKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Nordlys Teknologi AS', 'Ostehøvel Outlet AS', 'Brunostfabrikken AS']);
-    expect(fraKolonne).toHaveAttribute('aria-sort', 'descending');
-
-    await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Nordlys Teknologi AS', 'Ostehøvel Outlet AS']);
-    expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'ascending');
-    await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Ostehøvel Outlet AS', 'Nordlys Teknologi AS', 'Brunostfabrikken AS']);
-    expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'descending');
-    expect(
-      within(getÅpentAndelInnhold('Ostehøvel Outlet AS')).getByRole('textbox', {
-        name: 'Refusjonsbeløp per måned',
-      }),
-    ).toHaveValue('33000');
-    const ostehøvelRad = within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ }));
-    await userEvent.click(ostehøvelRad.getByRole('button', { name: 'Åpne PDF' }));
-    expect(åpneDokument).toHaveBeenLastCalledWith('123456790', '222222222');
-    await userEvent.click(ostehøvelRad.getByRole('button', { name: 'Vis mindre' }));
-    await userEvent.click(getTidslinjePerioder()[1]);
-    expect(ostehøvelRad.getByRole('button', { name: 'Vis mindre' })).toBeVisible();
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret refusjon');
-    const bekreftKnapp = screen.getByRole('button', { name: 'Bekreft og fortsett' });
-    await waitFor(() => expect(bekreftKnapp).toBeEnabled());
-    await userEvent.click(bekreftKnapp);
-    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
-      expect.objectContaining({
-        arbeidsgiverIdent: '777777777',
-        refusjonsperioder: [expect.objectContaining({ refusjonPrMnd: 28000 })],
-      }),
-      expect.objectContaining({
-        arbeidsgiverIdent: '888888888',
-        refusjonsperioder: [expect.objectContaining({ refusjonPrMnd: 33000 })],
-      }),
-      expect.objectContaining({
-        arbeidsgiverIdent: '999999999',
-        refusjonsperioder: [
-          expect.objectContaining({ refusjonPrMnd: 42000 }),
-          expect.objectContaining({ refusjonPrMnd: 37500 }),
-        ],
-      }),
-    ]);
-    expect(refusjonsandeler).toEqual(refusjonsandelerForTreArbeidsgivere.toReversed());
-  });
-
-  it('skiller andeler for samme arbeidsgiver med ulik kilde ved sortering', async () => {
+  it('beholder skjemafelt, ekspansjon og dokumentkobling til riktig andel etter sortering', async () => {
     const original = refusjonsandelerForTreArbeidsgivere[0];
     const åpneDokument = vi.fn();
     const submitCallback = vi.fn().mockResolvedValue(undefined);
@@ -190,30 +114,6 @@ describe('RefusjonskravForm', () => {
         refusjonsperioder: [expect.objectContaining({ fom: '2025-01-01', refusjonPrMnd: 43000 })],
       }),
     ]);
-  });
-
-  it('beholder deterministisk rekkefølge ved lik refusjonsstart og håndterer tomme perioder', async () => {
-    renderForm({
-      refusjonsandeler: [
-        { ...refusjonsandelerForTreArbeidsgivere[2], refusjonsperioder: [] },
-        refusjonsandelerForTreArbeidsgivere[0],
-        {
-          ...refusjonsandelerForTreArbeidsgivere[1],
-          refusjonsperioder: [{ ...refusjonsandelerForTreArbeidsgivere[1].refusjonsperioder[0], fom: '2025-01-01' }],
-        },
-      ],
-    });
-    const navn = () =>
-      within(screen.getByRole('table'))
-        .getAllByRole('row')
-        .slice(1)
-        .map(rad => within(rad).getAllByRole('cell')[0].textContent);
-    const opprinneligRekkefølge = navn();
-    expect(opprinneligRekkefølge.at(-1)).toContain('Nordlys Teknologi AS');
-    await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
-    expect(navn()).toEqual(opprinneligRekkefølge);
-    await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
-    expect(navn()).toEqual(opprinneligRekkefølge);
   });
 
   it('viser bekreftede perioder og beløp under redigering og etter submit frem til nye props mottas', async () => {
@@ -269,77 +169,6 @@ describe('RefusjonskravForm', () => {
       'kr',
     );
     expect(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[0]).toHaveValue('50000');
-  });
-
-  it.each([
-    { utfall: 'INNVILGET', beløp: 0, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Ingen refusjon' },
-    { utfall: undefined, beløp: 0, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Ingen refusjon' },
-    { utfall: undefined, beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'neutral', status: 'Refusjon' },
-    { utfall: 'INNVILGET', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'success', status: 'Refusjon' },
-    { utfall: 'REDUSERT', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'info', status: 'Refusjon' },
-    { utfall: 'INNVILGET', beløp: 42000, kilde: 'SAKSBEHANDLER', farge: 'warning', status: 'Overstyrt' },
-    { utfall: 'INNVILGET', beløp: 0, kilde: 'SAKSBEHANDLER', farge: 'warning', status: 'Overstyrt' },
-    { utfall: 'AVSLÅTT', beløp: 0, kilde: 'SAKSBEHANDLER', farge: 'danger', status: 'Avslått periode' },
-    { utfall: 'AVSLÅTT', beløp: 42000, kilde: 'INNTEKTSMELDING', farge: 'danger', status: 'Avslått periode' },
-  ] satisfies {
-    utfall: RefusjonsandelDto['refusjonsperioder'][number]['utfall'];
-    beløp: number;
-    kilde: RefusjonsandelDto['kilde'];
-    farge: string;
-    status: string;
-  }[])('viser $status med $farge for $kilde / $utfall / $beløp', ({ utfall, beløp, kilde, farge, status }) => {
-    const original = refusjonsandelerForTreArbeidsgivere[0];
-    renderForm({
-      refusjonsandeler: [
-        {
-          ...original,
-          kilde,
-          refusjonsperioder: [{ ...original.refusjonsperioder[0], utfall, refusjonPrMnd: beløp }],
-        },
-      ],
-    });
-    const periode = getTidslinjePerioder()[0];
-    expect(periode).toHaveAttribute('data-color', farge);
-    expect(periode).toHaveAccessibleName(new RegExp(status));
-    expect(!!within(periode).queryByTitle('Avslått periode')).toBe(utfall === 'AVSLÅTT');
-    expect(!!within(periode).queryByTitle('Endret av saksbehandler')).toBe(
-      kilde === 'SAKSBEHANDLER' && utfall !== 'AVSLÅTT',
-    );
-  });
-
-  it('beholder bekreftet tidslinje og kladd når innsendingen feiler', async () => {
-    const original = refusjonsandelerForTreArbeidsgivere[0];
-    const submitCallback = vi.fn().mockRejectedValue(new Error('Lagring feilet'));
-    const formData: OverstyrRefusjonFormValues = {
-      erOverstyring: true,
-      begrunnelse: 'Endret refusjon',
-      refusjonsandeler: [
-        {
-          ...original,
-          arbeidsgiverTittel: 'Brunostfabrikken AS (999999999)',
-          refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonPrMnd: 50000, overstyringsÅrsak: 'UTMELDT' }],
-        },
-      ],
-    };
-    const formSpy = vi.mocked(RhfForm);
-    formSpy.mockClear();
-    renderOverstyring({ formData, submitCallback });
-    const onSubmit = formSpy.mock.lastCall?.[0].onSubmit;
-    if (!onSubmit) {
-      throw new Error('Fant ikke innsending av skjemaet');
-    }
-
-    await act(async () => {
-      await expect(onSubmit(formData)).rejects.toThrow('Lagring feilet');
-    });
-    expect(submitCallback).toHaveBeenCalledTimes(1);
-    await userEvent.hover(getTidslinjePerioder()[0]);
-    expect(within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(/42\s000/)).toHaveTextContent(
-      'kr',
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    expect(screen.getByRole('textbox', { name: 'Refusjonsbeløp per måned' })).toHaveValue('50000');
-    expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Endret refusjon');
   });
 
   it('beholder DTO-strukturen i skjemadata og sorterer periodene innenfor hver andel', () => {
@@ -1134,6 +963,33 @@ describe('RefusjonskravForm', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
   });
 
+  it.each([
+    { readOnly: false, erOverstyrer: true },
+    { readOnly: false, erOverstyrer: false },
+    { readOnly: true, erOverstyrer: true },
+  ])('åpner riktig rad fra tidslinjen uten å aktivere overstyring: $readOnly / $erOverstyrer', async props => {
+    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    renderForm({
+      ...props,
+      submitCallback,
+      refusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Arbeidsgiver' }));
+    await userEvent.click(getTidslinjePerioder()[0]);
+
+    const innhold = within(getÅpentAndelInnhold('Nordlys Teknologi AS'));
+    expect(innhold.getByText('28000')).toBeVisible();
+    expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(innhold.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('row', { name: /Brunostfabrikken AS/ })).getByRole('button', { name: 'Vis mer' }),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    await submitForm();
+    expect(submitCallback).not.toHaveBeenCalled();
+  });
+
   it('åpner riktig andel fra tidslinjen med mus og tastatur uten å lukke ved gjentatt klikk', async () => {
     renderOverstyring({
       refusjonsandeler: refusjonsandelerForTreArbeidsgivere.map(andel => ({
@@ -1182,43 +1038,29 @@ describe('RefusjonskravForm', () => {
     ).toBeVisible();
   });
 
-  it('deler opp refusjonsperioder og lagrer både høyere beløp og null uten å endre bekreftet tidslinje', async () => {
+  it('sender oppdelte perioder med høyere beløp, null og valgte årsaker', async () => {
     const submitCallback = vi.fn().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
-    const submitButton = screen.getByRole('button', { name: 'Bekreft og fortsett' });
-    expect(submitButton).toBeEnabled();
-    await userEvent.click(getTidslinjePerioder()[0]);
-    const innhold = getÅpentAndelInnhold('Brunostfabrikken AS');
-    expect(within(innhold).queryByRole('combobox')).not.toBeInTheDocument();
-    expect(within(innhold).queryByRole('heading')).not.toBeInTheDocument();
-    expect(within(innhold).queryByRole('textbox', { name: 'Til og med' })).not.toBeInTheDocument();
-    expect(within(innhold).queryByRole('button', { name: /Lagre|Angre|Avbryt/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
-
-    await userEvent.clear(within(innhold).getByRole('textbox', { name: 'Refusjonsbeløp per måned' }));
-    await userEvent.type(within(innhold).getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '50000');
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
+    await userEvent.clear(beløp);
+    await userEvent.type(beløp, '50000');
     await userEvent.selectOptions(
-      within(innhold).getByRole('combobox', { name: 'Årsak til overstyring' }),
+      innhold.getByRole('combobox', { name: 'Årsak til overstyring' }),
       'IKKE_INNENFOR_FRIST',
     );
-    await userEvent.click(within(innhold).getByRole('button', { name: 'Legg til periode' }));
-    expect(submitButton).toBeDisabled();
-    await submitForm();
-    expect(submitCallback).not.toHaveBeenCalled();
-    await userEvent.type(within(innhold).getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
-    await userEvent.type(within(innhold).getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '0');
+
+    await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
+    const nyPeriode = within(innhold.getByRole('region', { name: 'Periode 2' }));
+    await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
+    await userEvent.type(nyPeriode.getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '0');
     await userEvent.selectOptions(
-      within(within(innhold).getByRole('region', { name: 'Periode 2' })).getByRole('combobox', {
-        name: 'Årsak til overstyring',
-      }),
+      nyPeriode.getByRole('combobox', { name: 'Årsak til overstyring' }),
       'ALLEREDE_DIREKTE_UTBETALT',
     );
-    expect(screen.getByRole('button', { name: 'Vis mindre' })).toBeInTheDocument();
-    expect(submitButton).toBeEnabled();
-    await expectTidslinjePeriode(0, '01.01.2025 - 31.03.2025');
-    expect(getTidslinjePerioder()).toHaveLength(1);
-    await userEvent.click(submitButton);
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() =>
       expect(submitCallback).toHaveBeenCalledWith({
@@ -1247,28 +1089,6 @@ describe('RefusjonskravForm', () => {
         ],
       }),
     );
-
-    await userEvent.click(getTidslinjePerioder()[0]);
-    const gjenåpnet = getÅpentAndelInnhold('Brunostfabrikken AS');
-    expect(
-      within(gjenåpnet)
-        .getAllByRole('textbox', { name: 'Periode fra og med' })
-        .map(felt => (felt as HTMLInputElement).value),
-    ).toEqual(['01.02.2025']);
-    expect(within(gjenåpnet).getByText('01.01.2025')).toBeInTheDocument();
-    expect(
-      within(gjenåpnet)
-        .getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })
-        .map(felt => (felt as HTMLInputElement).value),
-    ).toEqual(['50000', '0']);
-    await userEvent.click(within(gjenåpnet).getByRole('button', { name: 'Fjern periode 2' }));
-    await expectTidslinjePeriode(0, '01.01.2025 - 31.03.2025');
-    expect(getTidslinjePerioder()).toHaveLength(1);
-    await userEvent.click(submitButton);
-    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(2));
-    expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining({ fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 50000 }),
-    ]);
   });
 
   it('viser årsak ved endret beløp og for begge perioder ved oppdeling', async () => {

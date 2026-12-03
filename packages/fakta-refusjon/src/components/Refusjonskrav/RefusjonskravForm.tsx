@@ -13,7 +13,6 @@ import { useOverstyring } from '../../hooks/useOverstyring';
 import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from '../../types/aksjonspunkt';
 import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
 import { RefusjonsTidslinje } from '../RefusjonsTidslinje';
-import { erAvslåttEtterFrist } from './erAvslåttEtterFrist';
 import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues, RefusjonsAndelTilVisning } from './formValues';
 import { erEndretRefusjonsperiode } from './overstyring/erEndretRefusjonsperiode';
 import { erGyldigeLåstePerioder } from './overstyring/erGyldigeLåstePerioder';
@@ -130,7 +129,7 @@ export const RefusjonskravForm = ({
             const skjemaIndex = andeler.findIndex(
               andel => refusjonsandelNøkkel(andel) === refusjonsandelNøkkel(valgtAndel),
             );
-            if (skjemaIndex !== -1 && (visOverstyring || valgtAndel.refusjonsperioder.some(erAvslåttEtterFrist))) {
+            if (skjemaIndex !== -1) {
               onOpenChange(skjemaIndex, true);
             }
           }}
@@ -148,17 +147,14 @@ export const RefusjonskravForm = ({
           åpneDokument={åpneDokument}
           åpneRader={openRowsIndices}
           onOpenChange={onOpenChange}
-          renderRowContent={(andel, andelIndex) =>
-            visOverstyring ||
-            finnOpprinneligAndel(andel, refusjonsandeler).refusjonsperioder.some(erAvslåttEtterFrist) ? (
-              <RefusjonskravOverstyring
-                key={refusjonsandelNøkkel(andel)}
-                andelIndex={andelIndex}
-                opprinneligAndel={finnOpprinneligAndel(andel, refusjonsandeler)}
-                readOnly={erOverstyringReadOnly}
-              />
-            ) : null
-          }
+          renderRowContent={(andel, andelIndex) => (
+            <RefusjonskravOverstyring
+              key={refusjonsandelNøkkel(andel)}
+              andelIndex={andelIndex}
+              opprinneligAndel={finnOpprinneligAndel(andel, refusjonsandeler)}
+              readOnly={erOverstyringReadOnly}
+            />
+          )}
         />
 
         {visOverstyring && (erOverstyringRedigerbar || begrunnelse) && (

@@ -38,10 +38,6 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const SaksbehandlerUtenTidligereOverstyring: Story = {
-  args: { erOverstyrer: false },
-};
-
 export const Førstegangsoverstyring: Story = {
   args: { readOnly: false, erOverstyrer: true, aksjonspunkt: [] },
   parameters: {
@@ -55,15 +51,11 @@ export const Førstegangsoverstyring: Story = {
   },
 };
 
-export const Lesemodus: Story = {
-  args: { readOnly: true },
-};
-
 export const IngenRefusjonsandeler: Story = {
   args: { refusjonsandeler: [] },
 };
 
-export const LangtArbeidsgivernavn: Story = {
+export const TilkommetArbeidsforhold: Story = {
   args: {
     arbeidsgiverOpplysningerPerId: {
       ...arbeidsgiverOpplysningerPerId,
@@ -72,14 +64,13 @@ export const LangtArbeidsgivernavn: Story = {
         navn: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
       },
     },
-  },
-};
-
-export const TilkommetArbeidsforhold: Story = {
-  args: {
     refusjonsandeler: refusjonsandelerMedÅpenSlutt.map((andel, index) => ({
       ...andel,
       erTilkommetAndel: index === 1,
+      refusjonsperioder:
+        index === 2
+          ? andel.refusjonsperioder.map(periode => ({ ...periode, refusjonPrMnd: 0 }))
+          : andel.refusjonsperioder,
     })),
   },
 };
@@ -116,12 +107,4 @@ export const TidligereOverstyring: Story = {
     ],
     refusjonsandeler: refusjonsandelerMedÅpenSlutt.map(andel => ({ ...andel, kilde: 'SAKSBEHANDLER' })),
   },
-};
-
-export const TidligereOverstyringUtenOverstyringsrett: Story = {
-  args: { ...TidligereOverstyring.args, erOverstyrer: false },
-};
-
-export const TidligereOverstyringILesemodus: Story = {
-  args: { ...TidligereOverstyring.args, readOnly: true },
 };
