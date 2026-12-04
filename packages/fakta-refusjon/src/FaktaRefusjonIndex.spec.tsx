@@ -3,18 +3,24 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
-import { FaktaRefusjonIndex } from './FaktaRefusjonIndex';
 import * as stories from './FaktaRefusjonIndex.stories';
 
-const { SaksbehandlerUtenTidligereOverstyring, Førstegangsoverstyring, IngenRefusjonsandeler, LangtArbeidsgivernavn } =
+const { Førstegangsoverstyring, TidligereOverstyring, TilkommetArbeidsforhold, FristAvslått, IngenRefusjonsandeler } =
   composeStories(stories);
 
 const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('FaktaRefusjonIndex', () => {
-  it('viser hele arbeidsgivernavnet i tooltip over tidslinjelabelen', async () => {
-    render(<LangtArbeidsgivernavn />);
+  it('viser tilkommet-merknad, nøytralt nullbeløp og hele lange arbeidsgivernavn', async () => {
+    render(<TilkommetArbeidsforhold />);
+
+    expect(within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ })).getByText('Tilkommet')).toBeVisible();
+    expect(
+      within(screen.getByRole('row', { name: /Brunostfabrikken og/ })).queryByText('Tilkommet'),
+    ).not.toBeInTheDocument();
+    expect(getTidslinjePerioder()[3]).toHaveAttribute('data-color', 'neutral');
+    expect(getTidslinjePerioder()[3]).toHaveAccessibleName(/Ingen refusjon/);
 
     const navn = screen.getByRole('heading', { level: 3, name: /Brunostfabrikken og ostehøvelproduksjonen/ });
     await userEvent.hover(navn);
@@ -22,6 +28,25 @@ describe('FaktaRefusjonIndex', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
     );
+  });
+
+  it('åpner fristavslaget fra tidslinjen og holder det låst under overstyring', async () => {
+    render(<FristAvslått />);
+    expect(getTidslinjePerioder()[0]).toHaveAttribute('data-color', 'danger');
+    expect(getTidslinjePerioder()[0]).toHaveAccessibleName(/Avslått periode/);
+    await userEvent.click(getTidslinjePerioder()[0]);
+    expect(within(screen.getByRole('row', { name: /Brunostfabrikken AS/ })).getByText('Etter frist')).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const låstPeriode = within(innhold.getByRole('region', { name: 'Periode 1' }));
+    expect(låstPeriode.getByText('Avslått periode')).toBeVisible();
+    expect(låstPeriode.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(
+      within(innhold.getByRole('region', { name: 'Periode 2' })).getByRole('textbox', {
+        name: 'Refusjonsbeløp per måned',
+      }),
+    ).toHaveValue('37500');
   });
 
   it('beholder overskriften og viser tomtilstand uten tabell eller overstyring når det ikke finnes andeler', () => {
@@ -102,7 +127,7 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('viser standardpanelet uten overstyringsrolle eller tidligere overstyring', () => {
-    render(<SaksbehandlerUtenTidligereOverstyring />);
+    render(<Førstegangsoverstyring erOverstyrer={false} />);
 
     expect(screen.getByRole('heading', { name: 'Refusjonskrav' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
@@ -120,7 +145,7 @@ describe('FaktaRefusjonIndex', () => {
     expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Begrunnelse' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Vis mer' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Vis mer' })).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
@@ -167,7 +192,7 @@ describe('FaktaRefusjonIndex', () => {
   it('sender førstegangsoverstyring uten aksjonspunkt og mottar utført aksjonspunkt etterpå', async () => {
     const submitCallback = vi.fn().mockResolvedValue(undefined);
     const props = { ...stories.default.args, submitCallback };
-    const { rerender } = render(<FaktaRefusjonIndex {...props} />);
+    const { rerender } = render(<Førstegangsoverstyring {...props} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     expect(screen.getByRole('button', { name: 'Avbryt overstyring' })).toBeInTheDocument();
@@ -197,7 +222,7 @@ describe('FaktaRefusjonIndex', () => {
     );
 
     rerender(
-      <FaktaRefusjonIndex
+      <Førstegangsoverstyring
         {...props}
         aksjonspunkt={[{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Første overstyring' }]}
       />,
@@ -216,7 +241,7 @@ describe('FaktaRefusjonIndex', () => {
   it('viser oppdatert refusjonsgrunnlag når panelet åpnes på nytt etter innsending', async () => {
     const submitCallback = vi.fn().mockResolvedValue(undefined);
     const props = { ...stories.default.args, submitCallback };
-    const { unmount } = render(<FaktaRefusjonIndex {...props} />);
+    const { unmount } = render(<Førstegangsoverstyring {...props} />);
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getAllByRole('textbox', {
       name: 'Refusjonsbeløp per måned',
@@ -230,7 +255,7 @@ describe('FaktaRefusjonIndex', () => {
 
     unmount();
     render(
-      <FaktaRefusjonIndex
+      <TidligereOverstyring
         {...props}
         aksjonspunkt={[{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Vurdert av backend' }]}
         refusjonsandeler={props.refusjonsandeler.map((andel, index) =>
@@ -247,6 +272,13 @@ describe('FaktaRefusjonIndex', () => {
 
     const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
     expect(rad.getByText('Overstyrt')).toBeVisible();
+    expect(getTidslinjePerioder()[0]).toHaveAttribute('data-color', 'warning');
+    expect(getTidslinjePerioder()[0]).toHaveAccessibleName(/Overstyrt/);
+    await userEvent.hover(getTidslinjePerioder()[0]);
+    expect(within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(/51\s000/)).toHaveTextContent(
+      'kr',
+    );
+    await userEvent.unhover(getTidslinjePerioder()[0]);
     expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Vurdert av backend');
     expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
     await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
@@ -274,13 +306,7 @@ describe('FaktaRefusjonIndex', () => {
     'åpner riktig inntektsmelding med mus og tastatur uten redigeringstilgang: $readOnly / $erOverstyrer',
     async props => {
       const åpneDokument = vi.fn();
-      render(
-        <Førstegangsoverstyring
-          {...props}
-          åpneDokument={åpneDokument}
-          aksjonspunkt={[{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Tidligere overstyrt' }]}
-        />,
-      );
+      render(<TidligereOverstyring {...props} åpneDokument={åpneDokument} />);
 
       const brunostRad = screen.getByRole('row', { name: /Brunostfabrikken AS/ });
       const ostehøvelRad = screen.getByRole('row', { name: /Ostehøvel Outlet AS/ });

@@ -4,6 +4,8 @@
   "OverstyringKnapp.Overstyring": "Overstyr",
   "OverstyringKnapp.Avbryt": "Avbryt overstyring",
   "RefusjonsTidslinje.Periode": "Periode",
+  "RefusjonsTidslinje.Refusjon": "Refusjon",
+  "RefusjonsTidslinje.IngenRefusjon": "Ingen refusjon",
   "RefusjonsTidslinje.AvslåttEtterFrist": "Refusjonskravet er avslått fordi det ble sendt inn etter fristen. Pengene utbetales direkte til bruker.",
   "RefusjonskravForm.Årsak": "Årsak til overstyring",
   "RefusjonskravForm.Årsak.IKKE_INNENFOR_FRIST": "Ikke innenfor fristen",
