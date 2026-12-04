@@ -1553,7 +1553,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -1564,7 +1564,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -1605,7 +1605,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -1616,7 +1616,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -1654,7 +1654,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -1665,7 +1665,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
     vitest: "npm:5.1.2"
@@ -1702,7 +1702,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -1713,7 +1713,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -1746,7 +1746,7 @@ __metadata:
     "@navikt/ft-config-vite": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -1756,7 +1756,7 @@ __metadata:
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -1799,14 +1799,14 @@ __metadata:
   dependencies:
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     eslint: "npm:10.15.0"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
   languageName: unknown
@@ -1871,7 +1871,7 @@ __metadata:
     "@navikt/ft-config-vite": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@types/react": "npm:19.3.0"
@@ -1880,7 +1880,7 @@ __metadata:
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -1914,7 +1914,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -1926,7 +1926,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -1966,7 +1966,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -1978,7 +1978,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -2016,7 +2016,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -2027,7 +2027,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -2064,7 +2064,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -2075,7 +2075,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -2113,7 +2113,7 @@ __metadata:
     "@navikt/ft-types": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -2124,7 +2124,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.92.0"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -2166,10 +2166,10 @@ __metadata:
     "@navikt/ft-prosess-tilbakekreving-foreldelse": "workspace:^"
     "@navikt/ft-prosess-tilbakekreving-vedtak": "workspace:^"
     "@navikt/ft-ui-komponenter": "workspace:^"
-    "@storybook/addon-a11y": "npm:10.6.7"
-    "@storybook/addon-docs": "npm:10.6.7"
-    "@storybook/addon-links": "npm:10.6.7"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/addon-a11y": "npm:10.6.9"
+    "@storybook/addon-docs": "npm:10.6.9"
+    "@storybook/addon-links": "npm:10.6.9"
+    "@storybook/react-vite": "npm:10.6.9"
     "@types/node": "npm:26.6.6"
     "@types/react": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -2177,7 +2177,7 @@ __metadata:
     prettier: "npm:3.10.1"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
   languageName: unknown
@@ -2207,7 +2207,7 @@ __metadata:
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
     "@navikt/ft-utils": "workspace:^"
-    "@storybook/react-vite": "npm:10.6.7"
+    "@storybook/react-vite": "npm:10.6.9"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
     "@testing-library/user-event": "npm:14.6.13"
@@ -2217,7 +2217,7 @@ __metadata:
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-intl: "npm:12.2.2"
-    storybook: "npm:10.6.7"
+    storybook: "npm:10.6.9"
     stylelint: "npm:18.1.0"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.0"
@@ -3664,66 +3664,66 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-a11y@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/addon-a11y@npm:10.6.7"
+"@storybook/addon-a11y@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/addon-a11y@npm:10.6.9"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
     axe-core: "npm:^4.2.0"
   peerDependencies:
-    storybook: ^10.6.7
-  checksum: 10/a566fe6420eedc2da073a86b0329ef4e34a3cae7ed3d9bce0643a7336d16959988ebc1d77aad986c3c38395979d828a1f0da13503accaa1068528768d8d326fb
+    storybook: ^10.6.9
+  checksum: 10/3e2029df3bfc089e47aaab47925a41f525f2c391eacc28927044613c0f207caddbb8d9a86b7559e77411928b6ddf4ea0801769cf03740f5acc4d1b2b3028f18f
   languageName: node
   linkType: hard
 
-"@storybook/addon-docs@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/addon-docs@npm:10.6.7"
+"@storybook/addon-docs@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/addon-docs@npm:10.6.9"
   dependencies:
     "@mdx-js/react": "npm:^3.0.0"
     "@storybook/icons": "npm:^2.0.2"
-    "@storybook/react-dom-shim": "npm:10.6.7"
+    "@storybook/react-dom-shim": "npm:10.6.9"
     react: "npm:^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
     react-dom: "npm:^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
     ts-dedent: "npm:^2.0.0"
     unplugin: "npm:^2.3.5"
   peerDependencies:
     "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    storybook: ^10.6.7
+    storybook: ^10.6.9
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/66194e0cf897a42180e5b5f2aa66a1753c83c125fe4a2b787612dfda82f76a0d654f64769e47d9422f6fe0f6d73ac760074f50538596e59049c097b8f9e39f61
+  checksum: 10/fc6caa48c18f30e7c5032e1de2c42bb982edddc8d2a0fa509dc00300d868c0b5cabb0ff1f873ac9dd361e19bcaae8d6919fb0158e2ec76e96a598434d5e12911
   languageName: node
   linkType: hard
 
-"@storybook/addon-links@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/addon-links@npm:10.6.7"
+"@storybook/addon-links@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/addon-links@npm:10.6.9"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
   peerDependencies:
     "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    storybook: ^10.6.7
+    storybook: ^10.6.9
   peerDependenciesMeta:
     "@types/react":
       optional: true
     react:
       optional: true
-  checksum: 10/34d68f4e26643b241d764b8b0acab3da954f8e614aa83f8650fc01b1723daf43b732ec75d4e6bd3b14157deead1058ece6091d3d0c511e14a9704354025a638b
+  checksum: 10/2d8b84597efe59738c30cc53fe0dccb3cd3498459514cfdcfbd0c266463f86e358a4edcb6b94a8f46b58232d861639cf9799fd5e0029de4a63f322e69376b724
   languageName: node
   linkType: hard
 
-"@storybook/builder-vite@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/builder-vite@npm:10.6.7"
+"@storybook/builder-vite@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/builder-vite@npm:10.6.9"
   dependencies:
     ts-dedent: "npm:^2.0.0"
   peerDependencies:
-    storybook: ^10.6.7
+    storybook: ^10.6.9
     vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-  checksum: 10/440bb9de4fa1d8b9570d0b83a941cec9558cda1ca6675e5be3dde9c9250eb83f3370147d225536076ebb815438216ef96d0edcbbb45a5b8fce129a31cfa64afe
+  checksum: 10/b0d2e4d44f74c16292d341024080079e0c07523387a5720a7a30c89944b65d0473c3ac90f4f41fd4bbf1842dd145ac78f0eaa4cc149192c8a9d529fc43bcf905
   languageName: node
   linkType: hard
 
@@ -3743,32 +3743,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/react-dom-shim@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/react-dom-shim@npm:10.6.7"
+"@storybook/react-dom-shim@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/react-dom-shim@npm:10.6.9"
   peerDependencies:
     "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     "@types/react-dom": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    storybook: ^10.6.7
+    storybook: ^10.6.9
   peerDependenciesMeta:
     "@types/react":
       optional: true
     "@types/react-dom":
       optional: true
-  checksum: 10/5766f2e2c8c8c0dcdeff1f250fe41dcf1d8eb307d39f8860a30d50b865cb5dbbbbdc29c085f6b0e0d3f2f030fae06dc61c34a8acd947c10bf8ba656996b72fb4
+  checksum: 10/6089b7912c2d680913b7ccc9c3ecce1f74ff272c586dfe0714c75772cea1610fd3f5b68ccf3257eaba06c67a2d00af3e8cbe285286409f35a1c7d42adca96486
   languageName: node
   linkType: hard
 
-"@storybook/react-vite@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/react-vite@npm:10.6.7"
+"@storybook/react-vite@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/react-vite@npm:10.6.9"
   dependencies:
     "@joshwooding/vite-plugin-react-docgen-typescript": "npm:^0.7.0"
     "@rollup/pluginutils": "npm:^5.0.2"
-    "@storybook/builder-vite": "npm:10.6.7"
-    "@storybook/react": "npm:10.6.7"
+    "@storybook/builder-vite": "npm:10.6.9"
+    "@storybook/react": "npm:10.6.9"
     empathic: "npm:^2.0.0"
     magic-string: "npm:^1.1.0"
     react-docgen: "npm:^8.0.2"
@@ -3777,22 +3777,22 @@ __metadata:
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    storybook: ^10.6.7
+    storybook: ^10.6.9
     typescript: ">= 4.9.x"
     vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/d77b127a400b82cf2ec31515bd2d5b7f2ee1c43126db17b853dab22f53d5394928ed98edd55533fb6a4beda8d78b0f263e00e7e45a261d585d7a31786292243a
+  checksum: 10/f638365162916ab56a1ca930ecc070f9a6586d70dcecdb5a2e937e9504e0366b919285462fa8cc85fb058fa42719c90022846b3f0b8cb9bd256248884f1d45c5
   languageName: node
   linkType: hard
 
-"@storybook/react@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/react@npm:10.6.7"
+"@storybook/react@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/react@npm:10.6.9"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
-    "@storybook/react-dom-shim": "npm:10.6.7"
+    "@storybook/react-dom-shim": "npm:10.6.9"
     react-docgen: "npm:^8.0.2"
     react-docgen-typescript: "npm:^2.2.2"
   peerDependencies:
@@ -3800,7 +3800,7 @@ __metadata:
     "@types/react-dom": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    storybook: ^10.6.7
+    storybook: ^10.6.9
     typescript: ">= 4.9.x"
   peerDependenciesMeta:
     "@types/react":
@@ -3809,7 +3809,7 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10/05f6c03ad531ac60888b399edec6af4df1c941ef021f90efbe9093ad68326e3a0bb106ce6c35933a6bbb668dab55cc03e9be20fb48d2cb1d22d2597aca5e76d6
+  checksum: 10/a8fa007945fbed4ec8d6fc8f9606d83e0982814c53f8b5d64ded41048a792759abb4cbf75b091e923375c7283eabf9ccfbd042fabdc7b57d564c4f4e077b68e3
   languageName: node
   linkType: hard
 
@@ -9741,9 +9741,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"storybook@npm:10.6.7":
-  version: 10.6.7
-  resolution: "storybook@npm:10.6.7"
+"storybook@npm:10.6.9":
+  version: 10.6.9
+  resolution: "storybook@npm:10.6.9"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
     "@storybook/icons": "npm:^2.0.2"
@@ -9775,7 +9775,7 @@ __metadata:
       optional: true
   bin:
     storybook: ./dist/bin/dispatcher.js
-  checksum: 10/c1b3993a019664ec8712b94c7c47c076b21a285dc8d41124632873fceb4b05e959d7a31228750542e13ce570897773567a7f0fedd0a67863d135fba6e9777e56
+  checksum: 10/8f0079c184b8c2780f1ad25abed43aea7873af07c05304cb371be52a45c6a89cc3fdcf7ae6d041ef676f02aaa8e3e3ce6c63d234d67aa8039b1f6067b9fccb05
   languageName: node
   linkType: hard
 
