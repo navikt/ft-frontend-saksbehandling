@@ -23,7 +23,7 @@ export type RefusjonsperiodeDto = {
   tom: string;
   refusjonPrMnd: number;
   utfall?: RefusjonUtfall;
-  utfallÅrsak?: RefusjonUtfallÅrsak;
+  overstyringsÅrsak?: RefusjonUtfallÅrsak;
   utfallBegrunnelse?: string;
 };
 

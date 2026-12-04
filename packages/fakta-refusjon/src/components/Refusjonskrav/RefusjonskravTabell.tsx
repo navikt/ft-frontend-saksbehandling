@@ -61,7 +61,7 @@ export const RefusjonskravTabell = ({
           <Table.ColumnHeader textSize="small" sortKey="refusjonFra" sortable>
             <FormattedMessage id="RefusjonskravTabell.RefusjonFra" />
           </Table.ColumnHeader>
-          <Table.HeaderCell textSize="small">
+          <Table.HeaderCell textSize="small" align="right">
             <FormattedMessage id="RefusjonskravForm.RefusjonsbeløpPrMnd" />
           </Table.HeaderCell>
           <Table.HeaderCell textSize="small">
@@ -104,7 +104,7 @@ export const RefusjonskravTabell = ({
                 ))}
               </Table.DataCell>
 
-              <Table.DataCell textSize="small">
+              <Table.DataCell textSize="small" align="right">
                 {refusjonsperioder.map(krav => (
                   <div key={`${krav.fom}-${krav.tom}`}>
                     <BeløpLabel beløp={krav.refusjonPrMnd} kr />

@@ -26,7 +26,7 @@ export const erGyldigeLåstePerioder = (
       periode.fom === original.fom &&
       periode.tom === originalTom &&
       periode.refusjonPrMnd === original.refusjonPrMnd &&
-      !periode.overstyringsÅrsak &&
+      periode.overstyringsÅrsak === original.overstyringsÅrsak &&
       erAvslåttEtterFrist(periode) &&
       (!opprinneligAndel.refusjonsperioder.some(p => p.fom > originalTom) ||
         utlededePerioder.some(p => p.fom === addDaysToDate(originalTom, 1)))

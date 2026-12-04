@@ -4,6 +4,18 @@ import { refusjonsandelerForTreArbeidsgivere } from '../../../../testdata/refusj
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
 
 describe('utledRefusjonsperioder', () => {
+  it('beholder opprinnelig kilde ved uendret mottatt årsak og markerer et nytt årsaksvalg som overstyrt', () => {
+    const andel = refusjonsandelerForTreArbeidsgivere[0];
+    const original = { ...andel.refusjonsperioder[0], overstyringsÅrsak: 'UTMELDT' as const };
+    const opprinneligAndel = { ...andel, refusjonsperioder: [original] };
+
+    expect(utledRefusjonsperioder([original], opprinneligAndel)[0].kilde).toBe('INNTEKTSMELDING');
+    expect(
+      utledRefusjonsperioder([{ ...original, overstyringsÅrsak: 'ALLEREDE_DIREKTE_UTBETALT' }], opprinneligAndel)[0]
+        .kilde,
+    ).toBe('SAKSBEHANDLER');
+  });
+
   it('beholder sluttdatoen når opprinnelige perioder slås sammen', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     const perioder = utledRefusjonsperioder(

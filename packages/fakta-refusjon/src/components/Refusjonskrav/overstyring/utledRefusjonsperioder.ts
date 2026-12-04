@@ -51,7 +51,7 @@ export const utledRefusjonsperioder = (
       periode.fom === original.fom &&
       tom === original.tom &&
       refusjonPrMnd === original.refusjonPrMnd &&
-      !periode.overstyringsÅrsak
+      (periode.overstyringsÅrsak || undefined) === original.overstyringsÅrsak
     ) {
       return { ...original, kilde: opprinneligAndel.kilde, utfall };
     }

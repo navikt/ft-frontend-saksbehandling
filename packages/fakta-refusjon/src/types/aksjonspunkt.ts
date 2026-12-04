@@ -19,7 +19,7 @@ export type OverstyrRefusjonskravSubmitType = AksjonspunktTilBekreftelse<'OVERST
       fom: string;
       tom: string;
       refusjonPrMnd: number;
-      utfallÅrsak?: RefusjonUtfallÅrsak;
+      overstyringsÅrsak?: RefusjonUtfallÅrsak;
     }[];
   }[];
   begrunnelse: string;
