@@ -59,7 +59,7 @@ describe('RefusjonskravForm', () => {
         expect.objectContaining({
           overstyrteAndeler: [
             expect.objectContaining({
-              refusjonsperioder: [expect.objectContaining({ overstyringsÅrsak: 'UTMELDT' })],
+              refusjonsperioder: [expect.objectContaining({ overstyringÅrsak: 'UTMELDT' })],
             }),
           ],
         }),
@@ -314,36 +314,32 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 0, overstyringsÅrsak: 'IKKE_INNENFOR_FRIST' },
-      { fom: '2025-04-01', tom: '2025-04-30', refusjonPrMnd: 35000, overstyringsÅrsak: 'UTMELDT' },
-      { fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000, overstyringsÅrsak: 'UTMELDT' },
+      { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 0, overstyringÅrsak: undefined },
+      { fom: '2025-04-01', tom: '2025-04-30', refusjonPrMnd: 35000, overstyringÅrsak: 'UTMELDT' },
+      { fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000, overstyringÅrsak: 'UTMELDT' },
     ]);
   });
 
-  it.each(['IKKE_INNENFOR_FRIST', 'UTMELDT', undefined] as const)(
-    'låser hele avslåtte kravet uavhengig av overstyringsårsak: %s',
-    async overstyringsÅrsak => {
-      renderForm({
-        refusjonsandeler: [
-          {
-            ...refusjonsandelMedFristAvslag,
-            refusjonsperioder: refusjonsandelMedFristAvslag.refusjonsperioder.map(periode => ({
-              ...periode,
-              utfall: 'AVSLÅTT',
-              overstyringsÅrsak,
-            })),
-          },
-        ],
-      });
-      await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
+  it('låser hele avslåtte kravet uten overstyringsårsak', async () => {
+    renderForm({
+      refusjonsandeler: [
+        {
+          ...refusjonsandelMedFristAvslag,
+          refusjonsperioder: refusjonsandelMedFristAvslag.refusjonsperioder.map(periode => ({
+            ...periode,
+            utfall: 'AVSLÅTT',
+          })),
+        },
+      ],
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
 
-      const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
-      expect(innhold.getAllByText('Avslått periode')).toHaveLength(2);
-      expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
-      expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
-      expect(innhold.queryByRole('button', { name: /Fjern periode|Legg til periode/ })).not.toBeInTheDocument();
-    },
-  );
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    expect(innhold.getAllByText('Avslått periode')).toHaveLength(2);
+    expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(innhold.queryByRole('button', { name: /Fjern periode|Legg til periode/ })).not.toBeInTheDocument();
+  });
 
   it.each([
     { refusjonsandel: refusjonsandelMedFristAvslag, dato: '01.01.2025' },
@@ -419,7 +415,7 @@ describe('RefusjonskravForm', () => {
     },
     {
       endring: 'lagt til årsak på avslått periode',
-      endre: perioder => [{ ...perioder[0], overstyringsÅrsak: 'UTMELDT' }, perioder[1]],
+      endre: perioder => [{ ...perioder[0], overstyringÅrsak: 'UTMELDT' }, perioder[1]],
     },
   ] satisfies {
     endring: string;
@@ -718,7 +714,7 @@ describe('RefusjonskravForm', () => {
     { navn: 'beløp', endring: { refusjonPrMnd: 50000 }, forventetKilde: 'SAKSBEHANDLER' },
     { navn: 'startdato', endring: { fom: '2025-01-02' }, forventetKilde: 'SAKSBEHANDLER' },
     { navn: 'sluttdato', endring: { tom: '2025-02-28' }, forventetKilde: 'SAKSBEHANDLER' },
-    { navn: 'årsak', endring: { overstyringsÅrsak: 'UTMELDT' }, forventetKilde: 'SAKSBEHANDLER' },
+    { navn: 'årsak', endring: { overstyringÅrsak: 'UTMELDT' }, forventetKilde: 'SAKSBEHANDLER' },
     { navn: 'uendret beløp som tekst', endring: { refusjonPrMnd: '42000' }, forventetKilde: 'INNTEKTSMELDING' },
   ] satisfies {
     navn: string;
@@ -799,33 +795,33 @@ describe('RefusjonskravForm', () => {
 
   it.each(['IKKE_INNENFOR_FRIST', 'UTMELDT', 'ALLEREDE_DIREKTE_UTBETALT'] as const)(
     'forhåndsutfyller mottatt overstyringsårsak %s og sender den ved beløpsendring',
-    async overstyringsÅrsak => {
+    async overstyringÅrsak => {
       const submitCallback = vi.fn().mockResolvedValue(undefined);
       const setFormData = vi.fn();
       const andel = refusjonsandelerForTreArbeidsgivere[0];
       const { unmount } = renderOverstyring({
         submitCallback,
         setFormData,
-        refusjonsandeler: [{ ...andel, refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringsÅrsak }] }],
+        refusjonsandeler: [{ ...andel, refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringÅrsak }] }],
       });
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
       const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
-      expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue(overstyringsÅrsak);
+      expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue(overstyringÅrsak);
       const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
       await userEvent.clear(beløp);
       await userEvent.type(beløp, '50000');
-      expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue(overstyringsÅrsak);
+      expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue(overstyringÅrsak);
       await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
       await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
       expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).toEqual(
-        expect.objectContaining({ refusjonPrMnd: 50000, overstyringsÅrsak }),
+        expect.objectContaining({ refusjonPrMnd: 50000, overstyringÅrsak }),
       );
       unmount();
-      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].overstyringsÅrsak).toBe(
-        overstyringsÅrsak,
+      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].overstyringÅrsak).toBe(
+        overstyringÅrsak,
       );
     },
   );
@@ -844,9 +840,7 @@ describe('RefusjonskravForm', () => {
       refusjonsandeler: [
         {
           ...andel,
-          refusjonsperioder: [
-            { ...andel.refusjonsperioder[0], utfall: 'AVSLÅTT', overstyringsÅrsak: 'IKKE_INNENFOR_FRIST' },
-          ],
+          refusjonsperioder: [{ ...andel.refusjonsperioder[0], utfall: 'AVSLÅTT' }],
         },
       ],
     });
@@ -1083,13 +1077,13 @@ describe('RefusjonskravForm', () => {
                 fom: '2025-01-01',
                 tom: '2025-01-31',
                 refusjonPrMnd: 50000,
-                overstyringsÅrsak: 'IKKE_INNENFOR_FRIST',
+                overstyringÅrsak: 'IKKE_INNENFOR_FRIST',
               },
               {
                 fom: '2025-02-01',
                 tom: '2025-03-31',
                 refusjonPrMnd: 0,
-                overstyringsÅrsak: 'ALLEREDE_DIREKTE_UTBETALT',
+                overstyringÅrsak: 'ALLEREDE_DIREKTE_UTBETALT',
               },
             ],
           },
@@ -1136,7 +1130,7 @@ describe('RefusjonskravForm', () => {
           {
             ...andel,
             arbeidsgiverTittel: 'Brunostfabrikken AS',
-            refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringsÅrsak: 'IKKE_INNENFOR_FRIST' }],
+            refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringÅrsak: 'IKKE_INNENFOR_FRIST' }],
           },
         ],
       },
@@ -1154,7 +1148,7 @@ describe('RefusjonskravForm', () => {
     ['Ikke innenfor fristen', 'IKKE_INNENFOR_FRIST'],
     ['Utmeldt', 'UTMELDT'],
     ['Allerede utbetalt direkte', 'ALLEREDE_DIREKTE_UTBETALT'],
-  ])('bevarer og viser valgt årsak %s når beløpet tilbakestilles', async (navn, overstyringsÅrsak) => {
+  ])('bevarer og viser valgt årsak %s når beløpet tilbakestilles', async (navn, overstyringÅrsak) => {
     const submitCallback = vi.fn().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
@@ -1163,7 +1157,7 @@ describe('RefusjonskravForm', () => {
     const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '50000');
-    await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), overstyringsÅrsak);
+    await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), overstyringÅrsak);
     expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveDisplayValue(navn);
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '42000');
@@ -1172,7 +1166,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining({ refusjonPrMnd: 42000, overstyringsÅrsak }),
+      expect.objectContaining({ refusjonPrMnd: 42000, overstyringÅrsak }),
     ]);
   });
 
@@ -1188,7 +1182,7 @@ describe('RefusjonskravForm', () => {
           {
             ...andel,
             arbeidsgiverTittel: 'Brunostfabrikken AS',
-            refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom, overstyringsÅrsak: 'UTMELDT' }],
+            refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom, overstyringÅrsak: 'UTMELDT' }],
           },
         ],
       },

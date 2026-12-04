@@ -53,7 +53,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
       utlededePerioder: utledede,
       endredePerioder: endrede,
       uendredeÅrsaksfelt: perioder.flatMap((periode, index) =>
-        endrede.some(p => p.fom === periode.fom) ? [] : [`${name}.${index}.overstyringsÅrsak` as const],
+        endrede.some(p => p.fom === periode.fom) ? [] : [`${name}.${index}.overstyringÅrsak` as const],
       ),
     };
   }, [perioder, opprinneligAndel, name]);
@@ -143,10 +143,10 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                     </Tag>
                   </Box>
                 ) : (
-                  (perioder[index]?.overstyringsÅrsak || endredePerioder.some(p => p.fom === perioder[index]?.fom)) && (
+                  (perioder[index]?.overstyringÅrsak || endredePerioder.some(p => p.fom === perioder[index]?.fom)) && (
                     <RhfSelect
                       control={control}
-                      name={`${name}.${index}.overstyringsÅrsak`}
+                      name={`${name}.${index}.overstyringÅrsak`}
                       label={<FormattedMessage id="RefusjonskravForm.Årsak" />}
                       validate={[
                         value => {

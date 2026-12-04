@@ -241,7 +241,7 @@ const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndel
     return (
       erGyldigOppdeling(perioder, original.refusjonsperioder) &&
       erGyldigeLåstePerioder(andel.refusjonsperioder, original) &&
-      perioder.every(periode => !erEndretRefusjonsperiode(periode, original) || !!periode.overstyringsÅrsak) &&
+      perioder.every(periode => !erEndretRefusjonsperiode(periode, original) || !!periode.overstyringÅrsak) &&
       andel.refusjonsperioder.every(periode => {
         const beløp = periode.refusjonPrMnd ?? '';
         return !required(beløp) && !hasValidInteger(beløp) && !minValue(0)(beløp);
@@ -264,7 +264,7 @@ const utledRefusjonskrav = (
       fom: rad.fom,
       tom: rad.tom,
       refusjonPrMnd: rad.refusjonPrMnd,
-      overstyringsÅrsak: rad.overstyringsÅrsak,
+      overstyringÅrsak: rad.overstyringÅrsak,
     }));
     const andelNøkkel = refusjonsandelNøkkel(andel);
     const eksisterendeKrav = kravPerAndel.get(andelNøkkel);
