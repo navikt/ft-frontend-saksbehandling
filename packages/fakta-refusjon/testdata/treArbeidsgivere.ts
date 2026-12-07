@@ -46,15 +46,3 @@ export const refusjonsandelerForTreArbeidsgivere: RefusjonsandelDto[] = [
     ],
   },
 ];
-
-export const refusjonsandelMedFristAvslag: RefusjonsandelDto = {
-  ...refusjonsandelerForTreArbeidsgivere[0],
-  refusjonsperioder: [
-    {
-      ...refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0],
-      refusjonPrMnd: 0,
-      utfall: 'AVSLÅTT',
-    },
-    refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[1],
-  ],
-};

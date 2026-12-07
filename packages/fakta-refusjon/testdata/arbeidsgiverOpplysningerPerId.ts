@@ -4,7 +4,7 @@ export const arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId = {
   '999999999': {
     erPrivatPerson: false,
     identifikator: '999999999',
-    navn: 'Brunostfabrikken AS',
+    navn: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
   },
   '888888888': {
     erPrivatPerson: false,

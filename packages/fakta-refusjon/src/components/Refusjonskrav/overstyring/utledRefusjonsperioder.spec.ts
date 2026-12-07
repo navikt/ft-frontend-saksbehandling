@@ -1,6 +1,6 @@
 import { TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { refusjonsandelerForTreArbeidsgivere } from '../../../../testdata/refusjonsandeler';
+import { refusjonsandelerForTreArbeidsgivere } from '../../../../testdata/treArbeidsgivere';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
 
 describe('utledRefusjonsperioder', () => {

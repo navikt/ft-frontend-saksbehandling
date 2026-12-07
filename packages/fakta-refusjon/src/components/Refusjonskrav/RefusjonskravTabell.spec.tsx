@@ -4,65 +4,59 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
-import { createIntl, TIDENES_ENDE } from '@navikt/ft-utils';
+import { createIntl } from '@navikt/ft-utils';
 
-import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidgiverOpplysningerPerId';
-import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/refusjonsandeler';
 import type { RefusjonsAndelTilVisning } from './formValues';
 import { RefusjonskravTabell } from './RefusjonskravTabell';
 
 import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
-const rader: RefusjonsAndelTilVisning[] = refusjonsandelerForTreArbeidsgivere.map(andel => ({
-  ...andel,
-  arbeidsgiverTittel: arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent].navn,
-  refusjonsperioder: andel.refusjonsperioder.map(periode => ({
-    ...periode,
-    tom: periode.tom ?? TIDENES_ENDE,
-    kilde: andel.kilde,
-  })),
-}));
 
 describe('RefusjonskravTabell', () => {
   it('sorterer begge kolonner i begge retninger uten å endre innkommende rekkefølge', async () => {
-    const innkommendeRader = rader.toReversed();
+    const innkommendeRader = [
+      lagRad('Bravo AS', '2025-03-01'),
+      lagRad('Charlie AS', '2025-01-01'),
+      lagRad('Alfa AS', '2025-02-01'),
+    ];
+    const opprinneligeRader = structuredClone(innkommendeRader);
     renderTabell(innkommendeRader);
     const fraKolonne = screen.getByRole('columnheader', { name: 'Refusjon fra' });
     const arbeidsgiverKolonne = screen.getByRole('columnheader', { name: 'Arbeidsgiver' });
 
-    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Ostehøvel Outlet AS', 'Nordlys Teknologi AS']);
+    expect(radnavn()).toEqual(['Charlie AS', 'Alfa AS', 'Bravo AS']);
     expect(fraKolonne).toHaveAttribute('aria-sort', 'ascending');
     await userEvent.click(within(fraKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Nordlys Teknologi AS', 'Ostehøvel Outlet AS', 'Brunostfabrikken AS']);
+    expect(radnavn()).toEqual(['Bravo AS', 'Alfa AS', 'Charlie AS']);
     expect(fraKolonne).toHaveAttribute('aria-sort', 'descending');
 
     await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Nordlys Teknologi AS', 'Ostehøvel Outlet AS']);
+    expect(radnavn()).toEqual(['Alfa AS', 'Bravo AS', 'Charlie AS']);
     expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'ascending');
     await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Ostehøvel Outlet AS', 'Nordlys Teknologi AS', 'Brunostfabrikken AS']);
+    expect(radnavn()).toEqual(['Charlie AS', 'Bravo AS', 'Alfa AS']);
     expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'descending');
-    expect(innkommendeRader).toEqual(rader.toReversed());
+    expect(innkommendeRader).toEqual(opprinneligeRader);
   });
 
-  it('beholder rekkefølgen ved like startdatoer og legger tomme perioder sist i begge retninger', async () => {
-    renderTabell([
-      { ...rader[2], refusjonsperioder: [] },
-      rader[0],
-      {
-        ...rader[1],
-        refusjonsperioder: [{ ...rader[1].refusjonsperioder[0], fom: '2025-01-01' }],
-      },
-    ]);
+  it('sorterer like startdatoer stabilt og legger tomme perioder sist i begge retninger', async () => {
+    renderTabell([lagRad('Charlie AS'), lagRad('Bravo AS', '2025-01-01'), lagRad('Alfa AS', '2025-01-01')]);
 
-    const opprinneligRekkefølge = radnavn();
-    expect(opprinneligRekkefølge.at(-1)).toBe('Nordlys Teknologi AS');
+    const forventetRekkefølge = ['Alfa AS', 'Bravo AS', 'Charlie AS'];
+    expect(radnavn()).toEqual(forventetRekkefølge);
     await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
-    expect(radnavn()).toEqual(opprinneligRekkefølge);
+    expect(radnavn()).toEqual(forventetRekkefølge);
     await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
-    expect(radnavn()).toEqual(opprinneligRekkefølge);
+    expect(radnavn()).toEqual(forventetRekkefølge);
   });
+});
+
+const lagRad = (arbeidsgiverTittel: string, fom?: string): RefusjonsAndelTilVisning => ({
+  arbeidsgiverIdent: arbeidsgiverTittel,
+  arbeidsgiverTittel,
+  kilde: 'INNTEKTSMELDING',
+  refusjonsperioder: fom ? [{ fom, tom: fom, refusjonPrMnd: 1000, kilde: 'INNTEKTSMELDING' }] : [],
 });
 
 const renderTabell = (raderTilVisning: RefusjonsAndelTilVisning[]) =>

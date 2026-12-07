@@ -1,36 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
-import { TIDENES_ENDE } from '@navikt/ft-utils';
-
-import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidgiverOpplysningerPerId';
-import { dokumenterPåSaken } from '../testdata/dokumenter';
-import { refusjonsandelerForTreArbeidsgivere, refusjonsandelMedFristAvslag } from '../testdata/refusjonsandeler';
+import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysningerPerId';
+import { dokumenter } from '../testdata/dokumenter';
+import { refusjonsandelerMedFørstegangsoverstyring } from '../testdata/førstegangsoverstyring';
+import { refusjonsandelerMedFristAvslått } from '../testdata/fristAvslått';
+import { refusjonsandelerMedTidligereOverstyring } from '../testdata/tidligereOverstyring';
+import { refusjonsandelerMedTilkommetArbeidsforhold } from '../testdata/tilkommetArbeidsforhold';
 import { FaktaRefusjonIndex } from './FaktaRefusjonIndex';
 import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
+import type { RefusjonsandelDto } from './types/dataTypes';
 
 import '@navikt/ft-plattform-komponenter/dist/style.css';
 import '@navikt/ft-ui-komponenter/dist/style.css';
 
-const refusjonsandelerMedÅpenSlutt = refusjonsandelerForTreArbeidsgivere.map(andel => ({
-  ...andel,
-  refusjonsperioder: andel.refusjonsperioder.map((periode, index) =>
-    index === andel.refusjonsperioder.length - 1 ? { ...periode, tom: TIDENES_ENDE } : periode,
-  ),
-}));
-
 const meta = {
   component: FaktaRefusjonIndex,
   args: {
-    refusjonsandeler: refusjonsandelerMedÅpenSlutt,
-    dokumenter: dokumenterPåSaken,
-    åpneDokument: action('åpneDokument'),
+    refusjonsandeler: [] as RefusjonsandelDto[],
+    aksjonspunkt: [] as AksjonspunktRefusjon[],
+    readOnly: true,
+    erOverstyrer: false,
     arbeidsgiverOpplysningerPerId,
-    readOnly: false,
-    erOverstyrer: true,
+    dokumenter,
+    åpneDokument: action('åpneDokument'),
     submitCallback: action('submit') as (data: OverstyrRefusjonskravSubmitType) => Promise<void>,
     setFormData: () => undefined,
-    aksjonspunkt: [] satisfies AksjonspunktRefusjon[],
   },
 } satisfies Meta<typeof FaktaRefusjonIndex>;
 
@@ -39,7 +34,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Førstegangsoverstyring: Story = {
-  args: { readOnly: false, erOverstyrer: true, aksjonspunkt: [] },
+  args: {
+    refusjonsandeler: refusjonsandelerMedFørstegangsoverstyring,
+    readOnly: false,
+    erOverstyrer: true,
+  },
   parameters: {
     docs: {
       description: {
@@ -52,50 +51,28 @@ export const Førstegangsoverstyring: Story = {
 };
 
 export const IngenRefusjonsandeler: Story = {
-  args: { refusjonsandeler: [] },
+  args: {},
 };
 
 export const TilkommetArbeidsforhold: Story = {
   args: {
-    arbeidsgiverOpplysningerPerId: {
-      ...arbeidsgiverOpplysningerPerId,
-      [refusjonsandelerMedÅpenSlutt[0].arbeidsgiverIdent]: {
-        ...arbeidsgiverOpplysningerPerId[refusjonsandelerMedÅpenSlutt[0].arbeidsgiverIdent],
-        navn: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
-      },
-    },
-    refusjonsandeler: refusjonsandelerMedÅpenSlutt.map((andel, index) => ({
-      ...andel,
-      erTilkommetAndel: index === 1,
-      refusjonsperioder:
-        index === 2
-          ? andel.refusjonsperioder.map(periode => ({ ...periode, refusjonPrMnd: 0 }))
-          : andel.refusjonsperioder,
-    })),
+    refusjonsandeler: refusjonsandelerMedTilkommetArbeidsforhold,
   },
 };
 
 export const FristAvslått: Story = {
   args: {
-    refusjonsandeler: [
-      {
-        ...refusjonsandelMedFristAvslag,
-        refusjonsperioder: refusjonsandelMedFristAvslag.refusjonsperioder.map((periode, index) =>
-          index === refusjonsandelMedFristAvslag.refusjonsperioder.length - 1
-            ? { ...periode, tom: TIDENES_ENDE }
-            : periode,
-        ),
-      },
-    ],
-    dokumenter: dokumenterPåSaken.map(dokument => ({
-      ...dokument,
-      tidspunkt: '2025-10-08T10:00:00',
-    })),
+    refusjonsandeler: refusjonsandelerMedFristAvslått,
+    readOnly: false,
+    erOverstyrer: true,
   },
 };
 
 export const TidligereOverstyring: Story = {
   args: {
+    refusjonsandeler: refusjonsandelerMedTidligereOverstyring,
+    readOnly: false,
+    erOverstyrer: true,
     aksjonspunkt: [
       {
         kode: 'OVERSTYR_REFUSJONSKRAV',
@@ -105,6 +82,5 @@ export const TidligereOverstyring: Story = {
         vurdertTidspunkt: '2026-10-23T16:01:39.853',
       },
     ],
-    refusjonsandeler: refusjonsandelerMedÅpenSlutt.map(andel => ({ ...andel, kilde: 'SAKSBEHANDLER' })),
   },
 };

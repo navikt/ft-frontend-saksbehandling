@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 
 import { createIntl } from '@navikt/ft-utils';
 
-import { refusjonsandelerForTreArbeidsgivere } from '../../testdata/refusjonsandeler';
+import { refusjonsandelerForTreArbeidsgivere } from '../../testdata/treArbeidsgivere';
 import type { RefusjonsandelDto } from '../types/dataTypes';
 import { RefusjonsTidslinje } from './RefusjonsTidslinje';
 
