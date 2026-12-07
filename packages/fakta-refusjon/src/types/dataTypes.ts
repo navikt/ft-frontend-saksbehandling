@@ -24,7 +24,6 @@ export type RefusjonsperiodeDto = {
   refusjonPrMnd: number;
   refusjonUtfall?: RefusjonUtfall;
   overstyringÅrsak?: RefusjonUtfallÅrsak;
-  utfallBegrunnelse?: string;
 };
 
 export type RefusjonKilde = 'INNTEKTSMELDING' | 'SAKSBEHANDLER';

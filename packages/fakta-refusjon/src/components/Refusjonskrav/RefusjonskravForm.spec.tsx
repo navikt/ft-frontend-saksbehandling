@@ -184,10 +184,7 @@ describe('RefusjonskravForm', () => {
     const refusjonsandeler = [
       {
         ...andel,
-        refusjonsperioder: [
-          { ...andel.refusjonsperioder[1], utfallBegrunnelse: 'Tidligere vurdert' },
-          andel.refusjonsperioder[0],
-        ],
+        refusjonsperioder: [andel.refusjonsperioder[1], andel.refusjonsperioder[0]],
       },
     ];
     const { unmount } = renderForm({ refusjonsandeler, setFormData });
@@ -206,7 +203,6 @@ describe('RefusjonskravForm', () => {
             {
               ...andel.refusjonsperioder[1],
               opprinneligFom: andel.refusjonsperioder[1].fom,
-              utfallBegrunnelse: 'Tidligere vurdert',
             },
           ],
         },
