@@ -75,11 +75,9 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('viser én innsendt-dato fra dokumentet per andel, uavhengig av periodene', async () => {
-    await act(async () => {
-      render(<Førstegangsoverstyring />);
-    });
+    render(<Førstegangsoverstyring />);
 
-    const tabell = within(screen.getByRole('table'));
+    const tabell = within(await screen.findByRole('table'));
     expect(tabell.getAllByRole('columnheader').map(kolonne => kolonne.textContent)).toEqual([
       'Arbeidsgiver',
       'Refusjon fra',
@@ -100,15 +98,15 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('viser ingen innsendt-dato når dokumentet mangler tidspunkt', async () => {
-    await act(async () => {
-      render(
-        <Førstegangsoverstyring
-          dokumenter={[{ journalpostId: '123456789', dokumentId: '111111111', tittel: 'Inntektsmelding' }]}
-        />,
-      );
-    });
+    render(
+      <Førstegangsoverstyring
+        dokumenter={[{ journalpostId: '123456789', dokumentId: '111111111', tittel: 'Inntektsmelding' }]}
+      />,
+    );
 
-    const rad = within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }));
+    const rad = within(
+      await screen.findByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+    );
     expect(rad.getAllByRole('cell')[3]).toBeEmptyDOMElement();
     expect(rad.getByRole('button', { name: 'Åpne PDF' })).toBeInTheDocument();
   });
@@ -144,11 +142,9 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('viser standardpanelet uten overstyringsrolle eller tidligere overstyring', async () => {
-    await act(async () => {
-      render(<Førstegangsoverstyring erOverstyrer={false} />);
-    });
+    render(<Førstegangsoverstyring erOverstyrer={false} />);
 
-    expect(screen.getByRole('heading', { name: 'Refusjonskrav' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Refusjonskrav' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
@@ -408,12 +404,10 @@ describe('FaktaRefusjonIndex', () => {
     { dokumenter: [{ journalpostId: 'ukjent-journalpost', dokumentId: '444444444', tittel: 'Inntektsmelding' }] },
   ])('viser ingen dokumentknapp uten samsvarende journalpost: $dokumenter', async ({ dokumenter }) => {
     const åpneDokument = vi.fn();
-    await act(async () => {
-      render(<Førstegangsoverstyring dokumenter={dokumenter} åpneDokument={åpneDokument} />);
-    });
+    render(<Førstegangsoverstyring dokumenter={dokumenter} åpneDokument={åpneDokument} />);
 
     expect(
-      screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+      await screen.findByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
     ).toBeInTheDocument();
     expect(
       within(
