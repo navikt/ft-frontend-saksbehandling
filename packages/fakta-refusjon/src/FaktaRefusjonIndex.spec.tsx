@@ -46,7 +46,7 @@ describe('FaktaRefusjonIndex', () => {
     await userEvent.click(perioder[0]);
     const rad = within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ }));
     expect(rad.getByText('Etter frist')).toBeVisible();
-    expect(rad.getAllByRole('cell')[2]).toHaveTextContent(/20\s000\s*kr/);
+    expect(rad.getAllByRole('cell')[2]).toHaveTextContent('20 000 kr');
 
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     const innhold = within(getÅpentAndelInnhold('Ostehøvel Outlet AS'));
@@ -74,8 +74,10 @@ describe('FaktaRefusjonIndex', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
-  it('viser én innsendt-dato fra dokumentet per andel, uavhengig av periodene', () => {
-    render(<Førstegangsoverstyring />);
+  it('viser én innsendt-dato fra dokumentet per andel, uavhengig av periodene', async () => {
+    await act(async () => {
+      render(<Førstegangsoverstyring />);
+    });
 
     const tabell = within(screen.getByRole('table'));
     expect(tabell.getAllByRole('columnheader').map(kolonne => kolonne.textContent)).toEqual([
@@ -97,12 +99,14 @@ describe('FaktaRefusjonIndex', () => {
     expect(nordlysCeller[3]).toBeEmptyDOMElement();
   });
 
-  it('viser ingen innsendt-dato når dokumentet mangler tidspunkt', () => {
-    render(
-      <Førstegangsoverstyring
-        dokumenter={[{ journalpostId: '123456789', dokumentId: '111111111', tittel: 'Inntektsmelding' }]}
-      />,
-    );
+  it('viser ingen innsendt-dato når dokumentet mangler tidspunkt', async () => {
+    await act(async () => {
+      render(
+        <Førstegangsoverstyring
+          dokumenter={[{ journalpostId: '123456789', dokumentId: '111111111', tittel: 'Inntektsmelding' }]}
+        />,
+      );
+    });
 
     const rad = within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }));
     expect(rad.getAllByRole('cell')[3]).toBeEmptyDOMElement();
@@ -139,8 +143,10 @@ describe('FaktaRefusjonIndex', () => {
     expect(tooltip.queryByText(/9999/)).not.toBeInTheDocument();
   });
 
-  it('viser standardpanelet uten overstyringsrolle eller tidligere overstyring', () => {
-    render(<Førstegangsoverstyring erOverstyrer={false} />);
+  it('viser standardpanelet uten overstyringsrolle eller tidligere overstyring', async () => {
+    await act(async () => {
+      render(<Førstegangsoverstyring erOverstyrer={false} />);
+    });
 
     expect(screen.getByRole('heading', { name: 'Refusjonskrav' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
@@ -400,9 +406,11 @@ describe('FaktaRefusjonIndex', () => {
   it.each([
     { dokumenter: [] },
     { dokumenter: [{ journalpostId: 'ukjent-journalpost', dokumentId: '444444444', tittel: 'Inntektsmelding' }] },
-  ])('viser ingen dokumentknapp uten samsvarende journalpost: $dokumenter', ({ dokumenter }) => {
+  ])('viser ingen dokumentknapp uten samsvarende journalpost: $dokumenter', async ({ dokumenter }) => {
     const åpneDokument = vi.fn();
-    render(<Førstegangsoverstyring dokumenter={dokumenter} åpneDokument={åpneDokument} />);
+    await act(async () => {
+      render(<Førstegangsoverstyring dokumenter={dokumenter} åpneDokument={åpneDokument} />);
+    });
 
     expect(
       screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
