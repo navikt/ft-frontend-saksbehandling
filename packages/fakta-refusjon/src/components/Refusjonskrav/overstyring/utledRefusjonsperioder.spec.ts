@@ -2,7 +2,7 @@ import { TIDENES_ENDE } from '@navikt/ft-utils';
 
 import { refusjonsandelerForTreArbeidsgivere } from '../../../../testdata/treArbeidsgivere';
 import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../../types/dataTypes';
-import type { RefusjonsAndelFormValues } from '../formValues';
+import type { RefusjonPeriode } from '../formValues';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
 
 describe('utledRefusjonsperioder', () => {
@@ -106,7 +106,7 @@ describe('utledRefusjonsperioder', () => {
     { opprinneligBeløp: 0, beløp: 0 },
   ] satisfies {
     opprinneligBeløp: RefusjonsperiodeDto['refusjonPrMnd'];
-    beløp: RefusjonsAndelFormValues['refusjonsperioder'][number]['refusjonPrMnd'];
+    beløp: RefusjonPeriode['refusjonPrMnd'];
   }[])(
     'bevarer utfallet for beløpet $beløp når opprinnelig beløp er $opprinneligBeløp',
     ({ opprinneligBeløp, beløp }) => {

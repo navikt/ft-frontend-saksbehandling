@@ -13,7 +13,7 @@ import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../../../testdata
 import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
 import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from '../../types/aksjonspunkt';
 import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
-import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './formValues';
+import type { OverstyrRefusjonFormValues, RefusjonPeriode } from './formValues';
 import { RefusjonskravForm } from './RefusjonskravForm';
 
 import messages from '../../../i18n/nb_NO.json';
@@ -30,9 +30,11 @@ const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('RefusjonskravForm', () => {
-  it.each([{ refusjonPrMnd: 50000 }, { fom: '2025-01-02' }, { tom: '2025-02-28' }] satisfies Partial<
-    RefusjonsAndelFormValues['refusjonsperioder'][number]
-  >[])('krever årsak for mellomlagret endring med lukket rad: %j', async endring => {
+  it.each([
+    { refusjonPrMnd: 50000 },
+    { fom: '2025-01-02' },
+    { tom: '2025-02-28' },
+  ] satisfies Partial<RefusjonPeriode>[])('krever årsak for mellomlagret endring med lukket rad: %j', async endring => {
     const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel: RefusjonsandelDto = {
       ...refusjonsandelerForTreArbeidsgivere[0],
@@ -466,7 +468,7 @@ describe('RefusjonskravForm', () => {
     },
   ] satisfies {
     endring: string;
-    endre: (perioder: RefusjonsAndelFormValues['refusjonsperioder']) => RefusjonsAndelFormValues['refusjonsperioder'];
+    endre: (perioder: RefusjonPeriode[]) => RefusjonPeriode[];
   }[])('stopper $endring fra mellomlagrede skjemadata, også ved direkte innsending', async ({ endre }) => {
     const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderForm({
@@ -791,7 +793,7 @@ describe('RefusjonskravForm', () => {
     { navn: 'uendret beløp som tekst', endring: { refusjonPrMnd: '42000' }, forventetKilde: 'INNTEKTSMELDING' },
   ] satisfies {
     navn: string;
-    endring: Partial<RefusjonsAndelFormValues['refusjonsperioder'][number]>;
+    endring: Partial<RefusjonPeriode>;
     forventetKilde: RefusjonKilde;
   }[])(
     'utleder kilde ved $navn og beholder original kilde på uendrede andeler',
@@ -1859,7 +1861,7 @@ describe('RefusjonskravForm', () => {
     { tom: '2025-05-31', fom: '01.02.2025' },
     { tom: '2025-05-31', fom: '01.04.2025' },
     { tom: undefined, fom: '01.04.2025' },
-  ] satisfies Pick<RefusjonsAndelFormValues['refusjonsperioder'][number], 'fom' | 'tom'>[])(
+  ] satisfies Pick<RefusjonPeriode, 'fom' | 'tom'>[])(
     'beholder gjeldende slutt $tom ved ny delperiode fra $fom',
     async ({ tom, fom }) => {
       const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
