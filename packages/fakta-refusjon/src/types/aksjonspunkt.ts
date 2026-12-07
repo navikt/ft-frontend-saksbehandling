@@ -1,6 +1,6 @@
 import type { AksjonspunktStatus, AksjonspunktTilBekreftelse } from '@navikt/ft-types';
 
-import type { RefusjonKilde, RefusjonUtfallÅrsak } from './dataTypes';
+import type { RefusjonKilde, RefusjonUtfall, RefusjonUtfallÅrsak } from './dataTypes';
 
 export type AksjonspunktRefusjon = {
   kode: 'OVERSTYR_REFUSJONSKRAV';
@@ -19,6 +19,7 @@ export type OverstyrRefusjonskravSubmitType = AksjonspunktTilBekreftelse<'OVERST
       fom: string;
       tom: string;
       refusjonPrMnd: number;
+      refusjonUtfall?: RefusjonUtfall;
       overstyringÅrsak?: RefusjonUtfallÅrsak;
     }[];
   }[];

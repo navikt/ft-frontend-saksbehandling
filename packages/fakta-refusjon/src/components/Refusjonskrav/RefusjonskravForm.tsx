@@ -264,6 +264,7 @@ const utledRefusjonskrav = (
       fom: rad.fom,
       tom: rad.tom,
       refusjonPrMnd: rad.refusjonPrMnd,
+      refusjonUtfall: rad.refusjonUtfall,
       overstyringÅrsak: rad.overstyringÅrsak,
     }));
     const andelNøkkel = refusjonsandelNøkkel(andel);

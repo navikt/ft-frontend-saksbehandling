@@ -74,18 +74,18 @@ describe('utledRefusjonsperioder', () => {
 
   it('bevarer faktiske utfall uavhengig av beløp når en periode deles', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const original = { ...andel.refusjonsperioder[0], utfall: 'INNVILGET' as const };
+    const original = { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' as const };
     const perioder = utledRefusjonsperioder(
       [
-        { ...original, refusjonPrMnd: 50000, utfall: 'AVSLÅTT' },
-        { ...original, fom: '2025-02-01', refusjonPrMnd: 0, utfall: undefined },
+        { ...original, refusjonPrMnd: 50000, refusjonUtfall: 'AVSLÅTT' },
+        { ...original, fom: '2025-02-01', refusjonPrMnd: 0, refusjonUtfall: undefined },
       ],
       { ...andel, refusjonsperioder: [original] },
     );
 
     expect(perioder).toEqual([
-      expect.objectContaining({ fom: '2025-01-01', tom: '2025-01-31', utfall: 'AVSLÅTT' }),
-      expect.objectContaining({ fom: '2025-02-01', tom: '2025-03-31', utfall: undefined }),
+      expect.objectContaining({ fom: '2025-01-01', tom: '2025-01-31', refusjonUtfall: 'AVSLÅTT' }),
+      expect.objectContaining({ fom: '2025-02-01', tom: '2025-03-31', refusjonUtfall: undefined }),
     ]);
   });
 
@@ -101,7 +101,7 @@ describe('utledRefusjonsperioder', () => {
       const original = {
         ...andel.refusjonsperioder[0],
         refusjonPrMnd: opprinneligBeløp,
-        utfall: 'INNVILGET' as const,
+        refusjonUtfall: 'INNVILGET' as const,
       };
 
       const perioder = utledRefusjonsperioder([{ ...original, refusjonPrMnd: beløp }], {
@@ -109,20 +109,20 @@ describe('utledRefusjonsperioder', () => {
         refusjonsperioder: [original],
       });
 
-      expect(perioder[0].utfall).toBe('INNVILGET');
-      expect(original.utfall).toBe('INNVILGET');
+      expect(perioder[0].refusjonUtfall).toBe('INNVILGET');
+      expect(original.refusjonUtfall).toBe('INNVILGET');
     },
   );
 
   it.each([null, undefined, '', 'ugyldig', 0.01])('bevarer utfallet når beløpet er %s og ikke nullbeløp', beløp => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const original = { ...andel.refusjonsperioder[0], utfall: 'INNVILGET' as const };
+    const original = { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' as const };
 
     const perioder = utledRefusjonsperioder([{ ...original, refusjonPrMnd: beløp }], {
       ...andel,
       refusjonsperioder: [original],
     });
 
-    expect(perioder[0].utfall).toBe('INNVILGET');
+    expect(perioder[0].refusjonUtfall).toBe('INNVILGET');
   });
 });

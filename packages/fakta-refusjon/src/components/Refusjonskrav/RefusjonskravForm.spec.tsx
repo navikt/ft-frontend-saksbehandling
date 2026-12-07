@@ -327,9 +327,27 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 0, overstyringÅrsak: undefined },
-      { fom: '2025-04-01', tom: '2025-04-30', refusjonPrMnd: 35000, overstyringÅrsak: 'UTMELDT' },
-      { fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000, overstyringÅrsak: 'UTMELDT' },
+      {
+        fom: '2025-01-01',
+        tom: '2025-03-31',
+        refusjonPrMnd: 0,
+        refusjonUtfall: 'AVSLÅTT',
+        overstyringÅrsak: undefined,
+      },
+      {
+        fom: '2025-04-01',
+        tom: '2025-04-30',
+        refusjonPrMnd: 35000,
+        refusjonUtfall: 'INNVILGET',
+        overstyringÅrsak: 'UTMELDT',
+      },
+      {
+        fom: '2025-05-01',
+        tom: '2025-06-30',
+        refusjonPrMnd: 10000,
+        refusjonUtfall: 'INNVILGET',
+        overstyringÅrsak: 'UTMELDT',
+      },
     ]);
   });
 
@@ -340,7 +358,7 @@ describe('RefusjonskravForm', () => {
           ...refusjonsandelMedFristAvslag,
           refusjonsperioder: refusjonsandelMedFristAvslag.refusjonsperioder.map(periode => ({
             ...periode,
-            utfall: 'AVSLÅTT',
+            refusjonUtfall: 'AVSLÅTT',
           })),
         },
       ],
@@ -875,7 +893,7 @@ describe('RefusjonskravForm', () => {
       refusjonsandeler: [
         {
           ...andel,
-          refusjonsperioder: [{ ...andel.refusjonsperioder[0], utfall: 'AVSLÅTT' }],
+          refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall: 'AVSLÅTT' }],
         },
       ],
     });
@@ -1046,7 +1064,7 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({
       refusjonsandeler: refusjonsandelerForTreArbeidsgivere.map(andel => ({
         ...andel,
-        refusjonsperioder: andel.refusjonsperioder.map(periode => ({ ...periode, utfall: 'INNVILGET' })),
+        refusjonsperioder: andel.refusjonsperioder.map(periode => ({ ...periode, refusjonUtfall: 'INNVILGET' })),
       })),
     });
     const perioder = getTidslinjePerioder();
@@ -1131,12 +1149,14 @@ describe('RefusjonskravForm', () => {
                 fom: '2025-01-01',
                 tom: '2025-01-31',
                 refusjonPrMnd: 50000,
+                refusjonUtfall: 'INNVILGET',
                 overstyringÅrsak: 'IKKE_INNENFOR_FRIST',
               },
               {
                 fom: '2025-02-01',
                 tom: '2025-03-31',
                 refusjonPrMnd: 0,
+                refusjonUtfall: 'INNVILGET',
                 overstyringÅrsak: 'ALLEREDE_DIREKTE_UTBETALT',
               },
             ],
@@ -1481,8 +1501,8 @@ describe('RefusjonskravForm', () => {
   });
 
   it.each([undefined, 'INNVILGET', 'AVSLÅTT', 'REDUSERT'] as const)(
-    'bevarer utfallet %s i skjemadata uten å sende det ved overstyring',
-    async utfall => {
+    'bevarer utfallet %s i skjemadata og sender det ved overstyring',
+    async refusjonUtfall => {
       const submitCallback = vi.fn().mockResolvedValue(undefined);
       const setFormData = vi.fn();
       const andel = refusjonsandelerForTreArbeidsgivere[0];
@@ -1496,7 +1516,7 @@ describe('RefusjonskravForm', () => {
             {
               ...andel,
               arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
-              refusjonsperioder: [{ ...andel.refusjonsperioder[0], utfall }],
+              refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall }],
             },
           ],
         },
@@ -1504,7 +1524,10 @@ describe('RefusjonskravForm', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).toHaveProperty(
+        'refusjonUtfall',
+        refusjonUtfall,
+      );
 
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
       const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
@@ -1519,11 +1542,10 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(2));
       expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-        expect.objectContaining({ refusjonPrMnd: 500 }),
+        expect.objectContaining({ refusjonPrMnd: 500, refusjonUtfall }),
       ]);
-      expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
       unmount();
-      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].utfall).toBe(utfall);
+      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].refusjonUtfall).toBe(refusjonUtfall);
     },
   );
 
@@ -1626,8 +1648,8 @@ describe('RefusjonskravForm', () => {
         {
           ...andel,
           refusjonsperioder: [
-            { ...andel.refusjonsperioder[0], utfall: 'INNVILGET' },
-            { ...andel.refusjonsperioder[1], utfall: 'INNVILGET' },
+            { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' },
+            { ...andel.refusjonsperioder[1], refusjonUtfall: 'INNVILGET' },
           ],
         },
       ],
@@ -1882,7 +1904,7 @@ const renderOverstyring = (props: Partial<ComponentProps<typeof RefusjonskravFor
     {
       ...refusjonsandelerForTreArbeidsgivere[0],
       refusjonsperioder: [
-        { ...refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0], utfall: 'INNVILGET' as const },
+        { ...refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0], refusjonUtfall: 'INNVILGET' as const },
       ],
     },
   ];

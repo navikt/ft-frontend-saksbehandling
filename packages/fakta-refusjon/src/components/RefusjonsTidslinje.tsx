@@ -83,7 +83,7 @@ export const RefusjonsTidslinje = ({ refusjonsandeler, onSelectAndel }: Props) =
 };
 
 const utledPeriodeIkon = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number], intl: IntlShape) => {
-  if (periode.utfall === 'AVSLÅTT') {
+  if (periode.refusjonUtfall === 'AVSLÅTT') {
     return <XMarkOctagonIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
   }
   if (periode.kilde === 'SAKSBEHANDLER') {
@@ -93,7 +93,7 @@ const utledPeriodeIkon = (periode: RefusjonsAndelTilVisning['refusjonsperioder']
 };
 
 const utledStatusLabel = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number], intl: IntlShape) => {
-  if (periode.utfall === 'AVSLÅTT') {
+  if (periode.refusjonUtfall === 'AVSLÅTT') {
     return intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' });
   }
   if (periode.kilde === 'SAKSBEHANDLER') {
@@ -105,7 +105,7 @@ const utledStatusLabel = (periode: RefusjonsAndelTilVisning['refusjonsperioder']
 };
 
 const utledUtfallsFarge = (periode: RefusjonsAndelTilVisning['refusjonsperioder'][number]) => {
-  if (periode.utfall === 'AVSLÅTT') {
+  if (periode.refusjonUtfall === 'AVSLÅTT') {
     return 'danger';
   }
   if (periode.kilde === 'SAKSBEHANDLER') {
@@ -114,10 +114,10 @@ const utledUtfallsFarge = (periode: RefusjonsAndelTilVisning['refusjonsperioder'
   if (periode.refusjonPrMnd === 0) {
     return 'neutral';
   }
-  if (periode.utfall === 'INNVILGET') {
+  if (periode.refusjonUtfall === 'INNVILGET') {
     return 'success';
   }
-  if (periode.utfall === 'REDUSERT') {
+  if (periode.refusjonUtfall === 'REDUSERT') {
     return 'info';
   }
   return 'neutral';
