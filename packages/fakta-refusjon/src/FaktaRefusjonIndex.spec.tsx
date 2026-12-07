@@ -44,7 +44,9 @@ describe('FaktaRefusjonIndex', () => {
     await userEvent.unhover(perioder[1]);
 
     await userEvent.click(perioder[0]);
-    expect(within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ })).getByText('Etter frist')).toBeVisible();
+    const rad = within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ }));
+    expect(rad.getByText('Etter frist')).toBeVisible();
+    expect(rad.getAllByRole('cell')[2]).toHaveTextContent(/20\s000\s*kr/);
 
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     const innhold = within(getÅpentAndelInnhold('Ostehøvel Outlet AS'));
