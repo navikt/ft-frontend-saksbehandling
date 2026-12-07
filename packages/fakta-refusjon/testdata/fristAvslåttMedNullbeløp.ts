@@ -1,6 +1,6 @@
 import type { RefusjonsandelDto } from '../src/types/dataTypes';
 
-export const refusjonsandeler: RefusjonsandelDto[] = [
+export const refusjonsandelerMedFristAvslåttMedNullbeløp: RefusjonsandelDto[] = [
   {
     arbeidsgiverIdent: '999999999',
     journalpostId: '123456789',

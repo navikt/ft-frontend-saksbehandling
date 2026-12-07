@@ -7,7 +7,7 @@ import { vi } from 'vitest';
 
 import { createIntl, formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { refusjonsandeler as fristAvslåttMedNullbeløp } from '../../../testdata/fristAvslåttMedNullbeløp';
+import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../../../testdata/fristAvslåttMedNullbeløp';
 import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
 import faktaRefusjonStory from '../../FaktaRefusjonIndex.stories';
 import type { AksjonspunktRefusjon } from '../../types/aksjonspunkt';
@@ -19,7 +19,7 @@ import messages from '../../../i18n/nb_NO.json';
 const intl = createIntl(messages);
 
 const { arbeidsgiverOpplysningerPerId, dokumenter: dokumenterPåSaken } = faktaRefusjonStory.args;
-const [refusjonsandelMedFristAvslag] = fristAvslåttMedNullbeløp;
+const [refusjonsandelMedFristAvslag] = refusjonsandelerMedFristAvslåttMedNullbeløp;
 
 const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
