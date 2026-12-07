@@ -1538,6 +1538,35 @@ describe('RefusjonskravForm', () => {
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
   });
 
+  it.each([undefined, 'REDUSERT'] satisfies RefusjonsperiodeDto['refusjonUtfall'][])(
+    'setter INNVILGET på nye perioder uten å endre opprinnelig utfall %s',
+    async refusjonUtfall => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const setFormData = vi.fn<FormProps['setFormData']>();
+      const original = refusjonsandelerForTreArbeidsgivere[0];
+      const andel: RefusjonsandelDto = {
+        ...original,
+        refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonUtfall }],
+      };
+      const { unmount } = renderOverstyring({ refusjonsandeler: [andel], submitCallback, setFormData });
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
+      await userEvent.type(screen.getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
+      await userEvent.type(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '1000');
+      await velgÅrsaker();
+      await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Ny refusjonsperiode');
+      await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+
+      await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
+        expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', refusjonUtfall }),
+        expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-02-01', refusjonUtfall: 'INNVILGET' }),
+      ]);
+      unmount();
+      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[1].refusjonUtfall).toBe('INNVILGET');
+    },
+  );
+
   it.each([undefined, 'INNVILGET', 'AVSLÅTT', 'REDUSERT'] satisfies RefusjonsperiodeDto['refusjonUtfall'][])(
     'bevarer utfallet %s i skjemadata og sender det ved overstyring',
     async refusjonUtfall => {
