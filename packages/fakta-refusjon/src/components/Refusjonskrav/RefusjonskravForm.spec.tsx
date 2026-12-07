@@ -7,9 +7,9 @@ import { vi } from 'vitest';
 
 import { createIntl, formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidgiverOpplysningerPerId';
-import { dokumenterPåSaken } from '../../../testdata/dokumenter';
-import { refusjonsandelerForTreArbeidsgivere, refusjonsandelMedFristAvslag } from '../../../testdata/refusjonsandeler';
+import { refusjonsandeler as fristAvslåttMedNullbeløp } from '../../../testdata/fristAvslåttMedNullbeløp';
+import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
+import faktaRefusjonStory from '../../FaktaRefusjonIndex.stories';
 import type { AksjonspunktRefusjon } from '../../types/aksjonspunkt';
 import type { RefusjonsAndelFormValues } from './formValues';
 import { RefusjonskravForm } from './RefusjonskravForm';
@@ -17,6 +17,9 @@ import { RefusjonskravForm } from './RefusjonskravForm';
 import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
+
+const { arbeidsgiverOpplysningerPerId, dokumenter: dokumenterPåSaken } = faktaRefusjonStory.args;
+const [refusjonsandelMedFristAvslag] = fristAvslåttMedNullbeløp;
 
 const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
@@ -39,7 +42,7 @@ describe('RefusjonskravForm', () => {
           refusjonsandeler: [
             {
               ...andel,
-              arbeidsgiverTittel: 'Brunostfabrikken AS',
+              arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
               refusjonsperioder: [{ ...andel.refusjonsperioder[0], ...endring }],
             },
           ],
@@ -85,12 +88,16 @@ describe('RefusjonskravForm', () => {
         { ...original, refusjonsperioder: [original.refusjonsperioder[0]] },
       ],
     });
-    const rader = () => screen.getAllByRole('row', { name: /Brunostfabrikken AS/ });
+    const rader = () =>
+      screen.getAllByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
     expect(within(rader()[0]).getAllByRole('cell')[1]).toHaveTextContent('01.01.2025');
     await userEvent.click(within(rader()[0]).getByRole('button', { name: 'Vis mer' }));
-    const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('textbox', {
-      name: 'Refusjonsbeløp per måned',
-    });
+    const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
+      'textbox',
+      {
+        name: 'Refusjonsbeløp per måned',
+      },
+    );
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '43000');
     await velgÅrsaker();
@@ -193,7 +200,7 @@ describe('RefusjonskravForm', () => {
       refusjonsandeler: [
         {
           ...andel,
-          arbeidsgiverTittel: 'Brunostfabrikken AS (999999999)',
+          arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)',
           refusjonsperioder: [
             { ...andel.refusjonsperioder[0], opprinneligFom: andel.refusjonsperioder[0].fom },
             {
@@ -212,15 +219,19 @@ describe('RefusjonskravForm', () => {
     renderForm();
 
     const tabell = within(screen.getByRole('table'));
-    const brunostRad = tabell.getByRole('row', { name: /Brunostfabrikken AS/ });
-    expect(tabell.getAllByRole('row', { name: /Brunostfabrikken AS/ })).toHaveLength(1);
+    const brunostRad = tabell.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
+    expect(
+      tabell.getAllByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+    ).toHaveLength(1);
     expect(tabell.getAllByRole('row', { name: /Ostehøvel Outlet AS/ })).toHaveLength(1);
     expect(tabell.getAllByRole('row', { name: /Nordlys Teknologi AS/ })).toHaveLength(1);
 
     const celler = within(brunostRad).getAllByRole('cell');
     expect(celler).toHaveLength(7);
-    expect(celler[0].textContent).toBe('Brunostfabrikken AS (999999999)');
-    expect(screen.getAllByText('Brunostfabrikken AS (999999999)')).toHaveLength(2);
+    expect(celler[0].textContent).toBe('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)');
+    expect(screen.getAllByText('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)')).toHaveLength(
+      2,
+    );
     expect(celler[1]).toHaveTextContent('01.01.2025 - 31.03.2025');
     expect(celler[1]).toHaveTextContent('01.04.2025 - 30.06.2025');
     expect(celler[2].textContent).toMatch(/42\s000.*37\s500/);
@@ -265,11 +276,13 @@ describe('RefusjonskravForm', () => {
   ])('viser fristavslag og låste detaljer før overstyring: $readOnly / $erOverstyrer', async props => {
     renderForm({ ...props, refusjonsandeler: [refusjonsandelMedFristAvslag] });
 
-    const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
+    const rad = within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }));
     expect(rad.getByText('Etter frist')).toBeVisible();
     await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
     const periode = within(
-      within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('region', { name: 'Periode 1' }),
+      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('region', {
+        name: 'Periode 1',
+      }),
     );
     expect(periode.getByText('Avslått periode')).toBeVisible();
     expect(periode.getByText('01.01.2025')).toBeVisible();
@@ -293,7 +306,7 @@ describe('RefusjonskravForm', () => {
     renderForm({ refusjonsandeler: [refusjonsandelMedFristAvslag], submitCallback });
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
 
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     expect(within(innhold.getByRole('region', { name: 'Periode 1' })).queryByRole('textbox')).not.toBeInTheDocument();
     const innvilget = within(innhold.getByRole('region', { name: 'Periode 2' }));
     expect(innvilget.getByText('01.04.2025')).toBeVisible();
@@ -334,7 +347,7 @@ describe('RefusjonskravForm', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
 
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     expect(innhold.getAllByText('Avslått periode')).toHaveLength(2);
     expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
     expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
@@ -353,12 +366,19 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
 
       const nyPeriode = () =>
-        within(within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('region', { name: 'Periode 3' }));
+        within(
+          within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
+            'region',
+            { name: 'Periode 3' },
+          ),
+        );
       await userEvent.type(nyPeriode().getByRole('textbox', { name: 'Periode fra og med' }), dato);
       await userEvent.type(nyPeriode().getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '10000');
       expect(nyPeriode().getByRole('button', { name: 'Fjern periode 3' })).toBeEnabled();
 
-      const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
+      const rad = within(
+        screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+      );
       await userEvent.click(rad.getByRole('button', { name: 'Vis mindre' }));
       await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
       expect(nyPeriode().queryByText('Avslått periode')).not.toBeInTheDocument();
@@ -375,12 +395,16 @@ describe('RefusjonskravForm', () => {
     renderForm({ refusjonsandeler: [refusjonsandelerForTreArbeidsgivere[0]] });
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     const periode = () =>
-      within(within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('region', { name: 'Periode 2' }));
+      within(
+        within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('region', {
+          name: 'Periode 2',
+        }),
+      );
     const startdato = periode().getByRole('textbox', { name: 'Periode fra og med' });
     await userEvent.clear(startdato);
     await userEvent.type(startdato, '01.01.2025');
 
-    const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
+    const rad = within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }));
     await userEvent.click(rad.getByRole('button', { name: 'Vis mindre' }));
     await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
     const gjenåpnetStartdato = periode().getByRole('textbox', { name: 'Periode fra og med' });
@@ -431,14 +455,16 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...refusjonsandelMedFristAvslag,
-            arbeidsgiverTittel: 'Brunostfabrikken AS',
+            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: endre(refusjonsandelMedFristAvslag.refusjonsperioder),
           },
         ],
       },
     });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    expect(within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('alert')).toHaveTextContent(
+    expect(
+      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('alert'),
+    ).toHaveTextContent(
       'Perioder som er avslått fordi refusjonskravet ble sendt inn etter fristen, kan ikke endres, deles opp eller slettes.',
     );
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
@@ -460,7 +486,9 @@ describe('RefusjonskravForm', () => {
       if (!harVærtOverstyrt) {
         await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
       }
-      const rad = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ }));
+      const rad = within(
+        screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+      );
       expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
       expect(screen.queryAllByRole('button', { name: 'Avbryt overstyring' })).toHaveLength(harVærtOverstyrt ? 0 : 1);
       if (harVærtOverstyrt) {
@@ -470,7 +498,10 @@ describe('RefusjonskravForm', () => {
       await userEvent.clear(begrunnelse);
       await userEvent.type(begrunnelse, 'Overstyrt');
       expect(
-        within(getÅpentAndelInnhold('Brunostfabrikken AS')).getAllByRole('textbox', { name: 'Periode fra og med' }),
+        within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getAllByRole(
+          'textbox',
+          { name: 'Periode fra og med' },
+        ),
       ).toHaveLength(1);
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
@@ -531,8 +562,8 @@ describe('RefusjonskravForm', () => {
     };
     renderOverstyring({ submitCallback, refusjonsandeler: [andel] });
 
-    const rad = screen.getByRole('row', { name: /Brunostfabrikken AS/ });
-    const arbeidsgiverTittel = 'Brunostfabrikken AS (999999999)...er-1';
+    const rad = screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
+    const arbeidsgiverTittel = 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)...er-1';
     expect(within(rad).getAllByRole('cell')[0].textContent).toBe(arbeidsgiverTittel);
     expect(screen.getAllByText(arbeidsgiverTittel)).toHaveLength(2);
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
@@ -557,7 +588,9 @@ describe('RefusjonskravForm', () => {
     }));
     renderOverstyring({ submitCallback, refusjonsandeler });
 
-    expect(screen.getAllByRole('row', { name: /Brunostfabrikken AS/ })).toHaveLength(2);
+    expect(
+      screen.getAllByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+    ).toHaveLength(2);
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await submitForm();
 
@@ -623,10 +656,12 @@ describe('RefusjonskravForm', () => {
       ],
     });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
-    const andreRad = screen.getAllByRole('row', { name: /Brunostfabrikken AS/ })[1];
+    const andreRad = screen.getAllByRole('row', {
+      name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/,
+    })[1];
     const åpneKnapp = within(andreRad).getByRole('button', { name: 'Vis mer' });
     await userEvent.click(åpneKnapp);
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS', 1));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS', 1));
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     const dato = innhold.getByRole('textbox', { name: 'Periode fra og med' });
     await userEvent.type(dato, '15.01.2025');
@@ -775,7 +810,7 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken AS',
+            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [andel.refusjonsperioder[0]],
           },
         ],
@@ -805,7 +840,7 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [{ ...andel, refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringÅrsak }] }],
       });
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-      const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+      const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
       expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue(overstyringÅrsak);
       const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
       await userEvent.clear(beløp);
@@ -845,7 +880,7 @@ describe('RefusjonskravForm', () => {
       ],
     });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = getÅpentAndelInnhold('Brunostfabrikken AS');
+    const innhold = getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS');
 
     expect(screen.queryByRole('button', { name: /Overstyr|Har overstyrt/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
@@ -870,9 +905,13 @@ describe('RefusjonskravForm', () => {
       submitCallback,
       refusjonsandeler: [{ ...refusjonsandelerForTreArbeidsgivere[0], kilde: 'SAKSBEHANDLER' }],
     });
-    expect(within(screen.getByRole('row', { name: /Brunostfabrikken AS/ })).getByText('Overstyrt')).toBeVisible();
+    expect(
+      within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ })).getByText(
+        'Overstyrt',
+      ),
+    ).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
 
     expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
     expect(innhold.getByText('42000')).toBeInTheDocument();
@@ -889,7 +928,7 @@ describe('RefusjonskravForm', () => {
     const { unmount } = renderOverstyring({ setFormData });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Mellomlagret overstyring');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     await userEvent.clear(innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' }));
     await userEvent.type(innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '50000');
     await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), 'UTMELDT');
@@ -901,7 +940,11 @@ describe('RefusjonskravForm', () => {
     unmount();
 
     renderOverstyring({ formData: setFormData.mock.calls[0][0], arbeidsgiverOpplysningerPerId: {} });
-    expect(within(screen.getByRole('table')).getByText('Brunostfabrikken AS (999999999)')).toBeVisible();
+    expect(
+      within(screen.getByRole('table')).getByText(
+        'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)',
+      ),
+    ).toBeVisible();
     expect(screen.getByText('999999999')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Mellomlagret overstyring');
@@ -909,14 +952,17 @@ describe('RefusjonskravForm', () => {
     expect(getTidslinjePerioder()).toHaveLength(1);
     await userEvent.click(getTidslinjePerioder()[0]);
     expect(
-      within(getÅpentAndelInnhold('Brunostfabrikken AS'))
+      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'))
         .getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })
         .map(felt => (felt as HTMLInputElement).value),
     ).toEqual(['50000', '0']);
     expect(
-      within(getÅpentAndelInnhold('Brunostfabrikken AS')).getAllByRole('combobox', {
-        name: 'Årsak til overstyring',
-      })[0],
+      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getAllByRole(
+        'combobox',
+        {
+          name: 'Årsak til overstyring',
+        },
+      )[0],
     ).toHaveValue('UTMELDT');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
   });
@@ -925,7 +971,7 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({ aksjonspunkt: [] });
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     expect(screen.getByRole('button', { name: 'Avbryt overstyring' })).toBeVisible();
-    const innhold = getÅpentAndelInnhold('Brunostfabrikken AS');
+    const innhold = getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS');
     await userEvent.clear(within(innhold).getByRole('textbox', { name: 'Refusjonsbeløp per måned' }));
     await userEvent.type(within(innhold).getByRole('textbox', { name: 'Refusjonsbeløp per måned' }), '50000');
     await userEvent.selectOptions(
@@ -939,7 +985,9 @@ describe('RefusjonskravForm', () => {
 
     await userEvent.click(getTidslinjePerioder()[0]);
     await userEvent.click(
-      within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('button', { name: 'Legg til periode' }),
+      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('button', {
+        name: 'Legg til periode',
+      }),
     );
     await userEvent.clear(screen.getByRole('textbox', { name: 'Begrunnelse' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret begrunnelse');
@@ -954,7 +1002,7 @@ describe('RefusjonskravForm', () => {
     expect(within(screen.getByRole('table')).queryByText('Overstyrt')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
 
-    const gjenåpnet = getÅpentAndelInnhold('Brunostfabrikken AS');
+    const gjenåpnet = getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS');
     expect(within(gjenåpnet).queryByRole('textbox', { name: 'Periode fra og med' })).not.toBeInTheDocument();
     expect(within(gjenåpnet).getByText('01.01.2025')).toBeInTheDocument();
     expect(within(gjenåpnet).getByRole('textbox', { name: 'Refusjonsbeløp per måned' })).toHaveValue('42000');
@@ -983,7 +1031,10 @@ describe('RefusjonskravForm', () => {
     expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
     expect(innhold.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole('row', { name: /Brunostfabrikken AS/ })).getByRole('button', { name: 'Vis mer' }),
+      within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ })).getByRole(
+        'button',
+        { name: 'Vis mer' },
+      ),
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
@@ -999,7 +1050,7 @@ describe('RefusjonskravForm', () => {
       })),
     });
     const perioder = getTidslinjePerioder();
-    const brunostRad = screen.getByRole('row', { name: /Brunostfabrikken AS/ });
+    const brunostRad = screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
     const ostehøvelRad = screen.getByRole('row', { name: /Ostehøvel Outlet AS/ });
     const nordlysRad = screen.getByRole('row', { name: /Nordlys Teknologi AS/ });
 
@@ -1035,7 +1086,10 @@ describe('RefusjonskravForm', () => {
       }),
     ).toHaveValue('28000');
     expect(
-      within(screen.getByRole('row', { name: /Brunostfabrikken AS/ })).getByRole('button', { name: 'Vis mer' }),
+      within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ })).getByRole(
+        'button',
+        { name: 'Vis mer' },
+      ),
     ).toBeVisible();
   });
 
@@ -1044,7 +1098,7 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '50000');
@@ -1095,7 +1149,7 @@ describe('RefusjonskravForm', () => {
   it('viser årsak ved endret beløp og for begge perioder ved oppdeling', async () => {
     renderOverstyring();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     const førstePeriode = within(innhold.getByRole('region', { name: 'Periode 1' }));
     const beløp = førstePeriode.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     expect(innhold.queryByRole('combobox')).not.toBeInTheDocument();
@@ -1129,14 +1183,14 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken AS',
+            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringÅrsak: 'IKKE_INNENFOR_FRIST' }],
           },
         ],
       },
     });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveValue('IKKE_INNENFOR_FRIST');
     const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     await userEvent.clear(beløp);
@@ -1153,7 +1207,7 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '50000');
@@ -1181,7 +1235,7 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken AS',
+            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom, overstyringÅrsak: 'UTMELDT' }],
           },
         ],
@@ -1220,7 +1274,7 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken AS',
+            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom }],
           },
         ],
@@ -1231,7 +1285,7 @@ describe('RefusjonskravForm', () => {
     expect(getTidslinjePerioder()).toHaveLength(1);
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
     const nyPeriode = within(innhold.getByRole('region', { name: 'Periode 2' }));
@@ -1253,9 +1307,12 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('textbox', {
-      name: 'Refusjonsbeløp per måned',
-    });
+    const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
+      'textbox',
+      {
+        name: 'Refusjonsbeløp per måned',
+      },
+    );
     await userEvent.clear(beløp);
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
@@ -1277,9 +1334,12 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('textbox', {
-      name: 'Refusjonsbeløp per måned',
-    });
+    const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
+      'textbox',
+      {
+        name: 'Refusjonsbeløp per måned',
+      },
+    );
     await userEvent.clear(beløp);
     await userEvent.type(beløp, verdi);
 
@@ -1327,15 +1387,20 @@ describe('RefusjonskravForm', () => {
       renderOverstyring({ submitCallback });
       await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-      const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('textbox', {
-        name: 'Refusjonsbeløp per måned',
-      });
+      const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
+        'textbox',
+        {
+          name: 'Refusjonsbeløp per måned',
+        },
+      );
       await userEvent.clear(beløp);
       if (verdi) {
         await userEvent.type(beløp, verdi);
       }
 
-      const celler = within(screen.getByRole('row', { name: /Brunostfabrikken AS/ })).getAllByRole('cell');
+      const celler = within(
+        screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+      ).getAllByRole('cell');
       expect(celler[1]).toBeEmptyDOMElement();
       expect(celler[2]).toBeEmptyDOMElement();
       expect(celler[3].textContent).toBe('20.12.2024');
@@ -1370,7 +1435,7 @@ describe('RefusjonskravForm', () => {
   ])('åpner ny datovelger i $måned når forrige dato er "$forrigeDato"', async ({ forrigeDato, måned }) => {
     renderOverstyring();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     if (forrigeDato) {
       await userEvent.type(innhold.getByRole('textbox', { name: 'Periode fra og med' }), forrigeDato);
@@ -1389,7 +1454,7 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     const dato = innhold.getByRole('textbox', { name: 'Periode fra og med' });
     await userEvent.type(innhold.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '0');
@@ -1429,7 +1494,7 @@ describe('RefusjonskravForm', () => {
           refusjonsandeler: [
             {
               ...andel,
-              arbeidsgiverTittel: 'Brunostfabrikken AS',
+              arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
               refusjonsperioder: [{ ...andel.refusjonsperioder[0], utfall }],
             },
           ],
@@ -1441,9 +1506,12 @@ describe('RefusjonskravForm', () => {
       expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
 
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-      const beløp = within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('textbox', {
-        name: 'Refusjonsbeløp per måned',
-      });
+      const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
+        'textbox',
+        {
+          name: 'Refusjonsbeløp per måned',
+        },
+      );
       await userEvent.clear(beløp);
       await userEvent.type(beløp, '500');
       await velgÅrsaker();
@@ -1486,7 +1554,7 @@ describe('RefusjonskravForm', () => {
         ],
       });
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-      const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+      const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
       expect(innhold.queryByRole('alert')).not.toBeInTheDocument();
 
       await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
@@ -1502,7 +1570,7 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = getÅpentAndelInnhold('Brunostfabrikken AS');
+    const innhold = getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS');
     const førstePeriode = within(innhold).getByRole('region', { name: 'Periode 1' });
     expect(within(førstePeriode).queryByRole('textbox', { name: 'Periode fra og med' })).not.toBeInTheDocument();
     expect(within(førstePeriode).getByText('01.01.2025')).toBeInTheDocument();
@@ -1560,7 +1628,7 @@ describe('RefusjonskravForm', () => {
       ],
     });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = getÅpentAndelInnhold('Brunostfabrikken AS');
+    const innhold = getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS');
     const opprinneligMellomgrense = within(innhold).getByRole('textbox', { name: 'Periode fra og med' });
     await userEvent.clear(opprinneligMellomgrense);
     await userEvent.type(opprinneligMellomgrense, '01.05.2025');
@@ -1617,7 +1685,9 @@ describe('RefusjonskravForm', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     await userEvent.click(
-      within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('button', { name: 'Fjern periode 2' }),
+      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('button', {
+        name: 'Fjern periode 2',
+      }),
     );
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Periodene er slått sammen');
     await velgÅrsaker();
@@ -1641,7 +1711,7 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken AS',
+            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [
               andel.refusjonsperioder[0],
               { ...andel.refusjonsperioder[1], fom: '2025-05-01', tom: '2025-08-31' },
@@ -1653,7 +1723,9 @@ describe('RefusjonskravForm', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     await userEvent.click(
-      within(getÅpentAndelInnhold('Brunostfabrikken AS')).getByRole('button', { name: 'Fjern periode 2' }),
+      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('button', {
+        name: 'Fjern periode 2',
+      }),
     );
     await velgÅrsaker();
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
@@ -1671,7 +1743,7 @@ describe('RefusjonskravForm', () => {
     const refusjonsandeler = [{ ...andel, refusjonsperioder: andel.refusjonsperioder.toReversed() }];
     renderOverstyring({ submitCallback, refusjonsandeler });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken AS'));
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     await userEvent.type(innhold.getAllByRole('textbox', { name: 'Periode fra og med' })[1], '01.05.2025');
     await userEvent.type(innhold.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[2], '10000');

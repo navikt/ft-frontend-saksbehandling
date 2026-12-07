@@ -6,14 +6,15 @@ import { vi } from 'vitest';
 
 import { createIntl, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidgiverOpplysningerPerId';
-import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/refusjonsandeler';
+import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
+import faktaRefusjonStory from '../../FaktaRefusjonIndex.stories';
 import type { RefusjonsAndelTilVisning } from './formValues';
 import { RefusjonskravTabell } from './RefusjonskravTabell';
 
 import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
+const { arbeidsgiverOpplysningerPerId } = faktaRefusjonStory.args;
 const rader: RefusjonsAndelTilVisning[] = refusjonsandelerForTreArbeidsgivere.map(andel => ({
   ...andel,
   arbeidsgiverTittel: arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent].navn,
@@ -31,17 +32,33 @@ describe('RefusjonskravTabell', () => {
     const fraKolonne = screen.getByRole('columnheader', { name: 'Refusjon fra' });
     const arbeidsgiverKolonne = screen.getByRole('columnheader', { name: 'Arbeidsgiver' });
 
-    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Ostehøvel Outlet AS', 'Nordlys Teknologi AS']);
+    expect(radnavn()).toEqual([
+      'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
+      'Ostehøvel Outlet AS',
+      'Nordlys Teknologi AS',
+    ]);
     expect(fraKolonne).toHaveAttribute('aria-sort', 'ascending');
     await userEvent.click(within(fraKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Nordlys Teknologi AS', 'Ostehøvel Outlet AS', 'Brunostfabrikken AS']);
+    expect(radnavn()).toEqual([
+      'Nordlys Teknologi AS',
+      'Ostehøvel Outlet AS',
+      'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
+    ]);
     expect(fraKolonne).toHaveAttribute('aria-sort', 'descending');
 
     await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Brunostfabrikken AS', 'Nordlys Teknologi AS', 'Ostehøvel Outlet AS']);
+    expect(radnavn()).toEqual([
+      'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
+      'Nordlys Teknologi AS',
+      'Ostehøvel Outlet AS',
+    ]);
     expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'ascending');
     await userEvent.click(within(arbeidsgiverKolonne).getByRole('button'));
-    expect(radnavn()).toEqual(['Ostehøvel Outlet AS', 'Nordlys Teknologi AS', 'Brunostfabrikken AS']);
+    expect(radnavn()).toEqual([
+      'Ostehøvel Outlet AS',
+      'Nordlys Teknologi AS',
+      'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
+    ]);
     expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'descending');
     expect(innkommendeRader).toEqual(rader.toReversed());
   });
