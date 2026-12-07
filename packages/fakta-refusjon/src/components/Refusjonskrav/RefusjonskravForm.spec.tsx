@@ -215,10 +215,10 @@ describe('RefusjonskravForm', () => {
     expect(refusjonsandeler[0].refusjonsperioder[0].fom).toBe('2025-04-01');
   });
 
-  it('samler periodene i én rad per andel uten å åpne aksjonspunktvurderinger', () => {
+  it('samler periodene i én rad per andel uten å åpne aksjonspunktvurderinger', async () => {
     renderForm();
 
-    const tabell = within(screen.getByRole('table'));
+    const tabell = within(await screen.findByRole('table'));
     const brunostRad = tabell.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
     expect(
       tabell.getAllByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
@@ -247,7 +247,7 @@ describe('RefusjonskravForm', () => {
     expect(screen.getByRole('button', { name: 'Overstyr' })).toBeEnabled();
   });
 
-  it.each([false, true])('viser merknadskolonnen og markerer overstyrte rader: %s', erOverstyrt => {
+  it.each([false, true])('viser merknadskolonnen og markerer overstyrte rader: %s', async erOverstyrt => {
     renderForm({
       refusjonsandeler: [
         {
@@ -257,7 +257,7 @@ describe('RefusjonskravForm', () => {
         ...refusjonsandelerForTreArbeidsgivere.slice(1),
       ],
     });
-    const tabell = within(screen.getByRole('table'));
+    const tabell = within(await screen.findByRole('table'));
     const antallKolonner = 7;
 
     expect(tabell.getAllByRole('columnheader')).toHaveLength(antallKolonner);
@@ -1458,6 +1458,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
     const dato = innhold.getByRole('textbox', { name: 'Periode fra og med' });
     await userEvent.type(innhold.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '0');
+    await velgÅrsaker();
 
     for (const verdi of ['', '01.02.', '32.02.2025', '31.12.2024', '01.04.2025']) {
       await userEvent.clear(dato);
@@ -1465,8 +1466,8 @@ describe('RefusjonskravForm', () => {
         await userEvent.type(dato, verdi);
       }
       expect(getTidslinjePerioder()).toHaveLength(1);
-      expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
       await submitForm();
+      expect(await screen.findByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
       expect(submitCallback).not.toHaveBeenCalled();
     }
 
@@ -1582,6 +1583,7 @@ describe('RefusjonskravForm', () => {
     expect(within(innhold).queryByRole('button', { name: 'Fjern periode 1' })).not.toBeInTheDocument();
     await userEvent.type(nyFom, '01.04.2025');
     await userEvent.type(within(innhold).getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '0');
+    await velgÅrsaker();
     await submitForm();
     expect(await within(innhold).findByRole('alert')).toHaveTextContent(
       'Periodene kan ikke starte før opprinnelig fra-dato og må være uten hull eller overlapp. Opprinnelige perioder: 01.01.2025 - 31.03.2025.',
@@ -1590,6 +1592,7 @@ describe('RefusjonskravForm', () => {
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
     await submitForm();
+    expect(await screen.findByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
     expect(submitCallback).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     await userEvent.clear(nyFom);
@@ -1597,7 +1600,9 @@ describe('RefusjonskravForm', () => {
     const beløp = within(innhold).getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[0];
     await userEvent.clear(beløp);
     await userEvent.type(beløp, '-1');
+    await velgÅrsaker();
     await submitForm();
+    expect(await within(innhold).findByText('Feltet kan kun inneholde tall')).toBeVisible();
     expect(beløp).toHaveAttribute('aria-invalid', 'true');
     expect(submitCallback).not.toHaveBeenCalled();
     expect(within(innhold).getAllByRole('textbox', { name: 'Periode fra og med' })).toHaveLength(1);
