@@ -2,10 +2,8 @@ import { TIDENES_ENDE } from '@navikt/ft-utils';
 
 import { refusjonsandelerForTreArbeidsgivere } from '../../../../testdata/treArbeidsgivere';
 import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../../types/dataTypes';
-import type { RefusjonsAndelFormValues, RefusjonsAndelTilVisning } from '../formValues';
+import type { RefusjonsAndelFormValues } from '../formValues';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
-
-type UtledetPeriode = RefusjonsAndelTilVisning['refusjonsperioder'][number];
 
 describe('utledRefusjonsperioder', () => {
   it('beholder opprinnelig kilde ved uendret mottatt årsak og markerer et nytt årsaksvalg som overstyrt', () => {
@@ -32,9 +30,7 @@ describe('utledRefusjonsperioder', () => {
       andel,
     );
 
-    expect(perioder).toEqual([
-      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-01-01', tom: '2025-06-30' }),
-    ]);
+    expect(perioder).toEqual([expect.objectContaining({ fom: '2025-01-01', tom: '2025-06-30' })]);
   });
 
   it('holder periodene sammenhengende når en opprinnelig mellomgrense flyttes', () => {
@@ -45,8 +41,8 @@ describe('utledRefusjonsperioder', () => {
     );
 
     expect(perioder).toEqual([
-      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-01-01', tom: '2025-04-30' }),
-      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-05-01', tom: '2025-06-30' }),
+      expect.objectContaining({ fom: '2025-01-01', tom: '2025-04-30' }),
+      expect.objectContaining({ fom: '2025-05-01', tom: '2025-06-30' }),
     ]);
   });
 
@@ -73,8 +69,8 @@ describe('utledRefusjonsperioder', () => {
     });
 
     expect(perioder).toEqual([
-      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-01-01', tom: '2025-03-31' }),
-      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-04-01', tom: '2025-05-31' }),
+      expect.objectContaining({ fom: '2025-01-01', tom: '2025-03-31' }),
+      expect.objectContaining({ fom: '2025-04-01', tom: '2025-05-31' }),
     ]);
   });
 
@@ -90,12 +86,12 @@ describe('utledRefusjonsperioder', () => {
     );
 
     expect(perioder).toEqual([
-      expect.objectContaining<Partial<UtledetPeriode>>({
+      expect.objectContaining({
         fom: '2025-01-01',
         tom: '2025-01-31',
         refusjonUtfall: 'AVSLÅTT',
       }),
-      expect.objectContaining<Partial<UtledetPeriode>>({
+      expect.objectContaining({
         fom: '2025-02-01',
         tom: '2025-03-31',
         refusjonUtfall: undefined,

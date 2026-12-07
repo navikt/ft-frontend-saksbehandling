@@ -64,10 +64,10 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
     await submitForm();
     expect(submitCallback).toHaveBeenCalledWith(
-      expect.objectContaining<Partial<OverstyrRefusjonskravSubmitType>>({
+      expect.objectContaining({
         overstyrteAndeler: [
-          expect.objectContaining<Partial<OverstyrtAndel>>({
-            refusjonsperioder: [expect.objectContaining<Partial<OverstyrtPeriode>>({ overstyringÅrsak: 'UTMELDT' })],
+          expect.objectContaining({
+            refusjonsperioder: [expect.objectContaining({ overstyringÅrsak: 'UTMELDT' })],
           }),
         ],
       }),
@@ -116,17 +116,13 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
-      expect.objectContaining<Partial<OverstyrtAndel>>({
+      expect.objectContaining({
         arbeidsgiverIdent: original.arbeidsgiverIdent,
-        refusjonsperioder: [
-          expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-04-01', refusjonPrMnd: 37500 }),
-        ],
+        refusjonsperioder: [expect.objectContaining({ fom: '2025-04-01', refusjonPrMnd: 37500 })],
       }),
-      expect.objectContaining<Partial<OverstyrtAndel>>({
+      expect.objectContaining({
         arbeidsgiverIdent: original.arbeidsgiverIdent,
-        refusjonsperioder: [
-          expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', refusjonPrMnd: 43000 }),
-        ],
+        refusjonsperioder: [expect.objectContaining({ fom: '2025-01-01', refusjonPrMnd: 43000 })],
       }),
     ]);
   });
@@ -534,15 +530,15 @@ describe('RefusjonskravForm', () => {
 
       await waitFor(() =>
         expect(submitCallback).toHaveBeenCalledWith(
-          expect.objectContaining<Partial<OverstyrRefusjonskravSubmitType>>({
+          expect.objectContaining({
             '@type': 'OVERSTYR_REFUSJONSKRAV',
             kode: 'OVERSTYR_REFUSJONSKRAV',
             begrunnelse: 'Overstyrt',
             overstyrteAndeler: expect.arrayContaining([
-              expect.objectContaining<Partial<OverstyrtAndel>>({
+              expect.objectContaining({
                 arbeidsgiverIdent: '999999999',
                 refusjonsperioder: expect.arrayContaining([
-                  expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', refusjonPrMnd: 42000 }),
+                  expect.objectContaining({ fom: '2025-01-01', refusjonPrMnd: 42000 }),
                 ]),
               }),
             ]),
@@ -598,7 +594,7 @@ describe('RefusjonskravForm', () => {
 
     expect(submitCallback).toHaveBeenCalledTimes(1);
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0]).toEqual(
-      expect.objectContaining<Partial<OverstyrtAndel>>({
+      expect.objectContaining({
         arbeidsgiverIdent: andel.arbeidsgiverIdent,
         arbeidsforholdId: andel.arbeidsforholdId,
       }),
@@ -623,8 +619,8 @@ describe('RefusjonskravForm', () => {
 
     expect(submitCallback).toHaveBeenCalledTimes(1);
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler).toEqual([
-      expect.objectContaining<Partial<OverstyrtAndel>>({ arbeidsforholdId: 'arbeidsgiver-1' }),
-      expect.objectContaining<Partial<OverstyrtAndel>>({ arbeidsforholdId: 'arbeidsgiver-2' }),
+      expect.objectContaining({ arbeidsforholdId: 'arbeidsgiver-1' }),
+      expect.objectContaining({ arbeidsforholdId: 'arbeidsgiver-2' }),
     ]);
   });
 
@@ -734,7 +730,7 @@ describe('RefusjonskravForm', () => {
           ...(arbeidsforholdId ? { arbeidsforholdId } : {}),
           kilde: 'SAKSBEHANDLER',
           refusjonsperioder: [
-            expect.objectContaining<Partial<OverstyrtPeriode>>({
+            expect.objectContaining({
               fom: '2025-02-01',
               tom: '2025-02-28',
               refusjonPrMnd: 10000,
@@ -746,7 +742,7 @@ describe('RefusjonskravForm', () => {
           ...(arbeidsforholdId ? { arbeidsforholdId } : {}),
           kilde: 'INNTEKTSMELDING',
           refusjonsperioder: [
-            expect.objectContaining<Partial<OverstyrtPeriode>>({
+            expect.objectContaining({
               fom: '2025-01-01',
               tom: '2025-01-31',
               refusjonPrMnd: 42000,
@@ -863,10 +859,10 @@ describe('RefusjonskravForm', () => {
 
     expect(submitCallback).toHaveBeenCalledTimes(1);
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0]).toEqual(
-      expect.objectContaining<Partial<OverstyrtAndel>>({
+      expect.objectContaining({
         kilde: 'SAKSBEHANDLER',
         refusjonsperioder: [
-          expect.objectContaining<Partial<OverstyrtPeriode>>({
+          expect.objectContaining({
             fom: '2025-01-01',
             tom: '2025-03-31',
             refusjonPrMnd: 42000,
@@ -900,7 +896,7 @@ describe('RefusjonskravForm', () => {
 
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
       expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).toEqual(
-        expect.objectContaining<Partial<OverstyrtPeriode>>({ refusjonPrMnd: 50000, overstyringÅrsak }),
+        expect.objectContaining({ refusjonPrMnd: 50000, overstyringÅrsak }),
       );
       unmount();
       expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].overstyringÅrsak).toBe(
@@ -1277,7 +1273,7 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
       expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-        expect.objectContaining<Partial<OverstyrtPeriode>>({ refusjonPrMnd: 42000, overstyringÅrsak }),
+        expect.objectContaining({ refusjonPrMnd: 42000, overstyringÅrsak }),
       ]);
     },
   );
@@ -1306,7 +1302,7 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', tom }),
+      expect.objectContaining({ fom: '2025-01-01', tom }),
     ]);
   });
 
@@ -1355,8 +1351,8 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', tom: '2025-07-31' }),
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-08-01', tom: TIDENES_ENDE }),
+      expect.objectContaining({ fom: '2025-01-01', tom: '2025-07-31' }),
+      expect.objectContaining({ fom: '2025-08-01', tom: TIDENES_ENDE }),
     ]);
   });
 
@@ -1383,7 +1379,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ refusjonPrMnd: 37500 }),
+      expect.objectContaining({ refusjonPrMnd: 37500 }),
     ]);
   });
 
@@ -1481,7 +1477,7 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
       expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-        expect.objectContaining<Partial<OverstyrtPeriode>>({ refusjonPrMnd: 0 }),
+        expect.objectContaining({ refusjonPrMnd: 0 }),
       ]);
     },
   );
@@ -1559,8 +1555,8 @@ describe('RefusjonskravForm', () => {
 
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
       expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-        expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', refusjonUtfall }),
-        expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-02-01', refusjonUtfall: 'INNVILGET' }),
+        expect.objectContaining({ fom: '2025-01-01', refusjonUtfall }),
+        expect.objectContaining({ fom: '2025-02-01', refusjonUtfall: 'INNVILGET' }),
       ]);
       unmount();
       expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[1].refusjonUtfall).toBe('INNVILGET');
@@ -1609,7 +1605,7 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(2));
       expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-        expect.objectContaining<Partial<OverstyrtPeriode>>({ refusjonPrMnd: 500, refusjonUtfall }),
+        expect.objectContaining({ refusjonPrMnd: 500, refusjonUtfall }),
       ]);
       unmount();
       expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].refusjonUtfall).toBe(refusjonUtfall);
@@ -1736,23 +1732,23 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() =>
       expect(submitCallback).toHaveBeenCalledWith(
-        expect.objectContaining<Partial<OverstyrRefusjonskravSubmitType>>({
+        expect.objectContaining({
           overstyrteAndeler: [
             {
               arbeidsgiverIdent: '999999999',
               kilde: 'SAKSBEHANDLER',
               refusjonsperioder: [
-                expect.objectContaining<Partial<OverstyrtPeriode>>({
+                expect.objectContaining({
                   fom: '2025-01-01',
                   tom: '2025-01-31',
                   refusjonPrMnd: 30000,
                 }),
-                expect.objectContaining<Partial<OverstyrtPeriode>>({
+                expect.objectContaining({
                   fom: '2025-02-01',
                   tom: '2025-04-30',
                   refusjonPrMnd: 40000,
                 }),
-                expect.objectContaining<Partial<OverstyrtPeriode>>({
+                expect.objectContaining({
                   fom: '2025-05-01',
                   tom: '2025-06-30',
                   refusjonPrMnd: 37500,
@@ -1789,7 +1785,7 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', tom, refusjonPrMnd: 42000 }),
+      expect.objectContaining({ fom: '2025-01-01', tom, refusjonPrMnd: 42000 }),
     ]);
   });
 
@@ -1826,8 +1822,8 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-01-01', tom: '2025-01-31' }),
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-02-01', tom: '2025-08-31' }),
+      expect.objectContaining({ fom: '2025-01-01', tom: '2025-01-31' }),
+      expect.objectContaining({ fom: '2025-02-01', tom: '2025-08-31' }),
     ]);
   });
 
@@ -1849,7 +1845,7 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
-      expect.objectContaining<Partial<OverstyrtPeriode>>({
+      expect.objectContaining({
         fom: '2025-05-01',
         tom: '2025-06-30',
         refusjonPrMnd: 10000,
@@ -1891,7 +1887,7 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
       expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
-        expect.objectContaining<Partial<OverstyrtPeriode>>({ tom: tom || TIDENES_ENDE, refusjonPrMnd: 30000 }),
+        expect.objectContaining({ tom: tom || TIDENES_ENDE, refusjonPrMnd: 30000 }),
       );
     },
   );
@@ -1927,7 +1923,7 @@ describe('RefusjonskravForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
-      expect.objectContaining<Partial<OverstyrtPeriode>>({ fom: '2025-07-01', tom: '2025-08-31' }),
+      expect.objectContaining({ fom: '2025-07-01', tom: '2025-08-31' }),
     );
   });
 });

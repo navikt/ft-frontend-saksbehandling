@@ -5,10 +5,6 @@ import { vi } from 'vitest';
 
 import type { FaktaRefusjonIndexProps } from './FaktaRefusjonIndex';
 import * as stories from './FaktaRefusjonIndex.stories';
-import type { OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
-
-type OverstyrtAndel = OverstyrRefusjonskravSubmitType['overstyrteAndeler'][number];
-type OverstyrtPeriode = OverstyrtAndel['refusjonsperioder'][number];
 
 const { Førstegangsoverstyring, TidligereOverstyring, TilkommetArbeidsforhold, FristAvslått, IngenRefusjonsandeler } =
   composeStories(stories);
@@ -246,16 +242,14 @@ describe('FaktaRefusjonIndex', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback).toHaveBeenCalledWith(
-      expect.objectContaining<Partial<OverstyrRefusjonskravSubmitType>>({
+      expect.objectContaining({
         '@type': 'OVERSTYR_REFUSJONSKRAV',
         kode: 'OVERSTYR_REFUSJONSKRAV',
         begrunnelse: 'Første overstyring',
         overstyrteAndeler: expect.arrayContaining([
-          expect.objectContaining<Partial<OverstyrtAndel>>({
+          expect.objectContaining({
             arbeidsgiverIdent: '999999999',
-            refusjonsperioder: expect.arrayContaining([
-              expect.objectContaining<Partial<OverstyrtPeriode>>({ refusjonPrMnd: 50000 }),
-            ]),
+            refusjonsperioder: expect.arrayContaining([expect.objectContaining({ refusjonPrMnd: 50000 })]),
           }),
         ]),
       }),
