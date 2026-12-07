@@ -1,13 +1,17 @@
 import { TIDENES_ENDE } from '@navikt/ft-utils';
 
 import { refusjonsandelerForTreArbeidsgivere } from '../../../../testdata/treArbeidsgivere';
+import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../../types/dataTypes';
+import type { RefusjonsAndelFormValues, RefusjonsAndelTilVisning } from '../formValues';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
+
+type UtledetPeriode = RefusjonsAndelTilVisning['refusjonsperioder'][number];
 
 describe('utledRefusjonsperioder', () => {
   it('beholder opprinnelig kilde ved uendret mottatt årsak og markerer et nytt årsaksvalg som overstyrt', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const original = { ...andel.refusjonsperioder[0], overstyringÅrsak: 'UTMELDT' as const };
-    const opprinneligAndel = { ...andel, refusjonsperioder: [original] };
+    const original: RefusjonsperiodeDto = { ...andel.refusjonsperioder[0], overstyringÅrsak: 'UTMELDT' };
+    const opprinneligAndel: RefusjonsandelDto = { ...andel, refusjonsperioder: [original] };
 
     expect(utledRefusjonsperioder([original], opprinneligAndel)[0].kilde).toBe('INNTEKTSMELDING');
     expect(
@@ -28,7 +32,9 @@ describe('utledRefusjonsperioder', () => {
       andel,
     );
 
-    expect(perioder).toEqual([expect.objectContaining({ fom: '2025-01-01', tom: '2025-06-30' })]);
+    expect(perioder).toEqual([
+      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-01-01', tom: '2025-06-30' }),
+    ]);
   });
 
   it('holder periodene sammenhengende når en opprinnelig mellomgrense flyttes', () => {
@@ -39,8 +45,8 @@ describe('utledRefusjonsperioder', () => {
     );
 
     expect(perioder).toEqual([
-      expect.objectContaining({ fom: '2025-01-01', tom: '2025-04-30' }),
-      expect.objectContaining({ fom: '2025-05-01', tom: '2025-06-30' }),
+      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-01-01', tom: '2025-04-30' }),
+      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-05-01', tom: '2025-06-30' }),
     ]);
   });
 
@@ -67,14 +73,14 @@ describe('utledRefusjonsperioder', () => {
     });
 
     expect(perioder).toEqual([
-      expect.objectContaining({ fom: '2025-01-01', tom: '2025-03-31' }),
-      expect.objectContaining({ fom: '2025-04-01', tom: '2025-05-31' }),
+      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-01-01', tom: '2025-03-31' }),
+      expect.objectContaining<Partial<UtledetPeriode>>({ fom: '2025-04-01', tom: '2025-05-31' }),
     ]);
   });
 
   it('bevarer faktiske utfall uavhengig av beløp når en periode deles', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const original = { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' as const };
+    const original: RefusjonsperiodeDto = { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' };
     const perioder = utledRefusjonsperioder(
       [
         { ...original, refusjonPrMnd: 50000, refusjonUtfall: 'AVSLÅTT' },
@@ -84,8 +90,16 @@ describe('utledRefusjonsperioder', () => {
     );
 
     expect(perioder).toEqual([
-      expect.objectContaining({ fom: '2025-01-01', tom: '2025-01-31', refusjonUtfall: 'AVSLÅTT' }),
-      expect.objectContaining({ fom: '2025-02-01', tom: '2025-03-31', refusjonUtfall: undefined }),
+      expect.objectContaining<Partial<UtledetPeriode>>({
+        fom: '2025-01-01',
+        tom: '2025-01-31',
+        refusjonUtfall: 'AVSLÅTT',
+      }),
+      expect.objectContaining<Partial<UtledetPeriode>>({
+        fom: '2025-02-01',
+        tom: '2025-03-31',
+        refusjonUtfall: undefined,
+      }),
     ]);
   });
 
@@ -94,14 +108,17 @@ describe('utledRefusjonsperioder', () => {
     { opprinneligBeløp: 42000, beløp: '0' },
     { opprinneligBeløp: 42000, beløp: '0.00' },
     { opprinneligBeløp: 0, beløp: 0 },
-  ])(
+  ] satisfies {
+    opprinneligBeløp: RefusjonsperiodeDto['refusjonPrMnd'];
+    beløp: RefusjonsAndelFormValues['refusjonsperioder'][number]['refusjonPrMnd'];
+  }[])(
     'bevarer utfallet for beløpet $beløp når opprinnelig beløp er $opprinneligBeløp',
     ({ opprinneligBeløp, beløp }) => {
       const andel = refusjonsandelerForTreArbeidsgivere[0];
-      const original = {
+      const original: RefusjonsperiodeDto = {
         ...andel.refusjonsperioder[0],
         refusjonPrMnd: opprinneligBeløp,
-        refusjonUtfall: 'INNVILGET' as const,
+        refusjonUtfall: 'INNVILGET',
       };
 
       const perioder = utledRefusjonsperioder([{ ...original, refusjonPrMnd: beløp }], {
@@ -116,7 +133,7 @@ describe('utledRefusjonsperioder', () => {
 
   it.each([null, undefined, '', 'ugyldig', 0.01])('bevarer utfallet når beløpet er %s og ikke nullbeløp', beløp => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const original = { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' as const };
+    const original: RefusjonsperiodeDto = { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' };
 
     const perioder = utledRefusjonsperioder([{ ...original, refusjonPrMnd: beløp }], {
       ...andel,

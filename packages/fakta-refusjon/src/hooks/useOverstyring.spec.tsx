@@ -22,26 +22,32 @@ describe('useOverstyring', () => {
     { readOnly: true, erOverstyrer: false },
     { readOnly: true, erOverstyrer: true },
     { readOnly: false, erOverstyrer: false },
-  ])('skjuler overstyring uten historikk og redigeringstilgang: $readOnly / $erOverstyrer', props => {
-    render(<TestPanel {...props} harVærtOverstyrt={false} />);
+  ] satisfies Pick<UseOverstyringProps, 'readOnly' | 'erOverstyrer'>[])(
+    'skjuler overstyring uten historikk og redigeringstilgang: $readOnly / $erOverstyrer',
+    props => {
+      render(<TestPanel {...props} harVærtOverstyrt={false} />);
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-  });
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    },
+  );
 
   it.each([
     { readOnly: true, erOverstyrer: false },
     { readOnly: true, erOverstyrer: true },
     { readOnly: false, erOverstyrer: false },
-  ])('viser tidligere overstyring skrivebeskyttet: $readOnly / $erOverstyrer', async props => {
-    render(<TestPanel {...props} harVærtOverstyrt />);
+  ] satisfies Pick<UseOverstyringProps, 'readOnly' | 'erOverstyrer'>[])(
+    'viser tidligere overstyring skrivebeskyttet: $readOnly / $erOverstyrer',
+    async props => {
+      render(<TestPanel {...props} harVærtOverstyrt />);
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    const felt = screen.getByRole('textbox', { name: 'Overstyringsfelt' });
-    expect(felt).toHaveAttribute('readonly');
-    await userEvent.type(felt, 'Endring');
-    expect(felt).toHaveValue('Opprinnelig verdi');
-  });
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      const felt = screen.getByRole('textbox', { name: 'Overstyringsfelt' });
+      expect(felt).toHaveAttribute('readonly');
+      await userEvent.type(felt, 'Endring');
+      expect(felt).toHaveValue('Opprinnelig verdi');
+    },
+  );
 
   it('viser historikk som blir tilgjengelig etter oppstart, uten å aktivere redigering', () => {
     const { rerender } = render(<TestPanel readOnly erOverstyrer={false} harVærtOverstyrt={false} />);
@@ -97,7 +103,7 @@ describe('useOverstyring', () => {
   it('bruker kontrollert skjematilstand uten en ekstra lokal aktivering', async () => {
     const aktiverOverstyring = vi.fn();
     const avbrytOverstyring = vi.fn();
-    const props = {
+    const props: UseOverstyringProps = {
       readOnly: false,
       erOverstyrer: true,
       harVærtOverstyrt: false,
@@ -123,21 +129,24 @@ describe('useOverstyring', () => {
   it.each([
     { readOnly: true, erOverstyrer: true },
     { readOnly: false, erOverstyrer: false },
-  ])('skrivebeskytter en aktiv overstyring når tilgangen endres: $readOnly / $erOverstyrer', props => {
-    const { rerender } = render(
-      <TestPanel readOnly={false} erOverstyrer harVærtOverstyrt={false} erOverstyringRedigerbar />,
-    );
-    expect(screen.getByRole('textbox')).not.toHaveAttribute('readonly');
+  ] satisfies Pick<UseOverstyringProps, 'readOnly' | 'erOverstyrer'>[])(
+    'skrivebeskytter en aktiv overstyring når tilgangen endres: $readOnly / $erOverstyrer',
+    props => {
+      const { rerender } = render(
+        <TestPanel readOnly={false} erOverstyrer harVærtOverstyrt={false} erOverstyringRedigerbar />,
+      );
+      expect(screen.getByRole('textbox')).not.toHaveAttribute('readonly');
 
-    rerender(<TestPanel {...props} harVærtOverstyrt={false} erOverstyringRedigerbar />);
-    expect(screen.getByRole('textbox')).toHaveAttribute('readonly');
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
+      rerender(<TestPanel {...props} harVærtOverstyrt={false} erOverstyringRedigerbar />);
+      expect(screen.getByRole('textbox')).toHaveAttribute('readonly');
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    },
+  );
 
   it('deaktiverer begge knappene mens innsending pågår', async () => {
     const aktiverOverstyring = vi.fn();
     const avbrytOverstyring = vi.fn();
-    const props = {
+    const props: UseOverstyringProps = {
       readOnly: false,
       erOverstyrer: true,
       harVærtOverstyrt: false,
