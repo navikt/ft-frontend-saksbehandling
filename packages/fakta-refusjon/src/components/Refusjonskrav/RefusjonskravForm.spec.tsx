@@ -7,9 +7,10 @@ import { vi } from 'vitest';
 
 import { createIntl, formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
 
+import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidsgiverOpplysningerPerId';
+import { dokumenter } from '../../../testdata/dokumenter';
 import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../../../testdata/fristAvslåttMedNullbeløp';
 import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
-import faktaRefusjonStory from '../../FaktaRefusjonIndex.stories';
 import type { AksjonspunktRefusjon } from '../../types/aksjonspunkt';
 import type { RefusjonsAndelFormValues } from './formValues';
 import { RefusjonskravForm } from './RefusjonskravForm';
@@ -18,7 +19,6 @@ import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 
-const { arbeidsgiverOpplysningerPerId, dokumenter: dokumenterPåSaken } = faktaRefusjonStory.args;
 const [refusjonsandelMedFristAvslag] = refusjonsandelerMedFristAvslåttMedNullbeløp;
 
 const getTidslinjePerioder = () =>
@@ -161,7 +161,7 @@ describe('RefusjonskravForm', () => {
             ],
           },
         ]}
-        dokumenter={dokumenterPåSaken}
+        dokumenter={dokumenter}
         åpneDokument={vi.fn()}
         arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
         readOnly={false}
@@ -1834,7 +1834,7 @@ const renderForm = (props: Partial<ComponentProps<typeof RefusjonskravForm>> = {
     <RefusjonskravForm
       aksjonspunkt={[]}
       refusjonsandeler={refusjonsandelerForTreArbeidsgivere}
-      dokumenter={dokumenterPåSaken}
+      dokumenter={dokumenter}
       åpneDokument={vi.fn()}
       arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
       readOnly={false}

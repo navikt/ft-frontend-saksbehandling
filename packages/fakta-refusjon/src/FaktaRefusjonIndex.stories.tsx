@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
-import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
-
+import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysningerPerId';
+import { dokumenter } from '../testdata/dokumenter';
 import { refusjonsandelerMedFørstegangsoverstyring } from '../testdata/førstegangsoverstyring';
 import { refusjonsandelerMedFristAvslått } from '../testdata/fristAvslått';
 import { refusjonsandelerMedTidligereOverstyring } from '../testdata/tidligereOverstyring';
@@ -21,61 +21,8 @@ const meta = {
     aksjonspunkt: [] as AksjonspunktRefusjon[],
     readOnly: true,
     erOverstyrer: false,
-    arbeidsgiverOpplysningerPerId: {
-      '999999999': {
-        erPrivatPerson: false,
-        identifikator: '999999999',
-        navn: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
-      },
-      '888888888': {
-        erPrivatPerson: false,
-        identifikator: '888888888',
-        navn: 'Ostehøvel Outlet AS',
-      },
-      '777777777': {
-        erPrivatPerson: false,
-        identifikator: '777777777',
-        navn: 'Nordlys Teknologi AS',
-      },
-    } as ArbeidsgiverOpplysningerPerId,
-    dokumenter: [
-      {
-        journalpostId: '123456790',
-        dokumentId: '222222222',
-        tidspunkt: '2025-04-10T10:45:00',
-        tittel: 'Endret inntektsmelding',
-      },
-      {
-        journalpostId: '123456789',
-        dokumentId: '111111111',
-        tidspunkt: '2024-12-20T08:30:00',
-        tittel: 'Inntektsmelding',
-      },
-      {
-        journalpostId: '123456791',
-        dokumentId: '333333333',
-        tidspunkt: '2025-02-01T11:00:00',
-        tittel: 'Inntektsmelding',
-      },
-      {
-        journalpostId: '12416523',
-        dokumentId: '444444444',
-        tidspunkt: '2026-12-07T08:00:00',
-        tittel: 'Inntektsmelding',
-      },
-      {
-        journalpostId: '12416525',
-        dokumentId: '12416525',
-        tidspunkt: '2026-12-07T10:40:00',
-        tittel: 'Inntektsmelding',
-      },
-      {
-        journalpostId: '12416526',
-        dokumentId: '12416526',
-        tidspunkt: '2026-12-07T10:40:00',
-        tittel: 'Inntektsmelding',
-      },
-    ],
+    arbeidsgiverOpplysningerPerId,
+    dokumenter,
     åpneDokument: action('åpneDokument'),
     submitCallback: action('submit') as (data: OverstyrRefusjonskravSubmitType) => Promise<void>,
     setFormData: () => undefined,
