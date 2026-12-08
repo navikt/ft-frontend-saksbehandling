@@ -1,4 +1,4 @@
-import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
+import type { RefusjonsandelDto, RefusjonsperiodeDto } from './dataTypes';
 
 export type OverstyrRefusjonFormValues = {
   erOverstyring: boolean;
@@ -7,16 +7,7 @@ export type OverstyrRefusjonFormValues = {
 };
 
 export type RefusjonsAndelFormValues = Omit<RefusjonsandelDto, 'refusjonsperioder'> & {
-  arbeidsgiverTittel: string;
   refusjonsperioder: RefusjonPeriode[];
-};
-
-export type RefusjonsAndelTilVisning = Omit<RefusjonsAndelFormValues, 'refusjonsperioder'> & {
-  refusjonsperioder: (Omit<RefusjonPeriode, 'refusjonPrMnd' | 'tom'> & {
-    tom: string;
-    refusjonPrMnd: number;
-    kilde: RefusjonsandelDto['kilde'];
-  })[];
 };
 
 export type RefusjonPeriode = Omit<RefusjonsperiodeDto, 'refusjonPrMnd' | 'tom'> & {

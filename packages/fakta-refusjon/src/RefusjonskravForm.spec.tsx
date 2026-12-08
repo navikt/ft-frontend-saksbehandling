@@ -5,18 +5,18 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
-import { createIntl, formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
+import { createIntl, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidsgiverOpplysningerPerId';
-import { dokumenter } from '../../../testdata/dokumenter';
-import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../../../testdata/fristAvslåttMedNullbeløp';
-import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
-import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from '../../types/aksjonspunkt';
-import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
-import type { OverstyrRefusjonFormValues, RefusjonPeriode } from './formValues';
+import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysningerPerId';
+import { dokumenter } from '../testdata/dokumenter';
+import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../testdata/fristAvslåttMedNullbeløp';
+import { refusjonsandelerForTreArbeidsgivere } from '../testdata/treArbeidsgivere';
 import { RefusjonskravForm } from './RefusjonskravForm';
+import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
+import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from './types/dataTypes';
+import type { OverstyrRefusjonFormValues, RefusjonPeriode } from './types/formValues';
 
-import messages from '../../../i18n/nb_NO.json';
+import messages from '../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 
@@ -41,7 +41,7 @@ describe('RefusjonskravForm', () => {
       refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
     };
     renderOverstyring({
-      refusjonsandeler: [andel],
+      originaleRefusjonsandeler: [andel],
       submitCallback,
       formData: {
         erOverstyring: true,
@@ -49,7 +49,6 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], ...endring }],
           },
         ],
@@ -84,7 +83,7 @@ describe('RefusjonskravForm', () => {
     renderOverstyring({
       åpneDokument,
       submitCallback,
-      refusjonsandeler: [
+      originaleRefusjonsandeler: [
         {
           ...original,
           kilde: 'SAKSBEHANDLER',
@@ -136,7 +135,7 @@ describe('RefusjonskravForm', () => {
       ...original,
       refusjonsperioder: [original.refusjonsperioder[0]],
     };
-    const { rerender } = renderOverstyring({ refusjonsandeler: [props], submitCallback });
+    const { rerender } = renderOverstyring({ originaleRefusjonsandeler: [props], submitCallback });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     const beløp = screen.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
     await userEvent.clear(beløp);
@@ -158,7 +157,7 @@ describe('RefusjonskravForm', () => {
     rerender(
       <RefusjonskravForm
         aksjonspunkt={[{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO' }]}
-        refusjonsandeler={[
+        originaleRefusjonsandeler={[
           {
             ...props,
             refusjonsperioder: [
@@ -193,7 +192,7 @@ describe('RefusjonskravForm', () => {
         refusjonsperioder: [andel.refusjonsperioder[1], andel.refusjonsperioder[0]],
       },
     ];
-    const { unmount } = renderForm({ refusjonsandeler, setFormData });
+    const { unmount } = renderForm({ originaleRefusjonsandeler: refusjonsandeler, setFormData });
 
     unmount();
 
@@ -203,7 +202,6 @@ describe('RefusjonskravForm', () => {
       refusjonsandeler: [
         {
           ...andel,
-          arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)',
           refusjonsperioder: [
             { ...andel.refusjonsperioder[0], opprinneligFom: andel.refusjonsperioder[0].fom },
             {
@@ -251,7 +249,7 @@ describe('RefusjonskravForm', () => {
 
   it.each([false, true])('viser merknadskolonnen og markerer overstyrte rader: %s', async erOverstyrt => {
     renderForm({
-      refusjonsandeler: [
+      originaleRefusjonsandeler: [
         {
           ...refusjonsandelerForTreArbeidsgivere[0],
           ...(erOverstyrt ? { kilde: 'SAKSBEHANDLER' as const } : {}),
@@ -278,7 +276,7 @@ describe('RefusjonskravForm', () => {
   ] satisfies Pick<FormProps, 'readOnly' | 'erOverstyrer'>[])(
     'viser fristavslag og låste detaljer før overstyring: $readOnly / $erOverstyrer',
     async props => {
-      renderForm({ ...props, refusjonsandeler: [refusjonsandelMedFristAvslag] });
+      renderForm({ ...props, originaleRefusjonsandeler: [refusjonsandelMedFristAvslag] });
 
       const rad = within(
         screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
@@ -308,9 +306,39 @@ describe('RefusjonskravForm', () => {
     },
   );
 
+  it.each(['AVSLÅTT', 'INNVILGET', 'REDUSERT', undefined] as const)(
+    'viser avslått-tag basert på refusjonUtfall i skjemakonteksten: %s',
+    async refusjonUtfall => {
+      const andel = refusjonsandelerForTreArbeidsgivere[0];
+      renderForm({
+        originaleRefusjonsandeler: [
+          {
+            ...andel,
+            refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' }],
+          },
+        ],
+        formData: {
+          erOverstyring: false,
+          begrunnelse: '',
+          refusjonsandeler: [
+            {
+              ...andel,
+              refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall }],
+            },
+          ],
+        },
+      });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+
+      const periode = within(screen.getByRole('region', { name: 'Periode 1' }));
+      expect(!!periode.queryByText('Avslått periode')).toBe(refusjonUtfall === 'AVSLÅTT');
+    },
+  );
+
   it('låser fristavslag og første innvilgede startdato, men lar innvilgede perioder endres og deles', async () => {
     const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
-    renderForm({ refusjonsandeler: [refusjonsandelMedFristAvslag], submitCallback });
+    renderForm({ originaleRefusjonsandeler: [refusjonsandelMedFristAvslag], submitCallback });
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
 
     const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
@@ -360,7 +388,7 @@ describe('RefusjonskravForm', () => {
 
   it('låser hele avslåtte kravet uten overstyringsårsak', async () => {
     renderForm({
-      refusjonsandeler: [
+      originaleRefusjonsandeler: [
         {
           ...refusjonsandelMedFristAvslag,
           refusjonsperioder: refusjonsandelMedFristAvslag.refusjonsperioder.map(periode => ({
@@ -386,7 +414,7 @@ describe('RefusjonskravForm', () => {
   ])(
     'lar nye perioder med beskyttet dato $dato rettes og slettes etter gjenåpning',
     async ({ refusjonsandel, dato }) => {
-      renderForm({ refusjonsandeler: [refusjonsandel] });
+      renderForm({ originaleRefusjonsandeler: [refusjonsandel] });
       await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
       await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
 
@@ -417,7 +445,7 @@ describe('RefusjonskravForm', () => {
   );
 
   it('lar en eksisterende redigerbar periode rettes når datoen flyttes til en beskyttet dato', async () => {
-    renderForm({ refusjonsandeler: [refusjonsandelerForTreArbeidsgivere[0]] });
+    renderForm({ originaleRefusjonsandeler: [refusjonsandelerForTreArbeidsgivere[0]] });
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     const periode = () =>
       within(
@@ -472,7 +500,7 @@ describe('RefusjonskravForm', () => {
   }[])('stopper $endring fra mellomlagrede skjemadata, også ved direkte innsending', async ({ endre }) => {
     const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderForm({
-      refusjonsandeler: [refusjonsandelMedFristAvslag],
+      originaleRefusjonsandeler: [refusjonsandelMedFristAvslag],
       submitCallback,
       formData: {
         erOverstyring: true,
@@ -480,7 +508,6 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...refusjonsandelMedFristAvslag,
-            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: endre(refusjonsandelMedFristAvslag.refusjonsperioder),
           },
         ],
@@ -559,7 +586,7 @@ describe('RefusjonskravForm', () => {
       const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
       renderOverstyring({
         submitCallback,
-        refusjonsandeler: [
+        originaleRefusjonsandeler: [
           {
             ...refusjonsandelerForTreArbeidsgivere[0],
             arbeidsgiverIdent: '1234567890123',
@@ -585,7 +612,7 @@ describe('RefusjonskravForm', () => {
       arbeidsforholdId: 'arbeidsgiver-1',
       refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
     };
-    renderOverstyring({ submitCallback, refusjonsandeler: [andel] });
+    renderOverstyring({ submitCallback, originaleRefusjonsandeler: [andel] });
 
     const rad = screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
     const arbeidsgiverTittel = 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)...er-1';
@@ -611,7 +638,7 @@ describe('RefusjonskravForm', () => {
       arbeidsforholdId,
       refusjonsperioder: [andel.refusjonsperioder[0]],
     }));
-    renderOverstyring({ submitCallback, refusjonsandeler });
+    renderOverstyring({ submitCallback, originaleRefusjonsandeler: refusjonsandeler });
 
     expect(
       screen.getAllByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
@@ -638,16 +665,12 @@ describe('RefusjonskravForm', () => {
         { ...andel, ...andreArbeidsgiver, refusjonsperioder: [andel.refusjonsperioder[0]] },
       ];
       renderOverstyring({
-        refusjonsandeler,
+        originaleRefusjonsandeler: refusjonsandeler,
         formData: {
           erOverstyring: true,
           begrunnelse: 'Mellomlagret overstyring',
           refusjonsandeler: refusjonsandeler.map((original, index) => ({
             ...original,
-            arbeidsgiverTittel: formaterArbeidsgiver(
-              arbeidsgiverOpplysningerPerId[original.arbeidsgiverIdent],
-              original.arbeidsforholdId,
-            ),
             refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonPrMnd: index === 0 ? 45000 : 46000 }],
           })),
         },
@@ -668,7 +691,7 @@ describe('RefusjonskravForm', () => {
   it('skiller andeler for samme arbeidsgiver med ulik kilde', async () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
-      refusjonsandeler: [
+      originaleRefusjonsandeler: [
         {
           ...andel,
           refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom: '2025-01-31' }],
@@ -711,7 +734,7 @@ describe('RefusjonskravForm', () => {
       const andel: RefusjonsandelDto = { ...refusjonsandelerForTreArbeidsgivere[0], arbeidsforholdId };
       renderOverstyring({
         submitCallback,
-        refusjonsandeler: [
+        originaleRefusjonsandeler: [
           {
             ...andel,
             kilde: 'SAKSBEHANDLER',
@@ -765,7 +788,7 @@ describe('RefusjonskravForm', () => {
       const andel = refusjonsandelerForTreArbeidsgivere[0];
       renderOverstyring({
         submitCallback,
-        refusjonsandeler: [
+        originaleRefusjonsandeler: [
           { ...andel, refusjonsperioder: [andel.refusjonsperioder[0]] },
           {
             ...andel,
@@ -809,13 +832,12 @@ describe('RefusjonskravForm', () => {
       ];
       renderOverstyring({
         submitCallback,
-        refusjonsandeler,
+        originaleRefusjonsandeler: refusjonsandeler,
         formData: {
           erOverstyring: true,
           begrunnelse: 'Overstyrt',
           refusjonsandeler: refusjonsandeler.map((andel, index) => ({
             ...andel,
-            arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
             refusjonsperioder: andel.refusjonsperioder.map(periode => ({
               ...periode,
               ...(index === 0 ? endring : {}),
@@ -843,14 +865,13 @@ describe('RefusjonskravForm', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
-      refusjonsandeler: [andel],
+      originaleRefusjonsandeler: [andel],
       formData: {
         erOverstyring: true,
         begrunnelse: 'Siste periode er fjernet',
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [andel.refusjonsperioder[0]],
           },
         ],
@@ -883,7 +904,9 @@ describe('RefusjonskravForm', () => {
       const { unmount } = renderOverstyring({
         submitCallback,
         setFormData,
-        refusjonsandeler: [{ ...andel, refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringÅrsak }] }],
+        originaleRefusjonsandeler: [
+          { ...andel, refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringÅrsak }] },
+        ],
       });
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
       const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
@@ -920,7 +943,7 @@ describe('RefusjonskravForm', () => {
         ...props,
         submitCallback,
         aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Tidligere overstyrt refusjon' }],
-        refusjonsandeler: [
+        originaleRefusjonsandeler: [
           {
             ...andel,
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall: 'AVSLÅTT' }],
@@ -952,7 +975,7 @@ describe('RefusjonskravForm', () => {
       aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO' }],
       erOverstyrer: false,
       submitCallback,
-      refusjonsandeler: [{ ...refusjonsandelerForTreArbeidsgivere[0], kilde: 'SAKSBEHANDLER' }],
+      originaleRefusjonsandeler: [{ ...refusjonsandelerForTreArbeidsgivere[0], kilde: 'SAKSBEHANDLER' }],
     });
     expect(
       within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ })).getByText(
@@ -989,29 +1012,22 @@ describe('RefusjonskravForm', () => {
     unmount();
 
     renderOverstyring({ formData: setFormData.mock.calls[0][0], arbeidsgiverOpplysningerPerId: {} });
-    expect(
-      within(screen.getByRole('table')).getByText(
-        'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)',
-      ),
-    ).toBeVisible();
-    expect(screen.getByText('999999999')).toBeVisible();
+    expect(within(screen.getByRole('table')).getByText('999999999')).toBeVisible();
+    expect(screen.getByRole('heading', { name: '999999999' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Mellomlagret overstyring');
     expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
     expect(getTidslinjePerioder()).toHaveLength(1);
     await userEvent.click(getTidslinjePerioder()[0]);
     expect(
-      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'))
+      within(getÅpentAndelInnhold('999999999'))
         .getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })
         .map(felt => (felt as HTMLInputElement).value),
     ).toEqual(['50000', '0']);
     expect(
-      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getAllByRole(
-        'combobox',
-        {
-          name: 'Årsak til overstyring',
-        },
-      )[0],
+      within(getÅpentAndelInnhold('999999999')).getAllByRole('combobox', {
+        name: 'Årsak til overstyring',
+      })[0],
     ).toHaveValue('UTMELDT');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
   });
@@ -1072,7 +1088,7 @@ describe('RefusjonskravForm', () => {
       renderForm({
         ...props,
         submitCallback,
-        refusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
+        originaleRefusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
       });
       await userEvent.click(screen.getByRole('button', { name: 'Arbeidsgiver' }));
       await userEvent.click(getTidslinjePerioder()[0]);
@@ -1095,7 +1111,7 @@ describe('RefusjonskravForm', () => {
 
   it('åpner riktig andel fra tidslinjen med mus og tastatur uten å lukke ved gjentatt klikk', async () => {
     renderOverstyring({
-      refusjonsandeler: refusjonsandelerForTreArbeidsgivere.map(andel => ({
+      originaleRefusjonsandeler: refusjonsandelerForTreArbeidsgivere.map(andel => ({
         ...andel,
         refusjonsperioder: andel.refusjonsperioder.map(periode => ({ ...periode, refusjonUtfall: 'INNVILGET' })),
       })),
@@ -1119,13 +1135,12 @@ describe('RefusjonskravForm', () => {
 
   it('kobler bekreftet tidslinje til riktig mellomlagret andel når DTO-rekkefølgen endres', async () => {
     renderOverstyring({
-      refusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
+      originaleRefusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
       formData: {
         erOverstyring: true,
         begrunnelse: 'Mellomlagret overstyring',
         refusjonsandeler: refusjonsandelerForTreArbeidsgivere.map(andel => ({
           ...andel,
-          arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
         })),
       },
     });
@@ -1236,7 +1251,6 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], overstyringÅrsak: 'IKKE_INNENFOR_FRIST' }],
           },
         ],
@@ -1291,7 +1305,6 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom, overstyringÅrsak: 'UTMELDT' }],
           },
         ],
@@ -1313,7 +1326,7 @@ describe('RefusjonskravForm', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
-      refusjonsandeler: [
+      originaleRefusjonsandeler: [
         {
           ...andel,
           refusjonsperioder: [
@@ -1330,7 +1343,6 @@ describe('RefusjonskravForm', () => {
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom }],
           },
         ],
@@ -1416,14 +1428,13 @@ describe('RefusjonskravForm', () => {
       };
       renderOverstyring({
         submitCallback,
-        refusjonsandeler: [andel],
+        originaleRefusjonsandeler: [andel],
         formData: {
           erOverstyring: true,
           begrunnelse: 'Mellomlagret overstyring',
           refusjonsandeler: [
             {
               ...andel,
-              arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
               refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonPrMnd }],
             },
           ],
@@ -1546,7 +1557,7 @@ describe('RefusjonskravForm', () => {
         ...original,
         refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonUtfall }],
       };
-      const { unmount } = renderOverstyring({ refusjonsandeler: [andel], submitCallback, setFormData });
+      const { unmount } = renderOverstyring({ originaleRefusjonsandeler: [andel], submitCallback, setFormData });
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
       await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
       await userEvent.type(screen.getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
@@ -1566,12 +1577,17 @@ describe('RefusjonskravForm', () => {
   );
 
   it.each([undefined, 'INNVILGET', 'AVSLÅTT', 'REDUSERT'] satisfies RefusjonsperiodeDto['refusjonUtfall'][])(
-    'bevarer utfallet %s i skjemadata og sender det ved overstyring',
+    'bevarer utfallet %s ved innsending av uendrede perioder og mellomlagring',
     async refusjonUtfall => {
       const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
       const setFormData = vi.fn<FormProps['setFormData']>();
-      const andel = refusjonsandelerForTreArbeidsgivere[0];
+      const original = refusjonsandelerForTreArbeidsgivere[0];
+      const andel: RefusjonsandelDto = {
+        ...original,
+        refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonUtfall }],
+      };
       const { unmount } = renderOverstyring({
+        originaleRefusjonsandeler: [andel],
         submitCallback,
         setFormData,
         formData: {
@@ -1580,7 +1596,6 @@ describe('RefusjonskravForm', () => {
           refusjonsandeler: [
             {
               ...andel,
-              arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
               refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall }],
             },
           ],
@@ -1593,6 +1608,25 @@ describe('RefusjonskravForm', () => {
         'refusjonUtfall',
         refusjonUtfall,
       );
+      unmount();
+      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].refusjonUtfall).toBe(refusjonUtfall);
+    },
+  );
+
+  it.each(['INNVILGET', 'REDUSERT'] satisfies RefusjonsperiodeDto['refusjonUtfall'][])(
+    'bevarer utfallet %s når beløpet overstyres',
+    async refusjonUtfall => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const original = refusjonsandelerForTreArbeidsgivere[0];
+      renderOverstyring({
+        submitCallback,
+        originaleRefusjonsandeler: [
+          {
+            ...original,
+            refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonUtfall }],
+          },
+        ],
+      });
 
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
       const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
@@ -1604,13 +1638,12 @@ describe('RefusjonskravForm', () => {
       await userEvent.clear(beløp);
       await userEvent.type(beløp, '500');
       await velgÅrsaker();
+      await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endret refusjonsbeløp');
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
-      await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(2));
-      expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-        expect.objectContaining({ refusjonPrMnd: 500, refusjonUtfall }),
+      await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
+        expect.objectContaining({ refusjonPrMnd: 500, refusjonUtfall, overstyringÅrsak: 'UTMELDT' }),
       ]);
-      unmount();
-      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].refusjonUtfall).toBe(refusjonUtfall);
     },
   );
 
@@ -1634,7 +1667,7 @@ describe('RefusjonskravForm', () => {
     async ({ perioder, forventetMelding }) => {
       const andel = refusjonsandelerForTreArbeidsgivere[0];
       renderOverstyring({
-        refusjonsandeler: [
+        originaleRefusjonsandeler: [
           {
             ...andel,
             refusjonsperioder: perioder.map(periode => ({ ...andel.refusjonsperioder[0], ...periode })),
@@ -1709,7 +1742,7 @@ describe('RefusjonskravForm', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
-      refusjonsandeler: [
+      originaleRefusjonsandeler: [
         {
           ...andel,
           refusjonsperioder: [
@@ -1768,7 +1801,7 @@ describe('RefusjonskravForm', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
-      refusjonsandeler: [
+      originaleRefusjonsandeler: [
         {
           ...andel,
           refusjonsperioder: [andel.refusjonsperioder[0], { ...andel.refusjonsperioder[1], tom }],
@@ -1796,14 +1829,13 @@ describe('RefusjonskravForm', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
-      refusjonsandeler: [andel],
+      originaleRefusjonsandeler: [andel],
       formData: {
         erOverstyring: true,
         begrunnelse: 'Periodene er slått sammen',
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
             refusjonsperioder: [
               andel.refusjonsperioder[0],
               { ...andel.refusjonsperioder[1], fom: '2025-05-01', tom: '2025-08-31' },
@@ -1835,7 +1867,7 @@ describe('RefusjonskravForm', () => {
     const refusjonsandeler: RefusjonsandelDto[] = [
       { ...andel, refusjonsperioder: andel.refusjonsperioder.toReversed() },
     ];
-    renderOverstyring({ submitCallback, refusjonsandeler });
+    renderOverstyring({ submitCallback, originaleRefusjonsandeler: refusjonsandeler });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     await userEvent.click(innhold.getByRole('button', { name: 'Legg til periode' }));
@@ -1874,7 +1906,6 @@ describe('RefusjonskravForm', () => {
           refusjonsandeler: [
             {
               ...andel,
-              arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
               refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom }],
             },
           ],
@@ -1899,14 +1930,13 @@ describe('RefusjonskravForm', () => {
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
-      refusjonsandeler: [andel],
+      originaleRefusjonsandeler: [andel],
       formData: {
         erOverstyring: true,
         begrunnelse: 'Mellomlagret oppdeling',
         refusjonsandeler: [
           {
             ...andel,
-            arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
             refusjonsperioder: [
               andel.refusjonsperioder[0],
               { ...andel.refusjonsperioder[1], fom: '2025-05-01', tom: '2025-08-31' },
@@ -1934,7 +1964,7 @@ const renderForm = (props: Partial<ComponentProps<typeof RefusjonskravForm>> = {
   render(
     <RefusjonskravForm
       aksjonspunkt={[]}
-      refusjonsandeler={refusjonsandelerForTreArbeidsgivere}
+      originaleRefusjonsandeler={refusjonsandelerForTreArbeidsgivere}
       dokumenter={dokumenter}
       åpneDokument={vi.fn()}
       arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
@@ -1974,7 +2004,7 @@ const velgÅrsaker = async () => {
 };
 
 const renderOverstyring = (props: Partial<ComponentProps<typeof RefusjonskravForm>> = {}) => {
-  const refusjonsandeler: RefusjonsandelDto[] = props.refusjonsandeler ?? [
+  const refusjonsandeler: RefusjonsandelDto[] = props.originaleRefusjonsandeler ?? [
     {
       ...refusjonsandelerForTreArbeidsgivere[0],
       refusjonsperioder: [
@@ -1984,8 +2014,9 @@ const renderOverstyring = (props: Partial<ComponentProps<typeof RefusjonskravFor
   ];
   return renderForm({
     aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO' }],
+    arbeidsgiverOpplysningerPerId,
     ...props,
-    refusjonsandeler,
+    originaleRefusjonsandeler: refusjonsandeler,
   });
 };
 

@@ -11,13 +11,12 @@ import { hasValidDate, hasValidInteger, maxValueFormatted, minValue, required } 
 import { DateLabel, LabeledValue } from '@navikt/ft-ui-komponenter';
 import { ISO_DATE_FORMAT, notEmpty, periodFormat, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import type { RefusjonsandelDto, RefusjonUtfallÅrsak } from '../../../types/dataTypes';
-import { erAvslåttEtterFrist } from '../erAvslåttEtterFrist';
-import type { OverstyrRefusjonFormValues } from '../formValues';
-import { erEndretRefusjonsperiode } from './erEndretRefusjonsperiode';
-import { erGyldigeLåstePerioder } from './erGyldigeLåstePerioder';
-import { erGyldigOppdeling } from './erGyldigOppdeling';
-import { utledRefusjonsperioder } from './utledRefusjonsperioder';
+import type { RefusjonsandelDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
+import type { OverstyrRefusjonFormValues } from '../../types/formValues';
+import { erEndretRefusjonsperiode } from '../../utils/overstyring/erEndretRefusjonsperiode';
+import { erGyldigeLåstePerioder } from '../../utils/overstyring/erGyldigeLåstePerioder';
+import { erGyldigOppdeling } from '../../utils/overstyring/erGyldigOppdeling';
+import { utledRefusjonsperioder } from '../../utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
   andelIndex: number;
@@ -35,7 +34,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
   });
   const perioder = useWatch({ control, name });
   const opprinneligePerioder = opprinneligAndel.refusjonsperioder.toSorted(sortPeriodsByFom);
-  const låstePerioder = opprinneligePerioder.filter(erAvslåttEtterFrist);
+  const låstePerioder = opprinneligePerioder.filter(periode => periode.refusjonUtfall === 'AVSLÅTT');
   const låsteStartdatoer = new Set([
     opprinneligePerioder[0]?.fom,
     ...låstePerioder.flatMap(periode => [
@@ -45,7 +44,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
         .format(ISO_DATE_FORMAT),
     ]),
   ]);
-  const sisteOverstyrbareOriginal = opprinneligePerioder.findLast(periode => !erAvslåttEtterFrist(periode));
+  const sisteOverstyrbareOriginal = opprinneligePerioder.findLast(periode => periode.refusjonUtfall !== 'AVSLÅTT');
   const { utlededePerioder, endredePerioder, uendredeÅrsaksfelt } = useMemo(() => {
     const utledede = utledRefusjonsperioder(perioder, opprinneligAndel);
     const endrede = utledede.filter(periode => erEndretRefusjonsperiode(periode, opprinneligAndel));
@@ -136,7 +135,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                   readOnly={readOnly || !!låstPeriode}
                 />
 
-                {låstPeriode ? (
+                {perioder[index]?.refusjonUtfall === 'AVSLÅTT' ? (
                   <Box asChild marginBlock="space-28 space-0">
                     <Tag size="small" variant="moderate" data-color="danger">
                       <FormattedMessage id="RefusjonskravOverstyring.AvslåttPeriode" />

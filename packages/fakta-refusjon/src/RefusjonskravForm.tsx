@@ -9,24 +9,24 @@ import { AssessedBy } from '@navikt/ft-plattform-komponenter';
 import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
 import { formaterArbeidsgiver, notEmpty, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { useOverstyring } from '../../hooks/useOverstyring';
-import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from '../../types/aksjonspunkt';
-import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
-import { RefusjonsTidslinje } from '../RefusjonsTidslinje';
-import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues, RefusjonsAndelTilVisning } from './formValues';
-import { erEndretRefusjonsperiode } from './overstyring/erEndretRefusjonsperiode';
-import { erGyldigeLåstePerioder } from './overstyring/erGyldigeLåstePerioder';
-import { erGyldigOppdeling } from './overstyring/erGyldigOppdeling';
-import { RefusjonskravOverstyring } from './overstyring/RefusjonskravOverstyring';
-import { utledRefusjonsperioder } from './overstyring/utledRefusjonsperioder';
-import { refusjonsandelNøkkel } from './refusjonsandelNøkkel';
-import { RefusjonskravTabell } from './RefusjonskravTabell';
-import { useOpenRows } from './useOpenRows';
+import { RefusjonskravOverstyring } from './components/overstyring/RefusjonskravOverstyring';
+import { RefusjonskravTabell } from './components/tabell/RefusjonskravTabell';
+import { RefusjonsTidslinje } from './components/tidslinje/RefusjonsTidslinje';
+import { useOpenRows } from './hooks/useOpenRows';
+import { useOverstyring } from './hooks/useOverstyring';
+import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
+import type { RefusjonsandelDto, Saksdokument } from './types/dataTypes';
+import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './types/formValues';
+import { refusjonsandelNøkkel } from './utils/andelUtils';
+import { erEndretRefusjonsperiode } from './utils/overstyring/erEndretRefusjonsperiode';
+import { erGyldigeLåstePerioder } from './utils/overstyring/erGyldigeLåstePerioder';
+import { erGyldigOppdeling } from './utils/overstyring/erGyldigOppdeling';
+import { utledRefusjonsperioder } from './utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
   aksjonspunkt: AksjonspunktRefusjon[];
   arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId;
-  refusjonsandeler: RefusjonsandelDto[];
+  originaleRefusjonsandeler: RefusjonsandelDto[];
   dokumenter: Saksdokument[];
   åpneDokument: (journalpostId: string, dokumentId: string) => void;
   readOnly: boolean;
@@ -39,7 +39,7 @@ interface Props {
 export const RefusjonskravForm = ({
   aksjonspunkt,
   arbeidsgiverOpplysningerPerId,
-  refusjonsandeler,
+  originaleRefusjonsandeler,
   dokumenter,
   åpneDokument,
   readOnly,
@@ -49,16 +49,16 @@ export const RefusjonskravForm = ({
   setFormData,
 }: Props) => {
   const overstyringsAksjonspunkt = aksjonspunkt.find(ap => ap.kode === 'OVERSTYR_REFUSJONSKRAV');
+
+  const initialFormData = buildInitialValues(
+    aksjonspunkt,
+    originaleRefusjonsandeler,
+    erOverstyrer && !readOnly && !!overstyringsAksjonspunkt,
+  );
+
   const formMethods = useForm<OverstyrRefusjonFormValues>({
     mode: 'onChange',
-    defaultValues:
-      formData ??
-      buildInitialValues(
-        aksjonspunkt,
-        refusjonsandeler,
-        arbeidsgiverOpplysningerPerId,
-        erOverstyrer && !readOnly && !!overstyringsAksjonspunkt,
-      ),
+    defaultValues: formData ?? initialFormData,
   });
 
   const [andeler, erOverstyring, begrunnelse] = useWatch({
@@ -66,13 +66,9 @@ export const RefusjonskravForm = ({
     name: ['refusjonsandeler', 'erOverstyring', 'begrunnelse'],
   });
 
-  const harGyldigePerioder = erGyldigeAndeler(andeler, refusjonsandeler);
-  const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, refusjonsandeler));
-  const andelerTilVisning = utledAndelerTilVisning(andeler, refusjonsandeler);
-  const bekreftedeAndeler = utledAndelerTilVisning(
-    buildInitialValues(aksjonspunkt, refusjonsandeler, arbeidsgiverOpplysningerPerId).refusjonsandeler,
-    refusjonsandeler,
-  );
+  const harGyldigePerioder = erGyldigeAndeler(andeler, originaleRefusjonsandeler);
+  const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, originaleRefusjonsandeler));
+  const andelerTilVisning = utledAndelerTilVisning(andeler, originaleRefusjonsandeler);
 
   const { openRowsIndices, onOpenChange } = useOpenRows();
 
@@ -86,12 +82,12 @@ export const RefusjonskravForm = ({
       andeler.forEach((_, index) => onOpenChange(index, true));
     },
     onAvbrytOverstyring: () => {
-      formMethods.reset(buildInitialValues(aksjonspunkt, refusjonsandeler, arbeidsgiverOpplysningerPerId));
+      formMethods.reset(buildInitialValues(aksjonspunkt, originaleRefusjonsandeler));
     },
     isSubmitting: formMethods.formState.isSubmitting,
   });
 
-  if (refusjonsandeler.length === 0) {
+  if (originaleRefusjonsandeler.length === 0) {
     return (
       <VStack gap="space-16">
         <Heading size="small" level="2">
@@ -110,8 +106,8 @@ export const RefusjonskravForm = ({
       setDataOnUnmount={setFormData}
       onSubmit={values =>
         erOverstyringRedigerbar &&
-        erGyldigeAndeler(values.refusjonsandeler, refusjonsandeler) &&
-        submitCallback(transformValues(values, refusjonsandeler))
+        erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler) &&
+        submitCallback(transformValues(values, originaleRefusjonsandeler))
       }
     >
       <VStack gap="space-20">
@@ -123,9 +119,10 @@ export const RefusjonskravForm = ({
         </HStack>
 
         <RefusjonsTidslinje
-          refusjonsandeler={bekreftedeAndeler}
+          refusjonsandeler={originaleRefusjonsandeler}
+          formaterArbeidsgiverNavn={formaterAndelNavn(arbeidsgiverOpplysningerPerId)}
           onSelectAndel={andelIndex => {
-            const valgtAndel = refusjonsandeler[andelIndex];
+            const valgtAndel = originaleRefusjonsandeler[andelIndex];
             const skjemaIndex = andeler.findIndex(
               andel => refusjonsandelNøkkel(andel) === refusjonsandelNøkkel(valgtAndel),
             );
@@ -147,11 +144,12 @@ export const RefusjonskravForm = ({
           åpneDokument={åpneDokument}
           åpneRader={openRowsIndices}
           onOpenChange={onOpenChange}
+          formaterArbeidsgiverNavn={formaterAndelNavn(arbeidsgiverOpplysningerPerId)}
           renderRowContent={(andel, andelIndex) => (
             <RefusjonskravOverstyring
               key={refusjonsandelNøkkel(andel)}
               andelIndex={andelIndex}
-              opprinneligAndel={finnOpprinneligAndel(andel, refusjonsandeler)}
+              opprinneligAndel={finnOpprinneligAndel(andel, originaleRefusjonsandeler)}
               readOnly={erOverstyringReadOnly}
             />
           )}
@@ -186,10 +184,24 @@ export const RefusjonskravForm = ({
   );
 };
 
+const finnOpprinneligAndel = (
+  andel: Omit<RefusjonsandelDto, 'refusjonsperioder'>,
+  opprinneligeAndeler: RefusjonsandelDto[],
+) => notEmpty(opprinneligeAndeler.find(original => refusjonsandelNøkkel(original) === refusjonsandelNøkkel(andel)));
+
+const formaterAndelNavn =
+  (arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId) => (andel: RefusjonsandelDto) => {
+    const arbeidsgiverOpplysninger = arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent];
+    const arbeidsforholdIdSuffiks = andel.arbeidsforholdId ? `...${andel.arbeidsforholdId.slice(-4)}` : '';
+    return arbeidsgiverOpplysninger?.navn
+      ? formaterArbeidsgiver(arbeidsgiverOpplysninger, andel.arbeidsforholdId)
+      : `${andel.arbeidsgiverIdent}${arbeidsforholdIdSuffiks}`;
+  };
+
 const utledAndelerTilVisning = (
   andeler: RefusjonsAndelFormValues[],
   refusjonsandeler: RefusjonsandelDto[],
-): RefusjonsAndelTilVisning[] =>
+): RefusjonsandelDto[] =>
   andeler.map(andel => ({
     ...andel,
     refusjonsperioder: utledRefusjonsperioder(
@@ -209,30 +221,19 @@ const utledAndelerTilVisning = (
 const buildInitialValues = (
   aksjonspunkt: AksjonspunktRefusjon[],
   refusjonsandeler: RefusjonsandelDto[],
-  arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId,
   erOverstyring = false,
 ): OverstyrRefusjonFormValues => ({
   erOverstyring,
   begrunnelse: aksjonspunkt.find(ap => ap.kode === 'OVERSTYR_REFUSJONSKRAV' && ap.status === 'UTFO')?.begrunnelse ?? '',
-  refusjonsandeler: refusjonsandeler.map(andel => {
-    const arbeidsgiverOpplysninger = arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent];
-    const arbeidsforholdIdSuffiks = andel.arbeidsforholdId ? `...${andel.arbeidsforholdId.slice(-4)}` : '';
-    return {
-      ...andel,
-      arbeidsgiverTittel: arbeidsgiverOpplysninger?.navn
-        ? formaterArbeidsgiver(arbeidsgiverOpplysninger, andel.arbeidsforholdId)
-        : `${andel.arbeidsgiverIdent}${arbeidsforholdIdSuffiks}`,
-      refusjonsperioder: andel.refusjonsperioder
-        .toSorted(sortPeriodsByFom)
-        .map(periode => ({ ...periode, opprinneligFom: periode.fom, tom: periode.tom || TIDENES_ENDE })),
-    };
-  }),
+  refusjonsandeler: refusjonsandeler.map(andel => ({
+    ...andel,
+    refusjonsperioder: andel.refusjonsperioder.toSorted(sortPeriodsByFom).map(periode => ({
+      ...periode,
+      opprinneligFom: periode.fom,
+      tom: periode.tom || TIDENES_ENDE,
+    })),
+  })),
 });
-
-const finnOpprinneligAndel = (
-  andel: Omit<RefusjonsandelDto, 'refusjonsperioder'>,
-  opprinneligeAndeler: RefusjonsandelDto[],
-) => notEmpty(opprinneligeAndeler.find(original => refusjonsandelNøkkel(original) === refusjonsandelNøkkel(andel)));
 
 const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndeler: RefusjonsandelDto[]) =>
   andeler.every(andel => {

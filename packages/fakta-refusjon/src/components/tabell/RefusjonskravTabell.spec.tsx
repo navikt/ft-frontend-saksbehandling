@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 
 import { createIntl } from '@navikt/ft-utils';
 
-import type { RefusjonsAndelTilVisning } from './formValues';
+import type { RefusjonsandelDto } from '../../types/dataTypes';
 import { RefusjonskravTabell } from './RefusjonskravTabell';
 
 import messages from '../../../i18n/nb_NO.json';
@@ -52,14 +52,13 @@ describe('RefusjonskravTabell', () => {
   });
 });
 
-const lagRad = (arbeidsgiverTittel: string, fom?: string): RefusjonsAndelTilVisning => ({
+const lagRad = (arbeidsgiverTittel: string, fom?: string): RefusjonsandelDto => ({
   arbeidsgiverIdent: arbeidsgiverTittel,
-  arbeidsgiverTittel,
   kilde: 'INNTEKTSMELDING',
-  refusjonsperioder: fom ? [{ fom, tom: fom, refusjonPrMnd: 1000, kilde: 'INNTEKTSMELDING' }] : [],
+  refusjonsperioder: fom ? [{ fom, tom: fom, refusjonPrMnd: 1000 }] : [],
 });
 
-const renderTabell = (raderTilVisning: RefusjonsAndelTilVisning[]) =>
+const renderTabell = (raderTilVisning: RefusjonsandelDto[]) =>
   render(
     <RefusjonskravTabell
       rader={raderTilVisning}
@@ -68,6 +67,7 @@ const renderTabell = (raderTilVisning: RefusjonsAndelTilVisning[]) =>
       renderRowContent={() => null}
       åpneRader={new Set()}
       onOpenChange={vi.fn()}
+      formaterArbeidsgiverNavn={andel => andel.arbeidsgiverIdent}
     />,
     { wrapper: ({ children }) => <RawIntlProvider value={intl}>{children}</RawIntlProvider> },
   );
