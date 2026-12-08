@@ -136,7 +136,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                   readOnly={readOnly || !!låstPeriode}
                 />
 
-                {låstPeriode ? (
+                {perioder[index]?.refusjonUtfall === 'AVSLÅTT' ? (
                   <Box asChild marginBlock="space-28 space-0">
                     <Tag size="small" variant="moderate" data-color="danger">
                       <FormattedMessage id="RefusjonskravOverstyring.AvslåttPeriode" />

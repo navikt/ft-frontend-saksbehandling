@@ -39,7 +39,7 @@ export const FaktaRefusjonIndex = ({
 }: FaktaRefusjonIndexProps) => (
   <RawIntlProvider value={intl}>
     <RefusjonskravForm
-      refusjonsandeler={refusjonsandeler}
+      originaleRefusjonsandeler={refusjonsandeler}
       dokumenter={dokumenter}
       åpneDokument={åpneDokument}
       arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}

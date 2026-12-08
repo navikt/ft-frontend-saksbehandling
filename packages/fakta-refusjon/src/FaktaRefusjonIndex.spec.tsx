@@ -306,7 +306,11 @@ describe('FaktaRefusjonIndex', () => {
             ? {
                 ...andel,
                 kilde: 'SAKSBEHANDLER',
-                refusjonsperioder: andel.refusjonsperioder.map(periode => ({ ...periode, refusjonPrMnd: 51000 })),
+                refusjonsperioder: andel.refusjonsperioder.map(periode => ({
+                  ...periode,
+                  refusjonPrMnd: 51000,
+                  overstyringÅrsak: 'UTMELDT',
+                })),
               }
             : andel,
         )}
@@ -315,7 +319,7 @@ describe('FaktaRefusjonIndex', () => {
 
     const rad = within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }));
     expect(rad.getByText('Overstyrt')).toBeVisible();
-    expect(getTidslinjePerioder()[0]).toHaveAttribute('data-color', 'warning');
+    expect(getTidslinjePerioder()[0]).toHaveAttribute('data-color', 'info');
     expect(getTidslinjePerioder()[0]).toHaveAccessibleName(/Overstyrt/);
     await userEvent.hover(getTidslinjePerioder()[0]);
     expect(within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(/51\s000/)).toHaveTextContent(

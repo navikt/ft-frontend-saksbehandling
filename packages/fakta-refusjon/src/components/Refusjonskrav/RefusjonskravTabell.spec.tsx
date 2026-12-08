@@ -54,7 +54,6 @@ describe('RefusjonskravTabell', () => {
 
 const lagRad = (arbeidsgiverTittel: string, fom?: string): RefusjonsAndelTilVisning => ({
   arbeidsgiverIdent: arbeidsgiverTittel,
-  arbeidsgiverTittel,
   kilde: 'INNTEKTSMELDING',
   refusjonsperioder: fom ? [{ fom, tom: fom, refusjonPrMnd: 1000, kilde: 'INNTEKTSMELDING' }] : [],
 });
@@ -68,6 +67,7 @@ const renderTabell = (raderTilVisning: RefusjonsAndelTilVisning[]) =>
       renderRowContent={() => null}
       åpneRader={new Set()}
       onOpenChange={vi.fn()}
+      formaterArbeidsgiverNavn={andel => andel.arbeidsgiverIdent}
     />,
     { wrapper: ({ children }) => <RawIntlProvider value={intl}>{children}</RawIntlProvider> },
   );

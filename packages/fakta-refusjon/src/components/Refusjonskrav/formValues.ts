@@ -7,7 +7,6 @@ export type OverstyrRefusjonFormValues = {
 };
 
 export type RefusjonsAndelFormValues = Omit<RefusjonsandelDto, 'refusjonsperioder'> & {
-  arbeidsgiverTittel: string;
   refusjonsperioder: RefusjonPeriode[];
 };
 
