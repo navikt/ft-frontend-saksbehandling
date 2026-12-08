@@ -2,8 +2,8 @@ import dayjs from 'dayjs';
 
 import { isDateWithinInterval, ISO_DATE_FORMAT, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto } from '../../../types/dataTypes';
-import type { RefusjonsAndelFormValues } from '../formValues';
+import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
+import type { RefusjonsAndelFormValues } from '../tabell/formValues';
 
 type UtledetRefusjonsperiode = RefusjonsperiodeDto & { kilde: RefusjonKilde };
 

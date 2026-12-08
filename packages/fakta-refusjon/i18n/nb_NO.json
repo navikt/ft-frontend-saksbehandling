@@ -7,6 +7,8 @@
   "RefusjonsTidslinje.Refusjon": "Refusjon",
   "RefusjonsTidslinje.IngenRefusjon": "Ingen refusjon",
   "RefusjonsTidslinje.ManglerUtfall": "Utfall for fristvilkåret mangler",
+  "RefusjonsTidslinje.InnvilgetPeriode": "Innvilget periode",
+  "RefusjonsTidslinje.ErOverstyrtAvSaksbehandler": "Refusjonskravet er overstyrt av saksbehandler",
   "RefusjonsTidslinje.AvslåttEtterFrist": "Refusjonskravet er avslått fordi det ble sendt inn etter fristen. Pengene utbetales direkte til bruker.",
   "RefusjonskravForm.Årsak": "Årsak til overstyring",
   "RefusjonskravForm.Årsak.IKKE_INNENFOR_FRIST": "Ikke innenfor fristen",

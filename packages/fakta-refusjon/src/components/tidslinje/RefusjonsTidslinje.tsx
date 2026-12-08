@@ -1,21 +1,15 @@
-import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
-import {
-  Buildings3Icon,
-  CheckmarkCircleIcon,
-  ExclamationmarkTriangleIcon,
-  PersonPencilIcon,
-  XMarkOctagonIcon,
-} from '@navikt/aksel-icons';
+import { Buildings3Icon } from '@navikt/aksel-icons';
 import { BodyShort, Box, HStack, Spacer, Timeline, Tooltip, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 
 import { BeløpLabel, LabeledValue, PeriodLabel, useTidslinje } from '@navikt/ft-ui-komponenter';
 import { ISO_DATE_FORMAT, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../types/dataTypes';
-import { refusjonsandelNøkkel } from './Refusjonskrav/andelUtils';
-import { erAvslåttEtterFrist } from './Refusjonskrav/erAvslåttEtterFrist';
+import type { RefusjonsandelDto } from '../../types/dataTypes';
+import { refusjonsandelNøkkel } from '../../utils/andelUtils';
+import { utledPeriodeIkon, utledStatusLabel, utledUtfallsFarge } from './tidslinjeUtils';
 
 interface Props {
   refusjonsandeler: RefusjonsandelDto[];
@@ -77,6 +71,16 @@ export const RefusjonsTidslinje = ({
                 icon={utledPeriodeIkon(p, intl)}
               >
                 <VStack gap="space-8">
+                  {p.refusjonUtfall === 'AVSLÅTT' && (
+                    <BodyShort size="small">
+                      <FormattedMessage id="RefusjonsTidslinje.AvslåttEtterFrist" />
+                    </BodyShort>
+                  )}
+                  {p.overstyringÅrsak && (
+                    <BodyShort size="small">
+                      <FormattedMessage id="RefusjonsTidslinje.ErOverstyrtAvSaksbehandler" />
+                    </BodyShort>
+                  )}
                   <LabeledValue
                     label={<FormattedMessage id="RefusjonsTidslinje.Periode" />}
                     value={<PeriodLabel dateStringFom={p.fom} dateStringTom={p.tom} />}
@@ -85,11 +89,6 @@ export const RefusjonsTidslinje = ({
                     label={<FormattedMessage id="RefusjonskravForm.RefusjonsbeløpPrMnd" />}
                     value={<BeløpLabel beløp={p.refusjonPrMnd} kr />}
                   />
-                  {erAvslåttEtterFrist(p) && (
-                    <BodyShort size="small">
-                      <FormattedMessage id="RefusjonsTidslinje.AvslåttEtterFrist" />
-                    </BodyShort>
-                  )}
                 </VStack>
               </Timeline.Period>
             ))}
@@ -98,58 +97,4 @@ export const RefusjonsTidslinje = ({
       </Timeline>
     </Box>
   );
-};
-
-const utledPeriodeIkon = (periode: RefusjonsperiodeDto, intl: IntlShape) => {
-  if (periode.refusjonUtfall === 'AVSLÅTT') {
-    return <XMarkOctagonIcon title={intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' })} />;
-  }
-  if (periode.overstyringÅrsak) {
-    return <PersonPencilIcon title={intl.formatMessage({ id: 'RefusjonskravTabell.EndretAvSaksbehandler' })} />;
-  }
-  if (periode.refusjonUtfall === 'INNVILGET' && periode.refusjonPrMnd !== 0) return <CheckmarkCircleIcon />;
-  if (periode.refusjonUtfall === undefined) {
-    return <ExclamationmarkTriangleIcon title={intl.formatMessage({ id: 'RefusjonsTidslinje.ManglerUtfall' })} />;
-  }
-  return undefined;
-};
-
-const utledStatusLabel = (periode: RefusjonsperiodeDto, intl: IntlShape) => {
-  if (periode.refusjonUtfall === 'AVSLÅTT') {
-    return intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' });
-  }
-  if (periode.overstyringÅrsak) {
-    return intl.formatMessage({ id: 'RefusjonskravTabell.Overstyrt' });
-  }
-  return intl.formatMessage({
-    id: periode.refusjonPrMnd === 0 ? 'RefusjonsTidslinje.IngenRefusjon' : 'RefusjonsTidslinje.Refusjon',
-  });
-};
-
-const utledUtfallsFarge = (periode: RefusjonsperiodeDto) => {
-  if (periode.refusjonUtfall === 'AVSLÅTT') {
-    return 'danger';
-  }
-  if (periode.overstyringÅrsak) {
-    return 'info';
-  }
-  if (periode.refusjonUtfall === 'INNVILGET' && periode.refusjonPrMnd === 0) {
-    return 'neutral';
-  }
-  if (periode.refusjonUtfall === 'REDUSERT' && periode.refusjonPrMnd === 0) {
-    return 'danger'; // finnes egentlig redusert
-  }
-  if (periode.refusjonUtfall === 'REDUSERT' && periode.refusjonPrMnd !== 0) {
-    return 'success'; // finnes egentlig redusert
-  }
-  if (periode.refusjonUtfall === undefined) {
-    return 'warning';
-  }
-  if (periode.refusjonUtfall === 'INNVILGET') {
-    return 'success';
-  }
-  if (periode.refusjonUtfall === 'REDUSERT') {
-    return 'info';
-  }
-  return 'neutral';
 };
