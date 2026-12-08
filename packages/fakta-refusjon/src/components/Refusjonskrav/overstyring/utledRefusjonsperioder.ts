@@ -2,13 +2,15 @@ import dayjs from 'dayjs';
 
 import { isDateWithinInterval, ISO_DATE_FORMAT, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import type { RefusjonsandelDto } from '../../../types/dataTypes';
-import type { RefusjonsAndelFormValues, RefusjonsAndelTilVisning } from '../formValues';
+import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto } from '../../../types/dataTypes';
+import type { RefusjonsAndelFormValues } from '../formValues';
+
+type UtledetRefusjonsperiode = RefusjonsperiodeDto & { kilde: RefusjonKilde };
 
 export const utledRefusjonsperioder = (
   perioder: RefusjonsAndelFormValues['refusjonsperioder'],
   opprinneligAndel: RefusjonsandelDto,
-): RefusjonsAndelTilVisning['refusjonsperioder'] => {
+): UtledetRefusjonsperiode[] => {
   const opprinneligePerioder = opprinneligAndel.refusjonsperioder
     .toSorted(sortPeriodsByFom)
     .map(periode => ({ ...periode, tom: periode.tom || TIDENES_ENDE }));

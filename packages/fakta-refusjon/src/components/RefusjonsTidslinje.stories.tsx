@@ -6,7 +6,6 @@ import { action } from 'storybook/actions';
 import { createIntl } from '@navikt/ft-utils';
 
 import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../types/dataTypes';
-import type { RefusjonsAndelTilVisning } from './Refusjonskrav/formValues';
 import { RefusjonsTidslinje } from './RefusjonsTidslinje';
 
 import messages from '../../i18n/nb_NO.json';
@@ -112,32 +111,13 @@ const meta = {
   ],
   args: {
     truncate: false,
-    refusjonsandeler: tilfeller.map<RefusjonsAndelTilVisning>(({ navn, kilde = 'INNTEKTSMELDING', ...periode }) => ({
+    refusjonsandeler: tilfeller.map<RefusjonsandelDto>(({ navn, kilde = 'INNTEKTSMELDING', ...periode }) => ({
       arbeidsgiverIdent: navn,
       kilde,
       refusjonsperioder: [{ ...periode, fom: '2025-01-01', tom: '2025-03-31', kilde }],
     })),
     formaterArbeidsgiverNavn: andel => andel.arbeidsgiverIdent,
     onSelectAndel: action('velg tilfelle'),
-  },
-  argTypes: {
-    truncate: {
-      control: 'boolean',
-      description: 'Forkort radnavn til én linje. Slå av for å vise hele teksten over flere linjer.',
-    },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Viser dagens farger og ikoner i refusjonstidslinjen. Radnavnene beskriver tilfellene i designskjemaet, ' +
-          'ikke arbeidsgivere. Hver rad beskriver utfallet for fristvilkåret, beløpet per måned ' +
-          'og eventuell overstyringsårsak. En overstyrt periode har alltid et utfall og en overstyringsårsak. ' +
-          'Perioder uten årsak er ikke overstyrt, selv om andelen har kilde Saksbehandler. ' +
-          'Kontrollen truncate bytter mellom forkortede radnavn og full tekst over flere linjer. ' +
-          'Dette er et sammenligningsgrunnlag, ikke vedtatte designvalg.',
-      },
-    },
   },
 } satisfies Meta<typeof RefusjonsTidslinje>;
 
@@ -159,7 +139,6 @@ export const BlandetAndel: Story = {
             tom: '2025-01-31',
             refusjonPrMnd: 42000,
             refusjonUtfall: 'INNVILGET',
-            kilde: 'SAKSBEHANDLER',
           },
           {
             fom: '2025-02-01',
@@ -167,7 +146,6 @@ export const BlandetAndel: Story = {
             refusjonPrMnd: 32000,
             refusjonUtfall: 'REDUSERT',
             overstyringÅrsak: 'UTMELDT',
-            kilde: 'SAKSBEHANDLER',
           },
           {
             fom: '2025-03-01',
@@ -175,7 +153,6 @@ export const BlandetAndel: Story = {
             refusjonPrMnd: 0,
             refusjonUtfall: 'INNVILGET',
             overstyringÅrsak: 'ALLEREDE_DIREKTE_UTBETALT',
-            kilde: 'SAKSBEHANDLER',
           },
         ],
       },

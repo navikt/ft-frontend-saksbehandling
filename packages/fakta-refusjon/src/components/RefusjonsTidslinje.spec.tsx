@@ -19,12 +19,7 @@ describe('RefusjonsTidslinje', () => {
     const navn = 'Fristvilkår innvilget, beløp overstyrt til 42 000 kr per måned med årsak «Utmeldt»';
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     const props: ComponentProps<typeof RefusjonsTidslinje> = {
-      refusjonsandeler: [
-        {
-          ...andel,
-          refusjonsperioder: andel.refusjonsperioder.map(periode => ({ ...periode, kilde: andel.kilde })),
-        },
-      ],
+      refusjonsandeler: [andel],
       formaterArbeidsgiverNavn: () => navn,
       onSelectAndel: vi.fn(),
     };
@@ -166,7 +161,6 @@ describe('RefusjonsTidslinje', () => {
                   tom: '2025-03-31',
                   refusjonUtfall,
                   refusjonPrMnd: beløp,
-                  kilde,
                   overstyringÅrsak,
                 },
               ],

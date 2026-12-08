@@ -10,14 +10,6 @@ export type RefusjonsAndelFormValues = Omit<RefusjonsandelDto, 'refusjonsperiode
   refusjonsperioder: RefusjonPeriode[];
 };
 
-export type RefusjonsAndelTilVisning = Omit<RefusjonsAndelFormValues, 'refusjonsperioder'> & {
-  refusjonsperioder: (Omit<RefusjonPeriode, 'refusjonPrMnd' | 'tom'> & {
-    tom: string;
-    refusjonPrMnd: number;
-    kilde: RefusjonsandelDto['kilde'];
-  })[];
-};
-
 export type RefusjonPeriode = Omit<RefusjonsperiodeDto, 'refusjonPrMnd' | 'tom'> & {
   opprinneligFom?: string;
   tom?: string;

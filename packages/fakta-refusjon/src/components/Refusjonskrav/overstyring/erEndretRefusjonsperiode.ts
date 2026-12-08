@@ -1,12 +1,8 @@
 import { TIDENES_ENDE } from '@navikt/ft-utils';
 
-import type { RefusjonsandelDto } from '../../../types/dataTypes';
-import type { RefusjonsAndelTilVisning } from '../formValues';
+import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../../types/dataTypes';
 
-export const erEndretRefusjonsperiode = (
-  periode: RefusjonsAndelTilVisning['refusjonsperioder'][number],
-  original: RefusjonsandelDto,
-) =>
+export const erEndretRefusjonsperiode = (periode: RefusjonsperiodeDto, original: RefusjonsandelDto) =>
   !original.refusjonsperioder.some(
     opprinnelig =>
       opprinnelig.fom === periode.fom &&

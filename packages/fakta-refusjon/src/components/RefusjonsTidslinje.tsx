@@ -16,10 +16,9 @@ import { ISO_DATE_FORMAT, TIDENES_ENDE } from '@navikt/ft-utils';
 import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../types/dataTypes';
 import { refusjonsandelNøkkel } from './Refusjonskrav/andelUtils';
 import { erAvslåttEtterFrist } from './Refusjonskrav/erAvslåttEtterFrist';
-import type { RefusjonsAndelTilVisning } from './Refusjonskrav/formValues';
 
 interface Props {
-  refusjonsandeler: RefusjonsAndelTilVisning[];
+  refusjonsandeler: RefusjonsandelDto[];
   formaterArbeidsgiverNavn: (andel: RefusjonsandelDto) => string;
   onSelectAndel: (andelIndex: number) => void;
   truncate?: boolean;

@@ -3,7 +3,7 @@ import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
 import { formaterArbeidsgiver, notEmpty, TIDENES_ENDE } from '@navikt/ft-utils';
 
 import type { RefusjonsandelDto } from '../../types/dataTypes';
-import type { RefusjonsAndelFormValues, RefusjonsAndelTilVisning } from './formValues';
+import type { RefusjonsAndelFormValues } from './formValues';
 import { utledRefusjonsperioder } from './overstyring/utledRefusjonsperioder';
 
 export const refusjonsandelNøkkel = ({
@@ -20,7 +20,7 @@ export const finnOpprinneligAndel = (
 export const utledAndelerTilVisning = (
   andeler: RefusjonsAndelFormValues[],
   refusjonsandeler: RefusjonsandelDto[],
-): RefusjonsAndelTilVisning[] =>
+): RefusjonsandelDto[] =>
   andeler.map(andel => ({
     ...andel,
     refusjonsperioder: utledRefusjonsperioder(

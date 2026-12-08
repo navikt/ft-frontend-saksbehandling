@@ -9,13 +9,12 @@ import { BeløpLabel, DateLabel, NoWrap, PeriodLabel } from '@navikt/ft-ui-kompo
 import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
 import { refusjonsandelNøkkel } from './andelUtils';
 import { erAvslåttEtterFrist } from './erAvslåttEtterFrist';
-import type { RefusjonsAndelTilVisning } from './formValues';
 
 interface Props {
-  rader: RefusjonsAndelTilVisning[];
+  rader: RefusjonsandelDto[];
   dokumenter: Saksdokument[];
   åpneDokument: (journalpostId: string, dokumentId: string) => void;
-  renderRowContent: (andel: RefusjonsAndelTilVisning, andelIndex: number) => ReactNode;
+  renderRowContent: (andel: RefusjonsandelDto, andelIndex: number) => ReactNode;
   åpneRader: Set<number>;
   onOpenChange: (index: number, open: boolean) => void;
   formaterArbeidsgiverNavn: (andel: RefusjonsandelDto) => string;
@@ -167,11 +166,8 @@ export const RefusjonskravTabell = ({
 };
 
 const sammenlignRader =
-  (sortering: RefusjonSortering, formaterArbeidsgiverNavn: (andel: RefusjonsAndelTilVisning) => string) =>
-  (
-    a: { andel: RefusjonsAndelTilVisning; andelIndex: number },
-    b: { andel: RefusjonsAndelTilVisning; andelIndex: number },
-  ) => {
+  (sortering: RefusjonSortering, formaterArbeidsgiverNavn: (andel: RefusjonsandelDto) => string) =>
+  (a: { andel: RefusjonsandelDto; andelIndex: number }, b: { andel: RefusjonsandelDto; andelIndex: number }) => {
     const aVerdi =
       sortering.orderBy === 'arbeidsgiver' ? formaterArbeidsgiverNavn(a.andel) : finnRefusjonsstart(a.andel);
     const bVerdi =
@@ -189,7 +185,7 @@ const sammenlignRader =
     );
   };
 
-const finnRefusjonsstart = (andel: RefusjonsAndelTilVisning) =>
+const finnRefusjonsstart = (andel: RefusjonsandelDto) =>
   andel.refusjonsperioder.reduce<string | undefined>(
     (første, periode) => (!første || periode.fom < første ? periode.fom : første),
     undefined,

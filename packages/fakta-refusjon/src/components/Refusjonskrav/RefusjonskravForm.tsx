@@ -69,10 +69,6 @@ export const RefusjonskravForm = ({
   const harGyldigePerioder = erGyldigeAndeler(andeler, originaleRefusjonsandeler);
   const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, originaleRefusjonsandeler));
   const andelerTilVisning = utledAndelerTilVisning(andeler, originaleRefusjonsandeler);
-  const bekreftedeAndeler = utledAndelerTilVisning(
-    buildInitialValues(aksjonspunkt, originaleRefusjonsandeler).refusjonsandeler,
-    originaleRefusjonsandeler,
-  );
 
   const { openRowsIndices, onOpenChange } = useOpenRows();
 
@@ -123,7 +119,7 @@ export const RefusjonskravForm = ({
         </HStack>
 
         <RefusjonsTidslinje
-          refusjonsandeler={bekreftedeAndeler}
+          refusjonsandeler={originaleRefusjonsandeler}
           formaterArbeidsgiverNavn={formaterAndelNavn(arbeidsgiverOpplysningerPerId)}
           onSelectAndel={andelIndex => {
             const valgtAndel = originaleRefusjonsandeler[andelIndex];
