@@ -26,7 +26,7 @@ export const utledRefusjonsperioder = (
       periode.refusjonPrMnd === null || periode.refusjonPrMnd === undefined || periode.refusjonPrMnd === ''
         ? Number.NaN
         : Number(periode.refusjonPrMnd);
-    const utfall = periode.utfall;
+    const refusjonUtfall = periode.refusjonUtfall;
 
     if (!original) {
       return {
@@ -34,7 +34,7 @@ export const utledRefusjonsperioder = (
         tom: '',
         refusjonPrMnd,
         kilde: opprinneligAndel.kilde,
-        utfall,
+        refusjonUtfall,
       };
     }
 
@@ -53,7 +53,7 @@ export const utledRefusjonsperioder = (
       refusjonPrMnd === original.refusjonPrMnd &&
       (periode.overstyringÅrsak || undefined) === original.overstyringÅrsak
     ) {
-      return { ...original, kilde: opprinneligAndel.kilde, utfall };
+      return { ...original, kilde: opprinneligAndel.kilde, refusjonUtfall };
     }
 
     return {
@@ -62,7 +62,7 @@ export const utledRefusjonsperioder = (
       tom,
       refusjonPrMnd,
       kilde: 'SAKSBEHANDLER' as const,
-      utfall,
+      refusjonUtfall,
       overstyringÅrsak: periode.overstyringÅrsak,
     };
   });

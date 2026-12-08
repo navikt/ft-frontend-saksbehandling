@@ -11,13 +11,18 @@ import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidsgiverOpp
 import { dokumenter } from '../../../testdata/dokumenter';
 import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../../../testdata/fristAvslåttMedNullbeløp';
 import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
-import type { AksjonspunktRefusjon } from '../../types/aksjonspunkt';
-import type { RefusjonsAndelFormValues } from './formValues';
+import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from '../../types/aksjonspunkt';
+import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
+import type { OverstyrRefusjonFormValues, RefusjonPeriode } from './formValues';
 import { RefusjonskravForm } from './RefusjonskravForm';
 
 import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
+
+type FormProps = ComponentProps<typeof RefusjonskravForm>;
+type OverstyrtAndel = OverstyrRefusjonskravSubmitType['overstyrteAndeler'][number];
+type OverstyrtPeriode = OverstyrtAndel['refusjonsperioder'][number];
 
 const [refusjonsandelMedFristAvslag] = refusjonsandelerMedFristAvslåttMedNullbeløp;
 
@@ -25,56 +30,57 @@ const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('RefusjonskravForm', () => {
-  it.each([{ refusjonPrMnd: 50000 }, { fom: '2025-01-02' }, { tom: '2025-02-28' }])(
-    'krever årsak for mellomlagret endring med lukket rad: %j',
-    async endring => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
-      const andel = {
-        ...refusjonsandelerForTreArbeidsgivere[0],
-        refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
-      };
-      renderOverstyring({
-        refusjonsandeler: [andel],
-        submitCallback,
-        formData: {
-          erOverstyring: true,
-          begrunnelse: 'Endret refusjon',
-          refusjonsandeler: [
-            {
-              ...andel,
-              arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
-              refusjonsperioder: [{ ...andel.refusjonsperioder[0], ...endring }],
-            },
-          ],
-        },
-      });
+  it.each([
+    { refusjonPrMnd: 50000 },
+    { fom: '2025-01-02' },
+    { tom: '2025-02-28' },
+  ] satisfies Partial<RefusjonPeriode>[])('krever årsak for mellomlagret endring med lukket rad: %j', async endring => {
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+    const andel: RefusjonsandelDto = {
+      ...refusjonsandelerForTreArbeidsgivere[0],
+      refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
+    };
+    renderOverstyring({
+      refusjonsandeler: [andel],
+      submitCallback,
+      formData: {
+        erOverstyring: true,
+        begrunnelse: 'Endret refusjon',
+        refusjonsandeler: [
+          {
+            ...andel,
+            arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
+            refusjonsperioder: [{ ...andel.refusjonsperioder[0], ...endring }],
+          },
+        ],
+      },
+    });
 
-      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
-      await submitForm();
-      expect(submitCallback).not.toHaveBeenCalled();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
+    await submitForm();
+    expect(submitCallback).not.toHaveBeenCalled();
 
-      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-      await velgÅrsaker();
-      await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
-      await submitForm();
-      expect(submitCallback).toHaveBeenCalledWith(
-        expect.objectContaining({
-          overstyrteAndeler: [
-            expect.objectContaining({
-              refusjonsperioder: [expect.objectContaining({ overstyringÅrsak: 'UTMELDT' })],
-            }),
-          ],
-        }),
-      );
-      expect(submitCallback.mock.calls[0][0]).not.toHaveProperty('refusjonskrav');
-    },
-  );
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    await velgÅrsaker();
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
+    await submitForm();
+    expect(submitCallback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        overstyrteAndeler: [
+          expect.objectContaining({
+            refusjonsperioder: [expect.objectContaining({ overstyringÅrsak: 'UTMELDT' })],
+          }),
+        ],
+      }),
+    );
+    expect(submitCallback.mock.calls[0][0]).not.toHaveProperty('refusjonskrav');
+  });
 
   it('beholder skjemafelt, ekspansjon og dokumentkobling til riktig andel etter sortering', async () => {
     const original = refusjonsandelerForTreArbeidsgivere[0];
-    const åpneDokument = vi.fn();
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const åpneDokument = vi.fn<FormProps['åpneDokument']>();
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderOverstyring({
       åpneDokument,
       submitCallback,
@@ -125,8 +131,8 @@ describe('RefusjonskravForm', () => {
 
   it('viser bekreftede perioder og beløp under redigering og etter submit frem til nye props mottas', async () => {
     const original = refusjonsandelerForTreArbeidsgivere[0];
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    const props = {
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+    const props: RefusjonsandelDto = {
       ...original,
       refusjonsperioder: [original.refusjonsperioder[0]],
     };
@@ -179,15 +185,12 @@ describe('RefusjonskravForm', () => {
   });
 
   it('beholder DTO-strukturen i skjemadata og sorterer periodene innenfor hver andel', () => {
-    const setFormData = vi.fn();
+    const setFormData = vi.fn<FormProps['setFormData']>();
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const refusjonsandeler = [
+    const refusjonsandeler: RefusjonsandelDto[] = [
       {
         ...andel,
-        refusjonsperioder: [
-          { ...andel.refusjonsperioder[1], utfallBegrunnelse: 'Tidligere vurdert' },
-          andel.refusjonsperioder[0],
-        ],
+        refusjonsperioder: [andel.refusjonsperioder[1], andel.refusjonsperioder[0]],
       },
     ];
     const { unmount } = renderForm({ refusjonsandeler, setFormData });
@@ -206,12 +209,11 @@ describe('RefusjonskravForm', () => {
             {
               ...andel.refusjonsperioder[1],
               opprinneligFom: andel.refusjonsperioder[1].fom,
-              utfallBegrunnelse: 'Tidligere vurdert',
             },
           ],
         },
       ],
-    });
+    } satisfies OverstyrRefusjonFormValues);
     expect(refusjonsandeler[0].refusjonsperioder[0].fom).toBe('2025-04-01');
   });
 
@@ -273,36 +275,41 @@ describe('RefusjonskravForm', () => {
     { readOnly: false, erOverstyrer: true },
     { readOnly: false, erOverstyrer: false },
     { readOnly: true, erOverstyrer: true },
-  ])('viser fristavslag og låste detaljer før overstyring: $readOnly / $erOverstyrer', async props => {
-    renderForm({ ...props, refusjonsandeler: [refusjonsandelMedFristAvslag] });
+  ] satisfies Pick<FormProps, 'readOnly' | 'erOverstyrer'>[])(
+    'viser fristavslag og låste detaljer før overstyring: $readOnly / $erOverstyrer',
+    async props => {
+      renderForm({ ...props, refusjonsandeler: [refusjonsandelMedFristAvslag] });
 
-    const rad = within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }));
-    expect(rad.getByText('Etter frist')).toBeVisible();
-    await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
-    const periode = within(
-      within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('region', {
-        name: 'Periode 1',
-      }),
-    );
-    expect(periode.getByText('Avslått periode')).toBeVisible();
-    expect(periode.getByText('01.01.2025')).toBeVisible();
-    expect(periode.getByText('31.03.2025')).toBeVisible();
-    expect(
-      periode.getByText('Perioden kan ikke overstyres fordi refusjonskravet ble sendt inn etter fristen.'),
-    ).toBeVisible();
-    expect(periode.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(periode.queryByRole('combobox')).not.toBeInTheDocument();
+      const rad = within(
+        screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+      );
+      expect(rad.getByText('Etter frist')).toBeVisible();
+      await userEvent.click(rad.getByRole('button', { name: 'Vis mer' }));
+      const periode = within(
+        within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole('region', {
+          name: 'Periode 1',
+        }),
+      );
+      expect(periode.getByText('Avslått periode')).toBeVisible();
+      expect(periode.getByText('01.01.2025')).toBeVisible();
+      expect(periode.getByText('31.03.2025')).toBeVisible();
+      expect(
+        periode.getByText('Perioden kan ikke overstyres fordi refusjonskravet ble sendt inn etter fristen.'),
+      ).toBeVisible();
+      expect(periode.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(periode.queryByRole('combobox')).not.toBeInTheDocument();
 
-    await userEvent.hover(getTidslinjePerioder()[0]);
-    expect(
-      within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(
-        'Refusjonskravet er avslått fordi det ble sendt inn etter fristen. Pengene utbetales direkte til bruker.',
-      ),
-    ).toBeVisible();
-  });
+      await userEvent.hover(getTidslinjePerioder()[0]);
+      expect(
+        within(await screen.findByRole('dialog', {}, { timeout: 2000 })).getByText(
+          'Refusjonskravet er avslått fordi det ble sendt inn etter fristen. Pengene utbetales direkte til bruker.',
+        ),
+      ).toBeVisible();
+    },
+  );
 
   it('låser fristavslag og første innvilgede startdato, men lar innvilgede perioder endres og deles', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderForm({ refusjonsandeler: [refusjonsandelMedFristAvslag], submitCallback });
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
 
@@ -327,10 +334,28 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 0, overstyringÅrsak: undefined },
-      { fom: '2025-04-01', tom: '2025-04-30', refusjonPrMnd: 35000, overstyringÅrsak: 'UTMELDT' },
-      { fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000, overstyringÅrsak: 'UTMELDT' },
-    ]);
+      {
+        fom: '2025-01-01',
+        tom: '2025-03-31',
+        refusjonPrMnd: 0,
+        refusjonUtfall: 'AVSLÅTT',
+        overstyringÅrsak: undefined,
+      },
+      {
+        fom: '2025-04-01',
+        tom: '2025-04-30',
+        refusjonPrMnd: 35000,
+        refusjonUtfall: 'INNVILGET',
+        overstyringÅrsak: 'UTMELDT',
+      },
+      {
+        fom: '2025-05-01',
+        tom: '2025-06-30',
+        refusjonPrMnd: 10000,
+        refusjonUtfall: 'INNVILGET',
+        overstyringÅrsak: 'UTMELDT',
+      },
+    ] satisfies OverstyrtPeriode[]);
   });
 
   it('låser hele avslåtte kravet uten overstyringsårsak', async () => {
@@ -340,7 +365,7 @@ describe('RefusjonskravForm', () => {
           ...refusjonsandelMedFristAvslag,
           refusjonsperioder: refusjonsandelMedFristAvslag.refusjonsperioder.map(periode => ({
             ...periode,
-            utfall: 'AVSLÅTT',
+            refusjonUtfall: 'AVSLÅTT',
           })),
         },
       ],
@@ -443,9 +468,9 @@ describe('RefusjonskravForm', () => {
     },
   ] satisfies {
     endring: string;
-    endre: (perioder: RefusjonsAndelFormValues['refusjonsperioder']) => RefusjonsAndelFormValues['refusjonsperioder'];
+    endre: (perioder: RefusjonPeriode[]) => RefusjonPeriode[];
   }[])('stopper $endring fra mellomlagrede skjemadata, også ved direkte innsending', async ({ endre }) => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderForm({
       refusjonsandeler: [refusjonsandelMedFristAvslag],
       submitCallback,
@@ -481,7 +506,7 @@ describe('RefusjonskravForm', () => {
   ] satisfies { aksjonspunkt: AksjonspunktRefusjon[]; harVærtOverstyrt: boolean }[])(
     'sender overstyring med og uten tidligere aksjonspunkt: $aksjonspunkt',
     async ({ aksjonspunkt, harVærtOverstyrt }) => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
       renderForm({ aksjonspunkt, submitCallback });
       if (!harVærtOverstyrt) {
         await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
@@ -528,10 +553,10 @@ describe('RefusjonskravForm', () => {
   it.each([
     { arbeidsforholdId: undefined, forventetTittel: '1234567890123' },
     { arbeidsforholdId: 'arbeidsgiver-1', forventetTittel: '1234567890123...er-1' },
-  ])(
+  ] satisfies (Pick<RefusjonsandelDto, 'arbeidsforholdId'> & { forventetTittel: string })[])(
     'bruker aktør-id som arbeidsgiverident med tittelen "$forventetTittel"',
     async ({ arbeidsforholdId, forventetTittel }) => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
       renderOverstyring({
         submitCallback,
         refusjonsandeler: [
@@ -554,8 +579,8 @@ describe('RefusjonskravForm', () => {
   );
 
   it('beholder arbeidsgiverIdent til visning og sender mottatt arbeidsforholdId', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    const andel = {
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+    const andel: RefusjonsandelDto = {
       ...refusjonsandelerForTreArbeidsgivere[0],
       arbeidsforholdId: 'arbeidsgiver-1',
       refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
@@ -579,9 +604,9 @@ describe('RefusjonskravForm', () => {
   });
 
   it('skiller krav med samme arbeidsgiverIdent og kilde, men ulike arbeidsforholdId', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const refusjonsandeler = ['arbeidsgiver-1', 'arbeidsgiver-2'].map(arbeidsforholdId => ({
+    const refusjonsandeler = ['arbeidsgiver-1', 'arbeidsgiver-2'].map<RefusjonsandelDto>(arbeidsforholdId => ({
       ...andel,
       arbeidsforholdId,
       refusjonsperioder: [andel.refusjonsperioder[0]],
@@ -604,11 +629,11 @@ describe('RefusjonskravForm', () => {
   it.each([
     { arbeidsgiverIdent: '999999999', arbeidsforholdId: 'arbeidsgiver-2' },
     { arbeidsgiverIdent: '888888888', arbeidsforholdId: 'arbeidsgiver-1' },
-  ])(
+  ] satisfies Pick<RefusjonsandelDto, 'arbeidsgiverIdent' | 'arbeidsforholdId'>[])(
     'gjenbruker mellomlagrede beløp for riktig ident og ID: $arbeidsgiverIdent / $arbeidsforholdId',
     async andreArbeidsgiver => {
       const andel = refusjonsandelerForTreArbeidsgivere[0];
-      const refusjonsandeler = [
+      const refusjonsandeler: RefusjonsandelDto[] = [
         { ...andel, arbeidsforholdId: 'arbeidsgiver-1', refusjonsperioder: [andel.refusjonsperioder[0]] },
         { ...andel, ...andreArbeidsgiver, refusjonsperioder: [andel.refusjonsperioder[0]] },
       ];
@@ -682,8 +707,8 @@ describe('RefusjonskravForm', () => {
   it.each([undefined, 'arbeidsgiver-1'])(
     'bevarer kilde i separate krav for samme arbeidsgiver med arbeidsforholdId %s',
     async arbeidsforholdId => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
-      const andel = { ...refusjonsandelerForTreArbeidsgivere[0], arbeidsforholdId };
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const andel: RefusjonsandelDto = { ...refusjonsandelerForTreArbeidsgivere[0], arbeidsforholdId };
       renderOverstyring({
         submitCallback,
         refusjonsandeler: [
@@ -706,44 +731,59 @@ describe('RefusjonskravForm', () => {
           arbeidsgiverIdent: andel.arbeidsgiverIdent,
           ...(arbeidsforholdId ? { arbeidsforholdId } : {}),
           kilde: 'SAKSBEHANDLER',
-          refusjonsperioder: [expect.objectContaining({ fom: '2025-02-01', tom: '2025-02-28', refusjonPrMnd: 10000 })],
+          refusjonsperioder: [
+            expect.objectContaining({
+              fom: '2025-02-01',
+              tom: '2025-02-28',
+              refusjonPrMnd: 10000,
+            }),
+          ],
         },
         {
           arbeidsgiverIdent: andel.arbeidsgiverIdent,
           ...(arbeidsforholdId ? { arbeidsforholdId } : {}),
           kilde: 'INNTEKTSMELDING',
-          refusjonsperioder: [expect.objectContaining({ fom: '2025-01-01', tom: '2025-01-31', refusjonPrMnd: 42000 })],
+          refusjonsperioder: [
+            expect.objectContaining({
+              fom: '2025-01-01',
+              tom: '2025-01-31',
+              refusjonPrMnd: 42000,
+            }),
+          ],
         },
-      ]);
+      ] satisfies OverstyrtAndel[]);
     },
   );
 
   it.each([
     { fom: '2025-02-01', tom: '2025-02-28' },
     { fom: '2025-03-31', tom: '2025-03-31' },
-  ])('stopper overlappende krav fra ulike kilder, også ved direkte innsending: $fom', async periode => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    const andel = refusjonsandelerForTreArbeidsgivere[0];
-    renderOverstyring({
-      submitCallback,
-      refusjonsandeler: [
-        { ...andel, refusjonsperioder: [andel.refusjonsperioder[0]] },
-        {
-          ...andel,
-          kilde: 'SAKSBEHANDLER',
-          refusjonsperioder: [{ ...andel.refusjonsperioder[0], ...periode, refusjonPrMnd: 10000 }],
-        },
-      ],
-    });
-    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
+  ] satisfies Pick<RefusjonsperiodeDto, 'fom' | 'tom'>[])(
+    'stopper overlappende krav fra ulike kilder, også ved direkte innsending: $fom',
+    async periode => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const andel = refusjonsandelerForTreArbeidsgivere[0];
+      renderOverstyring({
+        submitCallback,
+        refusjonsandeler: [
+          { ...andel, refusjonsperioder: [andel.refusjonsperioder[0]] },
+          {
+            ...andel,
+            kilde: 'SAKSBEHANDLER',
+            refusjonsperioder: [{ ...andel.refusjonsperioder[0], ...periode, refusjonPrMnd: 10000 }],
+          },
+        ],
+      });
+      await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Refusjonskrav fra ulike kilder overlapper for samme arbeidsgiver.',
-    );
-    expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
-    await submitForm();
-    expect(submitCallback).not.toHaveBeenCalled();
-  });
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Refusjonskrav fra ulike kilder overlapper for samme arbeidsgiver.',
+      );
+      expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
+      await submitForm();
+      expect(submitCallback).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     { navn: 'beløp', endring: { refusjonPrMnd: 50000 }, forventetKilde: 'SAKSBEHANDLER' },
@@ -753,19 +793,19 @@ describe('RefusjonskravForm', () => {
     { navn: 'uendret beløp som tekst', endring: { refusjonPrMnd: '42000' }, forventetKilde: 'INNTEKTSMELDING' },
   ] satisfies {
     navn: string;
-    endring: Partial<RefusjonsAndelFormValues['refusjonsperioder'][number]>;
-    forventetKilde: string;
+    endring: Partial<RefusjonPeriode>;
+    forventetKilde: RefusjonKilde;
   }[])(
     'utleder kilde ved $navn og beholder original kilde på uendrede andeler',
     async ({ endring, forventetKilde }) => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
-      const refusjonsandeler = [
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const refusjonsandeler: RefusjonsandelDto[] = [
         {
           ...refusjonsandelerForTreArbeidsgivere[0],
           refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
         },
         refusjonsandelerForTreArbeidsgivere[1],
-        { ...refusjonsandelerForTreArbeidsgivere[2], kilde: 'SAKSBEHANDLER' as const },
+        { ...refusjonsandelerForTreArbeidsgivere[2], kilde: 'SAKSBEHANDLER' },
       ];
       renderOverstyring({
         submitCallback,
@@ -789,7 +829,7 @@ describe('RefusjonskravForm', () => {
       await submitForm();
 
       expect(submitCallback).toHaveBeenCalledTimes(1);
-      expect(submitCallback.mock.calls[0][0].overstyrteAndeler.map(({ kilde }: { kilde: string }) => kilde)).toEqual([
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler.map(({ kilde }) => kilde)).toEqual([
         forventetKilde,
         'INNTEKTSMELDING',
         'SAKSBEHANDLER',
@@ -799,7 +839,7 @@ describe('RefusjonskravForm', () => {
   );
 
   it('sender saksbehandler som kilde når en periode fjernes uten å endre de gjenværende periodene', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
@@ -823,16 +863,22 @@ describe('RefusjonskravForm', () => {
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0]).toEqual(
       expect.objectContaining({
         kilde: 'SAKSBEHANDLER',
-        refusjonsperioder: [expect.objectContaining({ fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 42000 })],
+        refusjonsperioder: [
+          expect.objectContaining({
+            fom: '2025-01-01',
+            tom: '2025-03-31',
+            refusjonPrMnd: 42000,
+          }),
+        ],
       }),
     );
   });
 
-  it.each(['IKKE_INNENFOR_FRIST', 'UTMELDT', 'ALLEREDE_DIREKTE_UTBETALT'] as const)(
+  it.each(['IKKE_INNENFOR_FRIST', 'UTMELDT', 'ALLEREDE_DIREKTE_UTBETALT'] satisfies RefusjonUtfallÅrsak[])(
     'forhåndsutfyller mottatt overstyringsårsak %s og sender den ved beløpsendring',
     async overstyringÅrsak => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
-      const setFormData = vi.fn();
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const setFormData = vi.fn<FormProps['setFormData']>();
       const andel = refusjonsandelerForTreArbeidsgivere[0];
       const { unmount } = renderOverstyring({
         submitCallback,
@@ -865,40 +911,43 @@ describe('RefusjonskravForm', () => {
     { readOnly: true, erOverstyrer: true },
     { readOnly: false, erOverstyrer: false },
     { readOnly: true, erOverstyrer: false },
-  ])('hindrer redigering og innsending uten tilgang: $readOnly / $erOverstyrer', async props => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    const andel = refusjonsandelerForTreArbeidsgivere[0];
-    renderOverstyring({
-      ...props,
-      submitCallback,
-      aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Tidligere overstyrt refusjon' }],
-      refusjonsandeler: [
-        {
-          ...andel,
-          refusjonsperioder: [{ ...andel.refusjonsperioder[0], utfall: 'AVSLÅTT' }],
-        },
-      ],
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS');
+  ] satisfies Pick<FormProps, 'readOnly' | 'erOverstyrer'>[])(
+    'hindrer redigering og innsending uten tilgang: $readOnly / $erOverstyrer',
+    async props => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const andel = refusjonsandelerForTreArbeidsgivere[0];
+      renderOverstyring({
+        ...props,
+        submitCallback,
+        aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Tidligere overstyrt refusjon' }],
+        refusjonsandeler: [
+          {
+            ...andel,
+            refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall: 'AVSLÅTT' }],
+          },
+        ],
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+      const innhold = getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS');
 
-    expect(screen.queryByRole('button', { name: /Overstyr|Har overstyrt/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
-    expect(within(innhold).queryByRole('textbox')).not.toBeInTheDocument();
-    expect(within(innhold).queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
-    expect(within(innhold).queryByRole('button', { name: 'Lagre' })).not.toBeInTheDocument();
-    expect(within(innhold).getByText('01.01.2025')).toBeInTheDocument();
-    expect(within(innhold).getByText('42000')).toBeInTheDocument();
-    expect(screen.getByText('Tidligere overstyrt refusjon')).toBeInTheDocument();
-    expect(within(innhold).queryByText('Årsak til overstyring')).not.toBeInTheDocument();
-    expect(within(innhold).queryByText('Ikke innenfor fristen')).not.toBeInTheDocument();
-    expect(within(innhold).queryByRole('combobox')).not.toBeInTheDocument();
-    await submitForm();
-    expect(submitCallback).not.toHaveBeenCalled();
-  });
+      expect(screen.queryByRole('button', { name: /Overstyr|Har overstyrt/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+      expect(within(innhold).queryByRole('textbox')).not.toBeInTheDocument();
+      expect(within(innhold).queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
+      expect(within(innhold).queryByRole('button', { name: 'Lagre' })).not.toBeInTheDocument();
+      expect(within(innhold).getByText('01.01.2025')).toBeInTheDocument();
+      expect(within(innhold).getByText('42000')).toBeInTheDocument();
+      expect(screen.getByText('Tidligere overstyrt refusjon')).toBeInTheDocument();
+      expect(within(innhold).queryByText('Årsak til overstyring')).not.toBeInTheDocument();
+      expect(within(innhold).queryByText('Ikke innenfor fristen')).not.toBeInTheDocument();
+      expect(within(innhold).queryByRole('combobox')).not.toBeInTheDocument();
+      await submitForm();
+      expect(submitCallback).not.toHaveBeenCalled();
+    },
+  );
 
   it('viser tidligere overstyring med utført aksjonspunkt uten overstyringsrolle', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderForm({
       aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO' }],
       erOverstyrer: false,
@@ -924,7 +973,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it('gjenopptar en aktiv overstyring fra mellomlagrede skjemadata', async () => {
-    const setFormData = vi.fn();
+    const setFormData = vi.fn<FormProps['setFormData']>();
     const { unmount } = renderOverstyring({ setFormData });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Mellomlagret overstyring');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
@@ -1016,37 +1065,39 @@ describe('RefusjonskravForm', () => {
     { readOnly: false, erOverstyrer: true },
     { readOnly: false, erOverstyrer: false },
     { readOnly: true, erOverstyrer: true },
-  ])('åpner riktig rad fra tidslinjen uten å aktivere overstyring: $readOnly / $erOverstyrer', async props => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    renderForm({
-      ...props,
-      submitCallback,
-      refusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Arbeidsgiver' }));
-    await userEvent.click(getTidslinjePerioder()[0]);
+  ] satisfies Pick<FormProps, 'readOnly' | 'erOverstyrer'>[])(
+    'åpner riktig rad fra tidslinjen uten å aktivere overstyring: $readOnly / $erOverstyrer',
+    async props => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      renderForm({
+        ...props,
+        submitCallback,
+        refusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Arbeidsgiver' }));
+      await userEvent.click(getTidslinjePerioder()[0]);
 
-    const innhold = within(getÅpentAndelInnhold('Nordlys Teknologi AS'));
-    expect(innhold.getByText('28000')).toBeVisible();
-    expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(innhold.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
-    expect(
-      within(screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ })).getByRole(
-        'button',
-        { name: 'Vis mer' },
-      ),
-    ).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
-    await submitForm();
-    expect(submitCallback).not.toHaveBeenCalled();
-  });
+      const innhold = within(getÅpentAndelInnhold('Nordlys Teknologi AS'));
+      expect(innhold.getByText('28000')).toBeVisible();
+      expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(innhold.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
+      expect(
+        within(
+          screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
+        ).getByRole('button', { name: 'Vis mer' }),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Avbryt overstyring' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+      await submitForm();
+      expect(submitCallback).not.toHaveBeenCalled();
+    },
+  );
 
   it('åpner riktig andel fra tidslinjen med mus og tastatur uten å lukke ved gjentatt klikk', async () => {
     renderOverstyring({
       refusjonsandeler: refusjonsandelerForTreArbeidsgivere.map(andel => ({
         ...andel,
-        refusjonsperioder: andel.refusjonsperioder.map(periode => ({ ...periode, utfall: 'INNVILGET' })),
+        refusjonsperioder: andel.refusjonsperioder.map(periode => ({ ...periode, refusjonUtfall: 'INNVILGET' })),
       })),
     });
     const perioder = getTidslinjePerioder();
@@ -1094,7 +1145,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it('sender oppdelte perioder med høyere beløp, null og valgte årsaker', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
@@ -1131,18 +1182,20 @@ describe('RefusjonskravForm', () => {
                 fom: '2025-01-01',
                 tom: '2025-01-31',
                 refusjonPrMnd: 50000,
+                refusjonUtfall: 'INNVILGET',
                 overstyringÅrsak: 'IKKE_INNENFOR_FRIST',
               },
               {
                 fom: '2025-02-01',
                 tom: '2025-03-31',
                 refusjonPrMnd: 0,
+                refusjonUtfall: 'INNVILGET',
                 overstyringÅrsak: 'ALLEREDE_DIREKTE_UTBETALT',
               },
             ],
           },
         ],
-      }),
+      } satisfies OverstyrRefusjonskravSubmitType),
     );
   });
 
@@ -1202,30 +1255,33 @@ describe('RefusjonskravForm', () => {
     ['Ikke innenfor fristen', 'IKKE_INNENFOR_FRIST'],
     ['Utmeldt', 'UTMELDT'],
     ['Allerede utbetalt direkte', 'ALLEREDE_DIREKTE_UTBETALT'],
-  ])('bevarer og viser valgt årsak %s når beløpet tilbakestilles', async (navn, overstyringÅrsak) => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    renderOverstyring({ submitCallback });
-    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
-    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
-    const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
-    await userEvent.clear(beløp);
-    await userEvent.type(beløp, '50000');
-    await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), overstyringÅrsak);
-    expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveDisplayValue(navn);
-    await userEvent.clear(beløp);
-    await userEvent.type(beløp, '42000');
-    expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveDisplayValue(navn);
-    await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
-    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-      expect.objectContaining({ refusjonPrMnd: 42000, overstyringÅrsak }),
-    ]);
-  });
+  ] satisfies [string, RefusjonUtfallÅrsak][])(
+    'bevarer og viser valgt årsak %s når beløpet tilbakestilles',
+    async (navn, overstyringÅrsak) => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      renderOverstyring({ submitCallback });
+      await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+      const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
+      const beløp = innhold.getByRole('textbox', { name: 'Refusjonsbeløp per måned' });
+      await userEvent.clear(beløp);
+      await userEvent.type(beløp, '50000');
+      await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), overstyringÅrsak);
+      expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveDisplayValue(navn);
+      await userEvent.clear(beløp);
+      await userEvent.type(beløp, '42000');
+      expect(innhold.getByRole('combobox', { name: 'Årsak til overstyring' })).toHaveDisplayValue(navn);
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+      await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
+        expect.objectContaining({ refusjonPrMnd: 42000, overstyringÅrsak }),
+      ]);
+    },
+  );
 
   it.each(['2025-02-28', '2025-05-31'])('sender siste tom %s når sluttdatoen er flyttet', async tom => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
@@ -1253,7 +1309,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it.each([undefined, '', TIDENES_ENDE])('viser og sender perioder med åpen slutt når tom er %s', async tom => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
@@ -1303,7 +1359,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it('skiller tomt beløp fra null og sender heltall direkte fra hovedskjemaet', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
@@ -1330,7 +1386,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it.each(['37 500,50', '37500.50'])('avviser desimalbeløp "%s"', async verdi => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
@@ -1353,8 +1409,8 @@ describe('RefusjonskravForm', () => {
   it.each([37500.5, '37500.50'])(
     'blokkerer mellomlagrede desimalbeløp "%s" når raden er lukket',
     async refusjonPrMnd => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
-      const andel = {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const andel: RefusjonsandelDto = {
         ...refusjonsandelerForTreArbeidsgivere[0],
         refusjonsperioder: [refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0]],
       };
@@ -1383,7 +1439,7 @@ describe('RefusjonskravForm', () => {
   it.each(['', 'ugyldig', '1e309'])(
     'utelater ikke-endelige beløp fra visningen og beholder faktisk null: "%s"',
     async verdi => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
       renderOverstyring({ submitCallback });
       await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
@@ -1450,7 +1506,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it('utelater ufullstendige og ugyldige datoer fra visningen uten å tillate innsending', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
@@ -1480,11 +1536,40 @@ describe('RefusjonskravForm', () => {
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
   });
 
-  it.each([undefined, 'INNVILGET', 'AVSLÅTT', 'REDUSERT'] as const)(
-    'bevarer utfallet %s i skjemadata uten å sende det ved overstyring',
-    async utfall => {
-      const submitCallback = vi.fn().mockResolvedValue(undefined);
-      const setFormData = vi.fn();
+  it.each([undefined, 'REDUSERT'] satisfies RefusjonsperiodeDto['refusjonUtfall'][])(
+    'setter INNVILGET på nye perioder uten å endre opprinnelig utfall %s',
+    async refusjonUtfall => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const setFormData = vi.fn<FormProps['setFormData']>();
+      const original = refusjonsandelerForTreArbeidsgivere[0];
+      const andel: RefusjonsandelDto = {
+        ...original,
+        refusjonsperioder: [{ ...original.refusjonsperioder[0], refusjonUtfall }],
+      };
+      const { unmount } = renderOverstyring({ refusjonsandeler: [andel], submitCallback, setFormData });
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
+      await userEvent.type(screen.getByRole('textbox', { name: 'Periode fra og med' }), '01.02.2025');
+      await userEvent.type(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '1000');
+      await velgÅrsaker();
+      await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Ny refusjonsperiode');
+      await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+
+      await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
+        expect.objectContaining({ fom: '2025-01-01', refusjonUtfall }),
+        expect.objectContaining({ fom: '2025-02-01', refusjonUtfall: 'INNVILGET' }),
+      ]);
+      unmount();
+      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[1].refusjonUtfall).toBe('INNVILGET');
+    },
+  );
+
+  it.each([undefined, 'INNVILGET', 'AVSLÅTT', 'REDUSERT'] satisfies RefusjonsperiodeDto['refusjonUtfall'][])(
+    'bevarer utfallet %s i skjemadata og sender det ved overstyring',
+    async refusjonUtfall => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const setFormData = vi.fn<FormProps['setFormData']>();
       const andel = refusjonsandelerForTreArbeidsgivere[0];
       const { unmount } = renderOverstyring({
         submitCallback,
@@ -1496,7 +1581,7 @@ describe('RefusjonskravForm', () => {
             {
               ...andel,
               arbeidsgiverTittel: 'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
-              refusjonsperioder: [{ ...andel.refusjonsperioder[0], utfall }],
+              refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonUtfall }],
             },
           ],
         },
@@ -1504,7 +1589,10 @@ describe('RefusjonskravForm', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder[0]).toHaveProperty(
+        'refusjonUtfall',
+        refusjonUtfall,
+      );
 
       await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
       const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
@@ -1519,11 +1607,10 @@ describe('RefusjonskravForm', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
       await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(2));
       expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
-        expect.objectContaining({ refusjonPrMnd: 500 }),
+        expect.objectContaining({ refusjonPrMnd: 500, refusjonUtfall }),
       ]);
-      expect(submitCallback.mock.calls[1][0].overstyrteAndeler[0].refusjonsperioder[0]).not.toHaveProperty('utfall');
       unmount();
-      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].utfall).toBe(utfall);
+      expect(setFormData.mock.calls[0][0].refusjonsandeler[0].refusjonsperioder[0].refusjonUtfall).toBe(refusjonUtfall);
     },
   );
 
@@ -1542,7 +1629,7 @@ describe('RefusjonskravForm', () => {
         'Periodene kan ikke starte før opprinnelig fra-dato og må være uten hull eller overlapp. ' +
         'Opprinnelige perioder: 01.01.2025 - 31.03.2025 og 01.04.2025 - 30.06.2025.',
     },
-  ])(
+  ] satisfies { perioder: Pick<RefusjonsperiodeDto, 'fom' | 'tom'>[]; forventetMelding: string }[])(
     'viser opprinnelige perioder i feilmeldingen ved ugyldig oppdeling: $perioder',
     async ({ perioder, forventetMelding }) => {
       const andel = refusjonsandelerForTreArbeidsgivere[0];
@@ -1567,7 +1654,7 @@ describe('RefusjonskravForm', () => {
   );
 
   it('låser første startdato og stopper ugyldige perioder og beløp, også når raden lukkes', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     renderOverstyring({ submitCallback });
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
@@ -1618,7 +1705,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it('beregner sammenhengende sluttdatoer også når en opprinnelig mellomgrense flyttes', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
@@ -1626,8 +1713,8 @@ describe('RefusjonskravForm', () => {
         {
           ...andel,
           refusjonsperioder: [
-            { ...andel.refusjonsperioder[0], utfall: 'INNVILGET' },
-            { ...andel.refusjonsperioder[1], utfall: 'INNVILGET' },
+            { ...andel.refusjonsperioder[0], refusjonUtfall: 'INNVILGET' },
+            { ...andel.refusjonsperioder[1], refusjonUtfall: 'INNVILGET' },
           ],
         },
       ],
@@ -1677,7 +1764,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it.each(['2025-06-30', TIDENES_ENDE])('beholder sluttdato %s når siste originale periode slettes', async tom => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
@@ -1705,7 +1792,7 @@ describe('RefusjonskravForm', () => {
   });
 
   it('beholder den flyttede sluttdatoen når kronologisk siste periode slettes fra midten av feltlisten', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
@@ -1743,9 +1830,11 @@ describe('RefusjonskravForm', () => {
   });
 
   it('bruker kronologisk siste originalperiode når en ny periode legges til fra en usortert DTO', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
-    const refusjonsandeler = [{ ...andel, refusjonsperioder: andel.refusjonsperioder.toReversed() }];
+    const refusjonsandeler: RefusjonsandelDto[] = [
+      { ...andel, refusjonsperioder: andel.refusjonsperioder.toReversed() },
+    ];
     renderOverstyring({ submitCallback, refusjonsandeler });
     await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
     const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
@@ -1758,7 +1847,11 @@ describe('RefusjonskravForm', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
     expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
-      expect.objectContaining({ fom: '2025-05-01', tom: '2025-06-30', refusjonPrMnd: 10000 }),
+      expect.objectContaining({
+        fom: '2025-05-01',
+        tom: '2025-06-30',
+        refusjonPrMnd: 10000,
+      }),
     );
     expect(refusjonsandeler[0].refusjonsperioder[0].fom).toBe('2025-04-01');
   });
@@ -1768,38 +1861,41 @@ describe('RefusjonskravForm', () => {
     { tom: '2025-05-31', fom: '01.02.2025' },
     { tom: '2025-05-31', fom: '01.04.2025' },
     { tom: undefined, fom: '01.04.2025' },
-  ])('beholder gjeldende slutt $tom ved ny delperiode fra $fom', async ({ tom, fom }) => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    const andel = refusjonsandelerForTreArbeidsgivere[0];
-    renderOverstyring({
-      submitCallback,
-      formData: {
-        erOverstyring: true,
-        begrunnelse: 'Mellomlagret overstyring',
-        refusjonsandeler: [
-          {
-            ...andel,
-            arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
-            refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom }],
-          },
-        ],
-      },
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
-    await userEvent.type(screen.getByRole('textbox', { name: 'Periode fra og med' }), fom);
-    await userEvent.type(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '30000');
-    await velgÅrsaker();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
-    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
-    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
-      expect.objectContaining({ tom: tom || TIDENES_ENDE, refusjonPrMnd: 30000 }),
-    );
-  });
+  ] satisfies Pick<RefusjonPeriode, 'fom' | 'tom'>[])(
+    'beholder gjeldende slutt $tom ved ny delperiode fra $fom',
+    async ({ tom, fom }) => {
+      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+      const andel = refusjonsandelerForTreArbeidsgivere[0];
+      renderOverstyring({
+        submitCallback,
+        formData: {
+          erOverstyring: true,
+          begrunnelse: 'Mellomlagret overstyring',
+          refusjonsandeler: [
+            {
+              ...andel,
+              arbeidsgiverTittel: formaterArbeidsgiver(arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent]),
+              refusjonsperioder: [{ ...andel.refusjonsperioder[0], tom }],
+            },
+          ],
+        },
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
+      await userEvent.type(screen.getByRole('textbox', { name: 'Periode fra og med' }), fom);
+      await userEvent.type(screen.getAllByRole('textbox', { name: 'Refusjonsbeløp per måned' })[1], '30000');
+      await velgÅrsaker();
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
+      await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+      await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+      expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder.at(-1)).toEqual(
+        expect.objectContaining({ tom: tom || TIDENES_ENDE, refusjonPrMnd: 30000 }),
+      );
+    },
+  );
 
   it('beholder kronologisk siste slutt ved append fra en usortert mellomlagret feltliste', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const andel = refusjonsandelerForTreArbeidsgivere[0];
     renderOverstyring({
       submitCallback,
@@ -1878,11 +1974,11 @@ const velgÅrsaker = async () => {
 };
 
 const renderOverstyring = (props: Partial<ComponentProps<typeof RefusjonskravForm>> = {}) => {
-  const refusjonsandeler = props.refusjonsandeler ?? [
+  const refusjonsandeler: RefusjonsandelDto[] = props.refusjonsandeler ?? [
     {
       ...refusjonsandelerForTreArbeidsgivere[0],
       refusjonsperioder: [
-        { ...refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0], utfall: 'INNVILGET' as const },
+        { ...refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0], refusjonUtfall: 'INNVILGET' },
       ],
     },
   ];

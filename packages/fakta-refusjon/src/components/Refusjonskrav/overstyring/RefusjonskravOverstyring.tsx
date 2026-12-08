@@ -236,6 +236,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                   fom: '',
                   tom: perioder.toSorted(sortPeriodsByFom).at(-1)?.tom || TIDENES_ENDE,
                   refusjonPrMnd: undefined,
+                  refusjonUtfall: 'INNVILGET',
                 })
               }
             >
