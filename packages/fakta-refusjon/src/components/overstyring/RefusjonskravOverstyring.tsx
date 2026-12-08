@@ -13,10 +13,10 @@ import { ISO_DATE_FORMAT, notEmpty, periodFormat, sortPeriodsByFom, TIDENES_ENDE
 
 import type { RefusjonsandelDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
 import type { OverstyrRefusjonFormValues } from '../../types/formValues';
-import { erEndretRefusjonsperiode } from './erEndretRefusjonsperiode';
-import { erGyldigeLåstePerioder } from './erGyldigeLåstePerioder';
-import { erGyldigOppdeling } from './erGyldigOppdeling';
-import { utledRefusjonsperioder } from './utledRefusjonsperioder';
+import { erEndretRefusjonsperiode } from '../../utils/overstyring/erEndretRefusjonsperiode';
+import { erGyldigeLåstePerioder } from '../../utils/overstyring/erGyldigeLåstePerioder';
+import { erGyldigOppdeling } from '../../utils/overstyring/erGyldigOppdeling';
+import { utledRefusjonsperioder } from '../../utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
   andelIndex: number;

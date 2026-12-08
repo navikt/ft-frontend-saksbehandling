@@ -7,13 +7,9 @@ import { RhfForm, RhfTextarea, SubmitButton } from '@navikt/ft-form-hooks';
 import { hasValidDate, hasValidInteger, maxLength, minLength, minValue, required } from '@navikt/ft-form-validators';
 import { AssessedBy } from '@navikt/ft-plattform-komponenter';
 import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
-import { sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
+import { formaterArbeidsgiver, notEmpty, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { erEndretRefusjonsperiode } from './components/overstyring/erEndretRefusjonsperiode';
-import { erGyldigeLåstePerioder } from './components/overstyring/erGyldigeLåstePerioder';
-import { erGyldigOppdeling } from './components/overstyring/erGyldigOppdeling';
 import { RefusjonskravOverstyring } from './components/overstyring/RefusjonskravOverstyring';
-import { utledRefusjonsperioder } from './components/overstyring/utledRefusjonsperioder';
 import { RefusjonskravTabell } from './components/tabell/RefusjonskravTabell';
 import { RefusjonsTidslinje } from './components/tidslinje/RefusjonsTidslinje';
 import { useOpenRows } from './hooks/useOpenRows';
@@ -21,7 +17,11 @@ import { useOverstyring } from './hooks/useOverstyring';
 import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
 import type { RefusjonsandelDto, Saksdokument } from './types/dataTypes';
 import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './types/formValues';
-import { finnOpprinneligAndel, formaterAndelNavn, refusjonsandelNøkkel } from './utils/andelUtils';
+import { refusjonsandelNøkkel } from './utils/andelUtils';
+import { erEndretRefusjonsperiode } from './utils/overstyring/erEndretRefusjonsperiode';
+import { erGyldigeLåstePerioder } from './utils/overstyring/erGyldigeLåstePerioder';
+import { erGyldigOppdeling } from './utils/overstyring/erGyldigOppdeling';
+import { utledRefusjonsperioder } from './utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
   aksjonspunkt: AksjonspunktRefusjon[];
@@ -183,6 +183,20 @@ export const RefusjonskravForm = ({
     </RhfForm>
   );
 };
+
+const finnOpprinneligAndel = (
+  andel: Omit<RefusjonsandelDto, 'refusjonsperioder'>,
+  opprinneligeAndeler: RefusjonsandelDto[],
+) => notEmpty(opprinneligeAndeler.find(original => refusjonsandelNøkkel(original) === refusjonsandelNøkkel(andel)));
+
+const formaterAndelNavn =
+  (arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId) => (andel: RefusjonsandelDto) => {
+    const arbeidsgiverOpplysninger = arbeidsgiverOpplysningerPerId[andel.arbeidsgiverIdent];
+    const arbeidsforholdIdSuffiks = andel.arbeidsforholdId ? `...${andel.arbeidsforholdId.slice(-4)}` : '';
+    return arbeidsgiverOpplysninger?.navn
+      ? formaterArbeidsgiver(arbeidsgiverOpplysninger, andel.arbeidsforholdId)
+      : `${andel.arbeidsgiverIdent}${arbeidsforholdIdSuffiks}`;
+  };
 
 const utledAndelerTilVisning = (
   andeler: RefusjonsAndelFormValues[],
