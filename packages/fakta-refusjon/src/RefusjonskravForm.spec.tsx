@@ -7,16 +7,16 @@ import { vi } from 'vitest';
 
 import { createIntl, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidsgiverOpplysningerPerId';
-import { dokumenter } from '../../../testdata/dokumenter';
-import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../../../testdata/fristAvslåttMedNullbeløp';
-import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
-import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from '../../types/aksjonspunkt';
-import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
-import type { OverstyrRefusjonFormValues, RefusjonPeriode } from './formValues';
+import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysningerPerId';
+import { dokumenter } from '../testdata/dokumenter';
+import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../testdata/fristAvslåttMedNullbeløp';
+import { refusjonsandelerForTreArbeidsgivere } from '../testdata/treArbeidsgivere';
 import { RefusjonskravForm } from './RefusjonskravForm';
+import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
+import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from './types/dataTypes';
+import type { OverstyrRefusjonFormValues, RefusjonPeriode } from './types/formValues';
 
-import messages from '../../../i18n/nb_NO.json';
+import messages from '../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 

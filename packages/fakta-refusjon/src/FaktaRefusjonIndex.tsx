@@ -3,10 +3,10 @@ import { RawIntlProvider } from 'react-intl';
 import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
 import { createIntl } from '@navikt/ft-utils';
 
-import type { OverstyrRefusjonFormValues } from './components/tabell/formValues';
-import { RefusjonskravForm } from './components/tabell/RefusjonskravForm';
+import { RefusjonskravForm } from './RefusjonskravForm';
 import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
 import type { FordelingGrunnlagDto, Saksdokument } from './types/dataTypes';
+import type { OverstyrRefusjonFormValues } from './types/formValues';
 
 import messages from '../i18n/nb_NO.json';
 

@@ -9,19 +9,19 @@ import { AssessedBy } from '@navikt/ft-plattform-komponenter';
 import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
 import { sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { useOverstyring } from '../../hooks/useOverstyring';
-import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from '../../types/aksjonspunkt';
-import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
-import { RefusjonsTidslinje } from '../RefusjonsTidslinje';
-import { finnOpprinneligAndel, formaterAndelNavn, refusjonsandelNøkkel, utledAndelerTilVisning } from './andelUtils';
-import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './formValues';
-import { erEndretRefusjonsperiode } from './overstyring/erEndretRefusjonsperiode';
-import { erGyldigeLåstePerioder } from './overstyring/erGyldigeLåstePerioder';
-import { erGyldigOppdeling } from './overstyring/erGyldigOppdeling';
-import { RefusjonskravOverstyring } from './overstyring/RefusjonskravOverstyring';
-import { utledRefusjonsperioder } from './overstyring/utledRefusjonsperioder';
-import { RefusjonskravTabell } from './RefusjonskravTabell';
-import { useOpenRows } from './useOpenRows';
+import { erEndretRefusjonsperiode } from './components/overstyring/erEndretRefusjonsperiode';
+import { erGyldigeLåstePerioder } from './components/overstyring/erGyldigeLåstePerioder';
+import { erGyldigOppdeling } from './components/overstyring/erGyldigOppdeling';
+import { RefusjonskravOverstyring } from './components/overstyring/RefusjonskravOverstyring';
+import { utledRefusjonsperioder } from './components/overstyring/utledRefusjonsperioder';
+import { RefusjonskravTabell } from './components/tabell/RefusjonskravTabell';
+import { RefusjonsTidslinje } from './components/tidslinje/RefusjonsTidslinje';
+import { useOpenRows } from './hooks/useOpenRows';
+import { useOverstyring } from './hooks/useOverstyring';
+import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
+import type { RefusjonsandelDto, Saksdokument } from './types/dataTypes';
+import type { OverstyrRefusjonFormValues, RefusjonsAndelFormValues } from './types/formValues';
+import { finnOpprinneligAndel, formaterAndelNavn, refusjonsandelNøkkel } from './utils/andelUtils';
 
 interface Props {
   aksjonspunkt: AksjonspunktRefusjon[];
@@ -183,6 +183,26 @@ export const RefusjonskravForm = ({
     </RhfForm>
   );
 };
+
+const utledAndelerTilVisning = (
+  andeler: RefusjonsAndelFormValues[],
+  refusjonsandeler: RefusjonsandelDto[],
+): RefusjonsandelDto[] =>
+  andeler.map(andel => ({
+    ...andel,
+    refusjonsperioder: utledRefusjonsperioder(
+      andel.refusjonsperioder,
+      finnOpprinneligAndel(andel, refusjonsandeler),
+    ).filter(
+      periode =>
+        Number.isFinite(periode.refusjonPrMnd) &&
+        !required(periode.fom) &&
+        !required(periode.tom) &&
+        !hasValidDate(periode.fom) &&
+        (periode.tom === TIDENES_ENDE || !hasValidDate(periode.tom)) &&
+        periode.fom <= periode.tom,
+    ),
+  }));
 
 const buildInitialValues = (
   aksjonspunkt: AksjonspunktRefusjon[],

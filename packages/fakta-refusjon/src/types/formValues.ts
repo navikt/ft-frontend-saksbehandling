@@ -1,4 +1,4 @@
-import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
+import type { RefusjonsandelDto, RefusjonsperiodeDto } from './dataTypes';
 
 export type OverstyrRefusjonFormValues = {
   erOverstyring: boolean;

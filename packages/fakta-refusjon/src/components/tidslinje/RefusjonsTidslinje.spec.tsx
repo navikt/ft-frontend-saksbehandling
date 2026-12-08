@@ -6,11 +6,11 @@ import { vi } from 'vitest';
 
 import { createIntl } from '@navikt/ft-utils';
 
-import { refusjonsandelerForTreArbeidsgivere } from '../../testdata/treArbeidsgivere';
-import type { RefusjonsandelDto, RefusjonUtfall, RefusjonUtfallÅrsak } from '../types/dataTypes';
+import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
+import type { RefusjonsandelDto, RefusjonUtfall, RefusjonUtfallÅrsak } from '../../types/dataTypes';
 import { RefusjonsTidslinje } from './RefusjonsTidslinje';
 
-import messages from '../../i18n/nb_NO.json';
+import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 

@@ -1,8 +1,8 @@
 import { TIDENES_ENDE } from '@navikt/ft-utils';
 
-import { refusjonsandelerForTreArbeidsgivere } from '../../../../testdata/treArbeidsgivere';
-import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../../types/dataTypes';
-import type { RefusjonPeriode } from '../formValues';
+import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
+import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
+import type { RefusjonPeriode } from '../../types/formValues';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
 
 describe('utledRefusjonsperioder', () => {

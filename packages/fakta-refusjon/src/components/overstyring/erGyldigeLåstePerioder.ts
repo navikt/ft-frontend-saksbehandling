@@ -1,15 +1,14 @@
 import { addDaysToDate, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import type { RefusjonsandelDto } from '../../../types/dataTypes';
-import { erAvslåttEtterFrist } from '../erAvslåttEtterFrist';
-import type { RefusjonsAndelFormValues } from '../formValues';
+import type { RefusjonsandelDto } from '../../types/dataTypes';
+import type { RefusjonsAndelFormValues } from '../../types/formValues';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
 
 export const erGyldigeLåstePerioder = (
   perioder: RefusjonsAndelFormValues['refusjonsperioder'],
   opprinneligAndel: RefusjonsandelDto,
 ) => {
-  const låstePerioder = opprinneligAndel.refusjonsperioder.filter(erAvslåttEtterFrist);
+  const låstePerioder = opprinneligAndel.refusjonsperioder.filter(periode => periode.refusjonUtfall === 'AVSLÅTT');
   if (låstePerioder.length === 0) {
     return true;
   }
@@ -27,7 +26,7 @@ export const erGyldigeLåstePerioder = (
       periode.tom === originalTom &&
       periode.refusjonPrMnd === original.refusjonPrMnd &&
       periode.overstyringÅrsak === original.overstyringÅrsak &&
-      erAvslåttEtterFrist(periode) &&
+      periode.refusjonUtfall === 'AVSLÅTT' &&
       (!opprinneligAndel.refusjonsperioder.some(p => p.fom > originalTom) ||
         utlededePerioder.some(p => p.fom === addDaysToDate(originalTom, 1)))
     );

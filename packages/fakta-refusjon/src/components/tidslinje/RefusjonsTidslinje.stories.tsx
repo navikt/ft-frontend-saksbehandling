@@ -5,10 +5,10 @@ import { action } from 'storybook/actions';
 
 import { createIntl } from '@navikt/ft-utils';
 
-import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../types/dataTypes';
+import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
 import { RefusjonsTidslinje } from './RefusjonsTidslinje';
 
-import messages from '../../i18n/nb_NO.json';
+import messages from '../../../i18n/nb_NO.json';
 
 import '@navikt/ft-ui-komponenter/dist/style.css';
 

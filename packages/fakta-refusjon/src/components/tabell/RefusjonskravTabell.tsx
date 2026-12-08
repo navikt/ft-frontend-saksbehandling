@@ -7,8 +7,7 @@ import { Button, type SortState, Table, Tag, VStack } from '@navikt/ds-react';
 import { BeløpLabel, DateLabel, NoWrap, PeriodLabel } from '@navikt/ft-ui-komponenter';
 
 import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
-import { refusjonsandelNøkkel } from './andelUtils';
-import { erAvslåttEtterFrist } from './erAvslåttEtterFrist';
+import { refusjonsandelNøkkel } from '../../utils/andelUtils';
 
 interface Props {
   rader: RefusjonsandelDto[];
@@ -129,7 +128,7 @@ export const RefusjonskravTabell = ({
                       <FormattedMessage id="RefusjonskravTabell.Tilkommet" />
                     </Tag>
                   )}
-                  {refusjonsperioder.some(erAvslåttEtterFrist) && (
+                  {refusjonsperioder.some(p => p.refusjonUtfall === 'AVSLÅTT') && (
                     <Tag
                       size="small"
                       variant="moderate"
