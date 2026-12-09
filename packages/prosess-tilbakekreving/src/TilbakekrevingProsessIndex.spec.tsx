@@ -62,6 +62,7 @@ describe('TilbakekrevingProsessIndex', () => {
                 tom: '2019-03-31',
                 vilkarResultat: 'FORSTO_BURDE_FORSTAATT',
                 begrunnelse: 'Mottaker burde forstått at utbetalingen var feil',
+                feilutbetalingBelop: 10,
                 vilkarResultatInfo: {
                   begrunnelse: 'Simpel uaktsomhet',
                   aktsomhet: 'SIMPEL_UAKTSOM',
