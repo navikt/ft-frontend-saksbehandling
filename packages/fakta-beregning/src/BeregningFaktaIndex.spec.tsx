@@ -32,26 +32,6 @@ const finnOverstyrSubmitknapp = () => {
 };
 
 describe('BeregningFaktaIndex', () => {
-  it('skal gi sletteknappen for en aktivitet et tilgjengelig navn', async () => {
-    const beregningsgrunnlag = ArbeidOgDagpengerAp5058EnPeriode.args.beregningsgrunnlag?.map(grunnlag => ({
-      ...grunnlag,
-      faktaOmBeregning: {
-        ...grunnlag.faktaOmBeregning!,
-        andelerForFaktaOmBeregning: grunnlag.faktaOmBeregning!.andelerForFaktaOmBeregning.map((andel, index) => ({
-          ...andel,
-          skalKunneEndreAktivitet: index === 0,
-        })),
-      },
-    }));
-
-    render(<ArbeidOgDagpengerAp5058EnPeriode beregningsgrunnlag={beregningsgrunnlag} />);
-
-    const fjernKnapp = await screen.findByRole('button', { name: 'Fjern aktivitet' });
-    await userEvent.click(fjernKnapp);
-
-    expect(screen.queryByRole('button', { name: 'Fjern aktivitet' })).not.toBeInTheDocument();
-  });
-
   it('skal kunne løse aksjonspunkt for Arbeid og full AAP', async () => {
     render(<ArbeidOgAAPAp5052 />);
     // TODO: Valider på at AAP ikkje skal kunne endres

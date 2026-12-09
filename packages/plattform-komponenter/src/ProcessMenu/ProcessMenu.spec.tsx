@@ -7,11 +7,11 @@ import { ProcessMenu } from './ProcessMenu';
 describe('ProcessMenu', () => {
   it.each([
     { type: StepType.success, status: 'Oppfylt' },
-    { type: StepType.warning, status: 'Må vurderes' },
+    { type: StepType.warning, status: 'Til vurdering' },
     { type: StepType.danger, status: 'Ikke oppfylt' },
     { type: StepType.success, usePartialStatus: true, status: 'Delvis oppfylt' },
     { type: StepType.danger, usePartialStatus: true, status: 'Delvis ikke oppfylt' },
-    { type: StepType.warning, usePartialStatus: true, status: 'Må vurderes' },
+    { type: StepType.warning, usePartialStatus: true, status: 'Til vurdering' },
     { type: StepType.success, locked: true, status: 'Låst' },
   ])('skal formidle status $status med type $type og delstatus $usePartialStatus', ({ status, ...step }) => {
     const { container } = render(<ProcessMenu steps={[{ label: 'Beregning', ...step }]} />);

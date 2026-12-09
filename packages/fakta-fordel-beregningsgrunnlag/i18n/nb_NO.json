@@ -1,5 +1,5 @@
 {
-  "FordelBeregningsgrunnlagFaktaIndex.MåVurderes": "Må vurderes",
+  "FordelBeregningsgrunnlagFaktaIndex.PeriodeTilVurdering": "{periode}, Til vurdering",
 
   "BeregningInfoPanel.AksjonspunktHelpText.FaktaOmBeregning.EndringBeregningsgrunnlag.EndringYtelse": "Endring i søkt ytelse for {arbeidsforhold}. ",
   "BeregningInfoPanel.AksjonspunktHelpText.FaktaOmBeregning.EndringBeregningsgrunnlag.Refusjon": "Nytt refusjonskrav hos {arbeidsforhold}. ",

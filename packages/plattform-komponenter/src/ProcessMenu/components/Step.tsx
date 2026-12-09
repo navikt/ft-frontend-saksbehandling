@@ -2,12 +2,16 @@ import React from 'react';
 
 import { BodyShort, Tooltip } from '@navikt/ds-react';
 
-import { classNames } from '@navikt/ft-utils';
+import { classNames, createIntl } from '@navikt/ft-utils';
 
 import { StepIcon } from './StepIcon';
 import { StepType } from './StepType';
 
 import styles from './step.module.css';
+
+import messages from '../../../i18n/nb_NO.json';
+
+const intl = createIntl(messages);
 
 export interface StepProps {
   label: string;
@@ -55,7 +59,11 @@ export const Step = ({
           className={stepIndicatorCls}
           type="button"
           onClick={handleButtonClick}
-          aria-label={statusLabel ? `${label}, ${statusLabel}` : undefined}
+          aria-label={
+            statusLabel
+              ? intl.formatMessage({ id: 'ProcessMenu.StegMedStatus' }, { steg: label, status: statusLabel })
+              : undefined
+          }
         >
           <StepIcon type={type} usePartialStatus={usePartialStatus} locked={locked} />
           <BodyShort as="span" size="small" className={styles.step__text}>
@@ -70,15 +78,15 @@ export const Step = ({
 
 const getStatusLabel = (type: StepType, usePartialStatus: boolean, locked: boolean): string | undefined => {
   if (locked || type === StepType.locked) {
-    return 'Låst';
+    return intl.formatMessage({ id: 'ProcessMenu.Låst' });
   }
   switch (type) {
     case StepType.success:
-      return usePartialStatus ? 'Delvis oppfylt' : 'Oppfylt';
+      return intl.formatMessage({ id: usePartialStatus ? 'ProcessMenu.DelvisOppfylt' : 'ProcessMenu.Oppfylt' });
     case StepType.danger:
-      return usePartialStatus ? 'Delvis ikke oppfylt' : 'Ikke oppfylt';
+      return intl.formatMessage({ id: usePartialStatus ? 'ProcessMenu.DelvisIkkeOppfylt' : 'ProcessMenu.IkkeOppfylt' });
     case StepType.warning:
-      return 'Må vurderes';
+      return intl.formatMessage({ id: 'ProcessMenu.TilVurdering' });
     default:
       return undefined;
   }

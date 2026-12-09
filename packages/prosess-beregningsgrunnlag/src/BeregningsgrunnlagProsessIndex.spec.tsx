@@ -581,6 +581,6 @@ describe('BeregningsgrunnlagProsessIndex', () => {
     );
     expect(getByTestId('activeMenuItemButton')).toHaveTextContent('01.02.2021');
     expect(getByTestId('activeMenuItemButton')).not.toHaveTextContent('01.01.2021');
-    expect(getByTestId('activeMenuItemButton')).toHaveAccessibleName(/01\.02\.2021\s*Må vurderes/);
+    expect(getByTestId('activeMenuItemButton')).toHaveAccessibleName(/01\.02\.2021\s*Til vurdering/);
   });
 });

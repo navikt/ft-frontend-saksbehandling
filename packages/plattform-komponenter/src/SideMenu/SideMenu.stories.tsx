@@ -3,7 +3,13 @@ import { useState } from 'react';
 import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { createIntl } from '@navikt/ft-utils';
+
 import { SideMenu } from './SideMenu';
+
+import messages from '../../i18n/nb_NO.json';
+
+const intl = createIntl(messages);
 
 const meta = {
   component: SideMenu,
@@ -41,7 +47,7 @@ export const Default: Story = {
           <ExclamationmarkTriangleFillIcon
             fontSize="1rem"
             color={'var(--ax-text-warning-decoration)'}
-            title="Må vurderes"
+            title={intl.formatMessage({ id: 'SideMenu.TilVurdering' })}
           />
         ),
         label: 'Opptjening',

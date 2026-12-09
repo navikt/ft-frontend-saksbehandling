@@ -146,7 +146,7 @@ export const BeregningsgrunnlagProsessIndex = ({
                   menyProp.skalVurderes && menyProp.harAvklaringsbehov ? (
                     <ExclamationmarkTriangleFillIcon
                       className={styles.advarselIkon}
-                      title={intl.formatMessage({ id: 'BeregningsgrunnlagProsessIndex.MåVurderes' })}
+                      title={intl.formatMessage({ id: 'BeregningsgrunnlagProsessIndex.TilVurdering' })}
                     />
                   ) : null,
                 active: aktivtBeregningsgrunnlagIndeks === index,
