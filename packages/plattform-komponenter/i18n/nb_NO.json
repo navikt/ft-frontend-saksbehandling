@@ -1,4 +1,6 @@
 {
+  "AssessedBy.VurderingAv": "Vurdering av {navn}",
+  "AssessedBy.VurderingAvMedDato": "Vurdering av {navn}, {dato}",
   "PersonCard.Meny": "Meny",
   "ProcessMenu.StegMedStatus": "{steg}, {status}",
   "ProcessMenu.Oppfylt": "Oppfylt",

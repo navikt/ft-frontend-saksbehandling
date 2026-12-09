@@ -3,11 +3,15 @@ import { use } from 'react';
 import { PersonPencilFillIcon } from '@navikt/aksel-icons';
 import { BodyShort } from '@navikt/ds-react';
 
-import { dateFormat } from '@navikt/ft-utils';
+import { createIntl, dateFormat } from '@navikt/ft-utils';
 
 import { SaksbehandlernavnContext } from './SaksbehandlernavnContext';
 
 import styles from './assessedBy.module.css';
+
+import messages from '../../i18n/nb_NO.json';
+
+const intl = createIntl(messages);
 
 interface IAssessedByProps {
   date?: string;
@@ -22,12 +26,14 @@ export const AssessedBy = ({ ident, date }: IAssessedByProps) => {
     return null;
   }
   const name = saksbehandlernavn[ident] ?? ident;
-  const formattedDate = date ? `, ${dateFormat(date)}` : '';
+  const text = date
+    ? intl.formatMessage({ id: 'AssessedBy.VurderingAvMedDato' }, { navn: name, dato: dateFormat(date) })
+    : intl.formatMessage({ id: 'AssessedBy.VurderingAv' }, { navn: name });
 
   return (
     <div className={styles['assessed-by']}>
       <PersonPencilFillIcon height="1em" width="1em" aria-hidden />
-      <BodyShort size="small">{`Vurdering av ${name}${formattedDate}`}</BodyShort>
+      <BodyShort size="small">{text}</BodyShort>
     </div>
   );
 };

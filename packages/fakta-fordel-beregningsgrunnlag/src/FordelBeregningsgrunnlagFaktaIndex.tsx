@@ -84,7 +84,7 @@ export const FordelBeregningsgrunnlagFaktaIndex = ({
                     skalVurderes(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder)
                       ? intl.formatMessage(
                           { id: 'FordelBeregningsgrunnlagFaktaIndex.PeriodeTilVurdering' },
-                          { periode: lagLabel(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder) },
+                          { periode: lagLabel(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder).trim() },
                         )
                       : undefined
                   }
