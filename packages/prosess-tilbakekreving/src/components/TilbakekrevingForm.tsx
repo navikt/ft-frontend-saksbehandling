@@ -81,9 +81,11 @@ const formaterPerioderForTidslinje = (
     const per = vilkarsVurdertePerioder.find(
       (p: CustomVilkarsVurdertePeriode) => p.fom === periode.fom && p.tom === periode.tom,
     );
+    const vilkarResultatVerdier = per?.[per.valgtVilkarResultatType];
     const erBelopetIBehold =
-      // @ts-expect-error Fiks
-      per?.[per.valgtVilkarResultatType] ? per[per.valgtVilkarResultatType].erBelopetIBehold : undefined;
+      vilkarResultatVerdier && 'erBelopetIBehold' in vilkarResultatVerdier
+        ? vilkarResultatVerdier.erBelopetIBehold
+        : undefined;
     const erSplittet = per ? !!per.erSplittet : false;
     return {
       fom: periode.fom,
@@ -94,13 +96,12 @@ const formaterPerioderForTidslinje = (
     };
   });
 
-const finnOriginalPeriode = (
+const finnOriginalPeriode = <T extends DetaljertFeilutbetalingPeriode>(
   lagretPeriode: CustomVilkarsVurdertePeriode | VilkårsvurdertPeriode,
-  perioder: DetaljertFeilutbetalingPeriode[] | CustomPeriode[],
+  perioder: T[],
 ) =>
   perioder.find(
-    // @ts-expect-error Fiks
-    (periode: CustomPeriode) =>
+    periode =>
       !dayjs(lagretPeriode.fom).isBefore(dayjs(periode.fom)) && !dayjs(lagretPeriode.tom).isAfter(dayjs(periode.tom)),
   );
 

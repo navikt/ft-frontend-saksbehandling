@@ -1,4 +1,4 @@
-import { type UseFieldArrayAppend, type UseFieldArrayRemove } from 'react-hook-form';
+import { type UseFieldArrayRemove } from 'react-hook-form';
 
 import type { AktivitetStatus } from '@navikt/ft-types';
 import { sortObjectBy } from '@navikt/ft-utils';
@@ -16,7 +16,7 @@ export const fjernEllerLeggTilAktivitetStatus = (
   skalFjerne: (field: AndelFieldValue) => boolean,
   nyStatusAndel: AndelFieldValue,
   remove: UseFieldArrayRemove,
-  append: UseFieldArrayAppend<AndelFieldValue>,
+  append: (value: AndelFieldValue) => void,
 ) => {
   const statusIndex = findAktivitetStatusIndex(fields, aktivitetStatusKode);
   if (statusIndex !== -1) {
@@ -62,7 +62,7 @@ export const leggTilDagpengerOmBesteberegning = (
   aktivitetStatuser: KodeverkMedNavn<'AktivitetStatus'>[],
   skalKunneLeggeTilDagpenger: boolean,
   remove: UseFieldArrayRemove,
-  append: UseFieldArrayAppend<AndelFieldValue>,
+  append: (value: AndelFieldValue) => void,
 ) => {
   fjernEllerLeggTilAktivitetStatus(
     fields,

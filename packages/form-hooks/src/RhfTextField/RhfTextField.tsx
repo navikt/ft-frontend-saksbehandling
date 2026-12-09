@@ -19,7 +19,7 @@ type Props<T extends FieldValues> = {
   shouldValidateOnBlur?: boolean;
   autoFocus?: boolean;
   parse?: (value: string | number) => string | number;
-  format?: (value: string) => string;
+  format?: (value: string) => string | undefined;
   normalizeOnBlur?: (value: string | number) => string | number;
   control: UseControllerProps<T>['control'];
   align?: 'left' | 'right';
