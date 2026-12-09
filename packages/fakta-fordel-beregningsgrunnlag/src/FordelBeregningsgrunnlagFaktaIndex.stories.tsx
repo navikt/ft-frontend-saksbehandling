@@ -158,25 +158,16 @@ const lagBG = (
   faktaOmFordeling: FaktaOmFordeling,
   avklaringsbehov: BeregningAvklaringsbehov[],
   skjæringstidspunkt = '2019-09-16',
-): Beregningsgrunnlag =>
-  // @ts-expect-error Fiks
-  ({
+): Beregningsgrunnlag => ({
     avklaringsbehov,
     skjaeringstidspunktBeregning: skjæringstidspunkt,
     vilkårsperiodeFom: skjæringstidspunkt,
     aktivitetStatus: [],
-    dekningsgrad: null,
-    grunnbeløp: null,
-    erOverstyrtInntekt: null,
+    grunnbeløp: 99858,
+    erOverstyrtInntekt: false,
     beregningsgrunnlagPeriode: perioder,
-    ledetekstBrutto: 'Brutto beregningsgrunnlag',
-    ledetekstAvkortet: 'Avkortet beregningsgrunnlag (6G=599148)',
-    ledetekstRedusert: 'Redusert beregningsgrunnlag (100%)',
-    halvG: 49929,
-    hjemmel: 'F_14_7_8_30',
     faktaOmFordeling,
-    årsinntektVisningstall: 360000,
-  }) as Beregningsgrunnlag;
+  });
 
 const lagFaktaOmFordeling = (
   arbfor: ArbeidsforholdTilFordeling[],
