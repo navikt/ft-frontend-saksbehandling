@@ -69,7 +69,6 @@ export const BelopetMottattIGodTroFormPanel = ({ name, readOnly, feilutbetalingB
             validate={[required, minValue1, validerAtMindreEnn(intl, feilutbetalingBelop)]}
             readOnly={readOnly}
             htmlSize={12}
-            // @ts-expect-error Fiks
             format={formatCurrencyNoKr}
             parse={parseCurrencyInput}
           />

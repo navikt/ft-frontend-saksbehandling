@@ -1,7 +1,6 @@
 import { use, useEffect } from 'react';
 import {
   useFieldArray,
-  type UseFieldArrayAppend,
   type UseFieldArrayRemove,
   useFormContext,
   useWatch,
@@ -91,7 +90,7 @@ const fjernEllerLeggTilMilitær = (
   skalHaMilitær: boolean,
   aktivitetStatuser: KodeverkMedNavn<'AktivitetStatus'>[],
   remove: UseFieldArrayRemove,
-  append: UseFieldArrayAppend<AndelFieldValue>,
+  append: (value: AndelFieldValue) => void,
 ) => {
   fjernEllerLeggTilAktivitetStatus(
     fields,
@@ -185,7 +184,6 @@ export const InntektFieldArray = ({
         !!skalHaMilitær,
         aktivitetStatuser,
         remove,
-        // @ts-expect-error Fiks
         append,
       );
       leggTilDagpengerOmBesteberegning(
@@ -194,7 +192,6 @@ export const InntektFieldArray = ({
         aktivitetStatuser,
         skalKunneLeggeTilDagpengerManuelt,
         remove,
-        // @ts-expect-error Fiks
         append,
       );
     }

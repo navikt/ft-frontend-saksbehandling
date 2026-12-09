@@ -8,7 +8,7 @@ export const decodeHtmlEntity = (str?: string): string | undefined => {
   }
   return str.replace(/&#?((?!(60|62);)\w+);/g, (match, dec) => {
     if (Number.isNaN(Number.parseInt(dec, 10))) {
-      const chars = {
+      const chars: Record<string, number> = {
         quot: 34,
         amp: 38,
         apos: 39,
@@ -186,7 +186,6 @@ export const decodeHtmlEntity = (str?: string): string | undefined => {
         Omega: 937,
         omega: 969,
       };
-      // @ts-expect-error Fiks
       const charCode = chars[dec];
       if (charCode !== undefined) {
         return String.fromCharCode(charCode);

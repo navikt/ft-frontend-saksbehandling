@@ -36,14 +36,13 @@ export const omitMany = <T, K extends keyof T>(object: T, keysToOmit: K[]): Omit
 type DiffInput = Array<any> | Record<string, any> | (() => any) | string | number | boolean;
 
 const isNullOrUndefined = (obj?: DiffInput | null): boolean => obj === null || obj === undefined;
-const isNotNullAndObject = (obj?: DiffInput | null): boolean =>
+const isNotNullAndObject = (obj?: DiffInput | null): obj is Array<any> | Record<string, any> =>
   obj !== null && typeof obj === 'object' && !!obj.constructor;
 
 const redefineIfUndefined = (inputA?: DiffInput | null, inputB?: DiffInput | null): DiffInput | null | undefined => {
   if (isNullOrUndefined(inputA) && isNotNullAndObject(inputB)) {
     try {
-      // @ts-expect-error Fiks
-      return new inputB.constructor();
+      return new (inputB.constructor as new () => DiffInput)();
     } catch {
       return null;
     }
@@ -70,10 +69,11 @@ export const diff = (a?: DiffInput | null, b?: DiffInput | null): boolean | Reco
       return true;
     }
 
-    return (
-      [...new Set([...Object.keys(thing1 as object), ...Object.keys(thing2 as object)])]
-        // @ts-expect-error Fiks
-        .reduce((diffs, key) => ({ ...diffs, [key]: diff(thing1[key], thing2[key]) }), {})
+    const obj1 = thing1 as Record<string, any>;
+    const obj2 = thing2 as Record<string, any>;
+    return [...new Set([...Object.keys(obj1), ...Object.keys(obj2)])].reduce(
+      (diffs, key) => ({ ...diffs, [key]: diff(obj1[key], obj2[key]) }),
+      {},
     );
   };
 
