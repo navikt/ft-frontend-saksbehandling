@@ -24,8 +24,9 @@ import {
 import { type SortedAndelInfo, validateUlikeAndelerWithGroupingFunction } from '../ValidateAndelerUtils';
 import { BeregningsgrunnlagIndexContext } from '../VurderFaktaContext';
 
-const defaultBGFordeling = (aktivitetStatuser: string[], kodeverkSamling: KodeverkForPanel) => ({
-  andel: kodeverkSamling['AktivitetStatus'].find(as => as.kode === aktivitetStatuser.find(kode => kode === 'BA'))?.navn,
+const defaultBGFordeling = (kodeverkSamling: KodeverkForPanel): BrukersAndelValues => ({
+  aktivitetStatus: 'BA',
+  andel: kodeverkSamling['AktivitetStatus'].find(as => as.kode === 'BA')?.navn ?? '',
   fastsattBelop: '',
   inntektskategori: '',
   nyAndel: true,
@@ -85,7 +86,6 @@ export const BrukersAndelFieldArray = ({ name, readOnly, isAksjonspunktClosed, k
     control,
     name: fieldArrayName as 'vurderFaktaBeregningForm.0.brukersAndelBG',
   });
-  const aktivitetStatuser = kodeverkSamling['AktivitetStatus'].map(kodeverk => kodeverk.kode);
   const inntektskategorier = kodeverkSamling['Inntektskategori'].toSorted(sortObjectBy('navn'));
   const fieldArrayValues = useWatch({
     name: fieldArrayName as 'vurderFaktaBeregningForm.0.brukersAndelBG',
@@ -186,8 +186,7 @@ export const BrukersAndelFieldArray = ({ name, readOnly, isAksjonspunktClosed, k
       <div>
         <RhfFieldArrayAppendButton
           append={append}
-          // @ts-expect-error Fiks
-          emptyTemplate={defaultBGFordeling(aktivitetStatuser, kodeverkSamling)}
+          emptyTemplate={defaultBGFordeling(kodeverkSamling)}
           skjul={readOnly}
           size="small"
         >
