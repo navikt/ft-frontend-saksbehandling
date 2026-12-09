@@ -243,7 +243,12 @@ export const InntektFieldArrayAndelRow = ({
       </Table.DataCell>
       {skalViseSletteknapp && (
         <Table.DataCell>
-          <Button icon={<XMarkIcon aria-hidden />} onClick={() => removeAndel()} type="button" variant="tertiary" />
+          <Button
+            icon={<XMarkIcon title={intl.formatMessage({ id: 'BeregningInfoPanel.FordelingBG.FjernAndel' })} />}
+            onClick={() => removeAndel()}
+            type="button"
+            variant="tertiary"
+          />
         </Table.DataCell>
       )}
     </Table.Row>

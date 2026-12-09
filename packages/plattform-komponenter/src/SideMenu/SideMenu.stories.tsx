@@ -37,7 +37,13 @@ export const Default: Story = {
         label: 'Medlemskap',
       },
       {
-        icon: <ExclamationmarkTriangleFillIcon fontSize="1rem" color={'var(--ax-text-warning-decoration)'} />,
+        icon: (
+          <ExclamationmarkTriangleFillIcon
+            fontSize="1rem"
+            color={'var(--ax-text-warning-decoration)'}
+            title="Må vurderes"
+          />
+        ),
         label: 'Opptjening',
         active: true,
       },

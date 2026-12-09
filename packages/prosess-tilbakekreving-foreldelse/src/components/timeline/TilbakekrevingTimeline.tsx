@@ -31,9 +31,9 @@ const formaterPerioder = (perioder: TidslinjePeriode[] = []): Periode[] =>
   }));
 
 const PERIODE_STATUS_IKON_MAP = {
-  danger: <XMarkOctagonIcon />,
-  success: <CheckmarkCircleIcon />,
-  warning: <ExclamationmarkTriangleIcon />,
+  danger: <XMarkOctagonIcon aria-hidden />,
+  success: <CheckmarkCircleIcon aria-hidden />,
+  warning: <ExclamationmarkTriangleIcon aria-hidden />,
 } as Record<string, ReactElement>;
 
 interface Props {

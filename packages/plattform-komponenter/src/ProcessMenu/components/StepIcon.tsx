@@ -23,20 +23,20 @@ export const StepIcon = ({ type, usePartialStatus, locked }: StepIconProps) => {
   const classes = styles.icon;
 
   if (locked) {
-    return <PadlockLockedFillIcon className={styles.lockedIcon} title="Låst" />;
+    return <PadlockLockedFillIcon className={styles.lockedIcon} aria-hidden />;
   }
 
   if (usePartialStatus && (isDanger || isSuccess)) {
-    return <div className={classes} />;
+    return <div className={classes} aria-hidden />;
   }
   if (isSuccess) {
-    return <CheckmarkIcon className={classes} />;
+    return <CheckmarkIcon className={classes} aria-hidden />;
   }
   if (isWarning) {
-    return <ExclamationmarkTriangleFillIcon className={classes} />;
+    return <ExclamationmarkTriangleFillIcon className={classes} aria-hidden />;
   }
   if (isDanger) {
-    return <XMarkOctagonFillIcon className={classes} />;
+    return <XMarkOctagonFillIcon className={classes} aria-hidden />;
   }
   return <></>;
 };

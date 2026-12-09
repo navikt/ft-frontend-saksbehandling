@@ -97,7 +97,7 @@ export const AksjonspunktBehandlerHeader = ({ avklaringsbehov, beregningsgrunnla
     >
       {!readOnly && (
         <Hide below="md">
-          <ExclamationmarkTriangleFillIcon className={styles.warningIcon} />
+          <ExclamationmarkTriangleFillIcon className={styles.warningIcon} aria-hidden />
         </Hide>
       )}
       <VStack gap="space-8">

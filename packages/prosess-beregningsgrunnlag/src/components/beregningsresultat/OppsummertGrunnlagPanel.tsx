@@ -95,7 +95,7 @@ const finnDagsats = (tabellData: TabellData, ytelseGrunnlag?: YtelseGrunnlag): n
 
 const lagIkkeOppfyltVisning = (grunnbeløp: number, erMidlertidigInaktiv: boolean): ReactElement => (
   <HStack gap="space-8">
-    <XMarkOctagonFillIcon className={styles.avslåttIkon} />
+    <XMarkOctagonFillIcon className={styles.avslåttIkon} aria-hidden />
     <BodyShort size="small" className={styles.avslåttIkon}>
       <FormattedMessage
         id={

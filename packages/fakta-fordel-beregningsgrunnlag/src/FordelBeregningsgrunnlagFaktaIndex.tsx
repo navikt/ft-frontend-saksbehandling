@@ -84,12 +84,21 @@ export const FordelBeregningsgrunnlagFaktaIndex = ({
                 <Tabs.Tab
                   icon={
                     skalVurderes(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder) ? (
-                      <ExclamationmarkTriangleFillIcon color="var(--ax-text-warning-decoration)" />
+                      <ExclamationmarkTriangleFillIcon color="var(--ax-text-warning-decoration)" aria-hidden />
                     ) : undefined
                   }
                   key={currentBeregningsgrunnlag.skjaeringstidspunktBeregning}
                   value={currentBeregningsgrunnlagIndex.toString()}
-                  label={lagLabel(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder)}
+                  label={
+                    <>
+                      {lagLabel(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder)}
+                      {skalVurderes(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder) && (
+                        <span className="aksel-sr-only">
+                          {` ${intl.formatMessage({ id: 'FordelBeregningsgrunnlagFaktaIndex.MåVurderes' })}`}
+                        </span>
+                      )}
+                    </>
+                  }
                 />
               ))}
             </Tabs.List>

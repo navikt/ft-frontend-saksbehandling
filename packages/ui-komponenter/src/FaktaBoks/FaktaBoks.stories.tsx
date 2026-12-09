@@ -34,13 +34,13 @@ export const MedBeskrivelse: Story = {
 
 export const MedIkon: Story = {
   args: {
-    ikon: <PlantIcon fontSize="3rem" />,
+    ikon: <PlantIcon fontSize="3rem" aria-hidden />,
   },
 };
 
 export const MedBeskrivelseOgIkon: Story = {
   args: {
-    ikon: <PlantIcon fontSize="3rem" />,
+    ikon: <PlantIcon fontSize="3rem" aria-hidden />,
     beskrivelse: 'Inntekt og ytelser etter kap. 8, 9 og 14 de 12 siste månedene',
   },
 };

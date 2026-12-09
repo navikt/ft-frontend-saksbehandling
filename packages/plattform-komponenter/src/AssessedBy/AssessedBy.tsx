@@ -26,7 +26,7 @@ export const AssessedBy = ({ ident, date }: IAssessedByProps) => {
 
   return (
     <div className={styles['assessed-by']}>
-      <PersonPencilFillIcon height="1em" width="1em" />
+      <PersonPencilFillIcon height="1em" width="1em" aria-hidden />
       <BodyShort size="small">{`Vurdering av ${name}${formattedDate}`}</BodyShort>
     </div>
   );

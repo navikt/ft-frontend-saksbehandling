@@ -46,11 +46,17 @@ export const Step = ({
     isActive && styles['active'],
     usePartialStatus && styles['partial'],
   );
+  const statusLabel = getStatusLabel(type, usePartialStatus, locked);
 
   return (
     <li key={label} className={styles.step} aria-current={isActive ? 'step' : undefined}>
-      <Tooltip content={label} placement="bottom">
-        <button className={stepIndicatorCls} type="button" onClick={handleButtonClick}>
+      <Tooltip content={label} placement="bottom" describesChild>
+        <button
+          className={stepIndicatorCls}
+          type="button"
+          onClick={handleButtonClick}
+          aria-label={statusLabel ? `${label}, ${statusLabel}` : undefined}
+        >
           <StepIcon type={type} usePartialStatus={usePartialStatus} locked={locked} />
           <BodyShort as="span" size="small" className={styles.step__text}>
             {label}
@@ -60,4 +66,20 @@ export const Step = ({
       {isActive && <div className={classNames(stepArrowContainerStyle, styles['step__arrow-container'])} />}
     </li>
   );
+};
+
+const getStatusLabel = (type: StepType, usePartialStatus: boolean, locked: boolean): string | undefined => {
+  if (locked || type === StepType.locked) {
+    return 'Låst';
+  }
+  switch (type) {
+    case StepType.success:
+      return usePartialStatus ? 'Delvis oppfylt' : 'Oppfylt';
+    case StepType.danger:
+      return usePartialStatus ? 'Delvis ikke oppfylt' : 'Ikke oppfylt';
+    case StepType.warning:
+      return 'Må vurderes';
+    default:
+      return undefined;
+  }
 };

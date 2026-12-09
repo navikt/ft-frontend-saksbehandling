@@ -13,7 +13,7 @@ export const TotalbelopetUnder4RettsgebyrModal = ({ showModal = false, submit }:
     <Modal.Body>
       <HStack gap="space-16" wrap={false}>
         <div>
-          <ExclamationmarkTriangleFillIcon height={35} width={35} color="var(--ax-warning-700)" />
+          <ExclamationmarkTriangleFillIcon height={35} width={35} color="var(--ax-warning-700)" aria-hidden />
         </div>
         <BodyLong>
           <FormattedMessage id="TilbakekrevingPeriodeForm.TotalbelopetUnder4Rettsgebyr" />
