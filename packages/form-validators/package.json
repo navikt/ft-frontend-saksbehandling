@@ -1,7 +1,7 @@
 {
   "name": "@navikt/ft-form-validators",
   "description": "Valideringsregler for bruk i forms",
-  "version": "8.0.6",
+  "version": "8.0.7",
   "license": "MIT",
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -20,7 +20,7 @@
     "clean": "rm -rf ./dist ./node_modules"
   },
   "peerDependencies": {
-    "@navikt/ft-utils": "8.x",
+    "@navikt/ft-utils": "9.x",
     "dayjs": "1.x"
   },
   "devDependencies": {
