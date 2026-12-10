@@ -97,15 +97,20 @@ KunYtelsePanel.buildInitialValues = (
   return initialValues;
 };
 
-KunYtelsePanel.transformValues = (values: any, kunYtelse: KunYtelse): FaktaBeregningTransformedValues => ({
+KunYtelsePanel.transformValues = (values: KunYtelseValues, kunYtelse: KunYtelse): FaktaBeregningTransformedValues => ({
   kunYtelseFordeling: {
-    andeler: values[brukersAndelFieldArrayName].map((fieldValue: BrukersAndelValues) => ({
-      andelsnr: fieldValue.andelsnr,
-      fastsattBeløp: removeSpacesFromNumber(fieldValue.fastsattBelop),
-      inntektskategori: fieldValue.inntektskategori,
-      nyAndel: fieldValue.nyAndel,
-      lagtTilAvSaksbehandler: fieldValue.lagtTilAvSaksbehandler,
-    })),
+    andeler: (values[brukersAndelFieldArrayName] ?? []).map(fieldValue => {
+      if (!fieldValue.inntektskategori) {
+        throw new Error(`Inntektskategori mangler for andel ${fieldValue.andel}`);
+      }
+      return {
+        andelsnr: fieldValue.andelsnr,
+        fastsattBeløp: removeSpacesFromNumber(fieldValue.fastsattBelop),
+        inntektskategori: fieldValue.inntektskategori,
+        nyAndel: fieldValue.nyAndel,
+        lagtTilAvSaksbehandler: fieldValue.lagtTilAvSaksbehandler,
+      };
+    }),
     skalBrukeBesteberegning: kunYtelse.fodendeKvinneMedDP ? KunYtelseBesteberegning.transformValues(values) : null,
   },
 });
