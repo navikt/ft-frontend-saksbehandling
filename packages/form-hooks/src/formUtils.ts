@@ -1,3 +1,5 @@
+import type { FieldErrors } from 'react-hook-form';
+
 //TODO (TOR) Trur ein bør fjerna undefined her
 export type ValidationReturnType = string | null | undefined;
 
@@ -14,7 +16,7 @@ export const getValidationRules = (validate: Validator[]): Record<string, Valida
     {},
   );
 
-export const getError = (errors: unknown, name: string): string | undefined => {
+export const getError = (errors: FieldErrors, name: string): string | undefined => {
   const error = name.split('.').reduce<unknown>((current, key) => {
     if (typeof current !== 'object' || current === null || !(key in current)) {
       return undefined;

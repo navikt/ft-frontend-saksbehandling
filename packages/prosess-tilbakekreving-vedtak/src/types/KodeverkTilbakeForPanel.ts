@@ -13,9 +13,7 @@ export type KodeverkTilbakeForPanel = {
   [K in KodeverkType]: KodeverkMedNavnTilbakekreving<K>[];
 };
 
-type EnumOrUnknown<T extends KodeverkType> = T extends keyof KodeverkEnumMap ? KodeverkEnumMap[T] : unknown;
-
 type KodeverkMedNavnTilbakekreving<T extends KodeverkType> = Readonly<{
-  kode: EnumOrUnknown<T>;
+  kode: KodeverkEnumMap[T];
   navn: string;
 }>;

@@ -63,8 +63,6 @@ const getAvviksprosent = (
   return Number(avvikProsent.toFixed(1));
 };
 
-const definertOgIkkeTom = (liste: unknown[]): boolean => liste && liste.length > 0;
-
 const getSammenligningsgrunnlagsPrStatus = (bg: BeregningsgrunnlagProp): SammenligningsgrunlagProp[] =>
   bg.sammenligningsgrunnlagPrStatus ? bg.sammenligningsgrunnlagPrStatus : [];
 
@@ -126,7 +124,7 @@ export const AksjonspunktTittel = ({ avklaringsbehov, beregningsgrunnlag }: Prop
     ? førstePeriode.beregningsgrunnlagPrStatusOgAndel
     : [];
   const åpneAksjonspunkter = avklaringsbehov.filter(isAksjonspunktOpen);
-  const harGrunnTilÅViseKomponent = definertOgIkkeTom(åpneAksjonspunkter) && definertOgIkkeTom(andelerIFørstePeriode);
+  const harGrunnTilÅViseKomponent = åpneAksjonspunkter.length > 0 && andelerIFørstePeriode.length > 0;
   if (!harGrunnTilÅViseKomponent) {
     return null;
   }

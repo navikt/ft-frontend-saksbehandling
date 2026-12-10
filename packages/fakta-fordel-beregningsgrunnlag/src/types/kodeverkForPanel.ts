@@ -13,9 +13,7 @@ export type KodeverkForPanel = {
   [K in KodeverkType]: KodeverkMedNavn<K>[];
 };
 
-type EnumOrUnknown<T extends KodeverkType> = T extends keyof KodeverkEnumMap ? KodeverkEnumMap[T] : unknown;
-
 export type KodeverkMedNavn<T extends KodeverkType> = Readonly<{
-  kode: EnumOrUnknown<T>;
+  kode: KodeverkEnumMap[T];
   navn: string;
 }>;

@@ -6,7 +6,7 @@ import { EditedIcon } from '@navikt/ft-ui-komponenter';
 
 import styles from './readOnlyField.module.css';
 
-const hasValue = (value: unknown): boolean => value !== undefined && value !== null && value !== '';
+const hasValue = (value: ReactNode): boolean => value !== undefined && value !== null && value !== '';
 
 interface Props {
   label?: string | ReactNode;
