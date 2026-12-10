@@ -1,7 +1,11 @@
 import type { BeregningAvklaringsbehov } from '@navikt/ft-types';
 
 import type { FaktaOmBeregningAksjonspunktValues } from '../../typer/FaktaBeregningTypes';
-import type { BeregningFaktaOgOverstyringAP } from '../../typer/interface/BeregningFaktaAP';
+import type {
+  BeregningFaktaAP,
+  BeregningFaktaOgOverstyringAP,
+  BeregningOverstyringAP,
+} from '../../typer/interface/BeregningFaktaAP';
 import { FaktaBeregningAvklaringsbehovCode } from '../../typer/interface/FaktaBeregningAvklaringsbehovCode';
 import {
   formNameVurderFaktaBeregning,
@@ -20,20 +24,10 @@ const harAvklaringsbehovSomKanLøses = (
 const skalKunneLoseAvklaringsbehov = (skalOverstyre: boolean, avklaringsbehov: BeregningAvklaringsbehov[]) =>
   skalOverstyre || harAvklaringsbehovSomKanLøses(VURDER_FAKTA_FOR_ATFL_SN, avklaringsbehov);
 
-const transformFieldValue = (values: FaktaOmBeregningAksjonspunktValues, transformForOverstyring: boolean) => {
+const transformFieldValue = (
+  values: FaktaOmBeregningAksjonspunktValues,
+): BeregningFaktaAP['grunnlag'][number] => {
   const skalOverstyre = values[MANUELL_OVERSTYRING_BEREGNINGSGRUNNLAG_FIELD];
-  if (
-    transformForOverstyring &&
-    !skalOverstyre &&
-    harAvklaringsbehovSomKanLøses(OVERSTYRING_AV_BEREGNINGSGRUNNLAG, values.avklaringsbehov || [])
-  ) {
-    return {
-      periode: values.periode,
-      avbrutt: true,
-      begrunnelse: undefined,
-    };
-  }
-
   const skalLoseAvklaringsbehov = skalKunneLoseAvklaringsbehov(!!skalOverstyre, values.avklaringsbehov || []);
   if (!skalLoseAvklaringsbehov) {
     throw new Error('Feil: Kjører submit uten aksjonspunkt og uten overstyringsrolle');
@@ -48,6 +42,22 @@ const transformFieldValue = (values: FaktaOmBeregningAksjonspunktValues, transfo
   };
 };
 
+const transformFieldValueForOverstyring = (
+  values: FaktaOmBeregningAksjonspunktValues,
+): BeregningOverstyringAP['grunnlag'][number] => {
+  if (
+    !values[MANUELL_OVERSTYRING_BEREGNINGSGRUNNLAG_FIELD] &&
+    harAvklaringsbehovSomKanLøses(OVERSTYRING_AV_BEREGNINGSGRUNNLAG, values.avklaringsbehov || [])
+  ) {
+    return {
+      periode: values.periode,
+      avbrutt: true,
+      begrunnelse: undefined,
+    };
+  }
+  return transformFieldValue(values);
+};
+
 export const transformValuesVurderFaktaBeregning = (
   values: VurderFaktaBeregningFormValues,
   skalKunneAvbryteOverstyring = true,
@@ -60,8 +70,7 @@ export const transformValuesVurderFaktaBeregning = (
         v[MANUELL_OVERSTYRING_BEREGNINGSGRUNNLAG_FIELD] ||
         harAvklaringsbehovSomKanLøses(OVERSTYRING_AV_BEREGNINGSGRUNNLAG, v.avklaringsbehov || []),
     )
-    .map(v => transformFieldValue(v, true))
-    .filter(Boolean);
+    .map(transformFieldValueForOverstyring);
   const avklarGrunnlag = fieldArrayList
     .filter(v => v.erTilVurdering)
     .filter(
@@ -69,10 +78,9 @@ export const transformValuesVurderFaktaBeregning = (
         (!v[MANUELL_OVERSTYRING_BEREGNINGSGRUNNLAG_FIELD] || skalKunneAvbryteOverstyring) &&
         harAvklaringsbehovSomKanLøses(VURDER_FAKTA_FOR_ATFL_SN, v.avklaringsbehov || []),
     )
-    .map(v => transformFieldValue(v, false))
-    .filter(Boolean);
+    .map(transformFieldValue);
 
-  const apDataTilSubmit: any[] = [];
+  const apDataTilSubmit: BeregningFaktaOgOverstyringAP[] = [];
 
   if (overstyrteGrunnlag.length > 0) {
     const beg = overstyrteGrunnlag
@@ -83,7 +91,7 @@ export const transformValuesVurderFaktaBeregning = (
           samletBegrunnelse === '' ? begrunnelse : `${samletBegrunnelse} ${begrunnelse}`,
         '',
       );
-    const data = {
+    const data: BeregningOverstyringAP = {
       kode: OVERSTYRING_AV_BEREGNINGSGRUNNLAG,
       begrunnelse: beg !== '' ? beg : null,
       grunnlag: overstyrteGrunnlag,
@@ -99,7 +107,7 @@ export const transformValuesVurderFaktaBeregning = (
           samletBegrunnelse === '' ? begrunnelse : `${samletBegrunnelse} ${begrunnelse}`,
         '',
       );
-    const data = {
+    const data: BeregningFaktaAP = {
       kode: VURDER_FAKTA_FOR_ATFL_SN,
       begrunnelse: beg,
       grunnlag: avklarGrunnlag,

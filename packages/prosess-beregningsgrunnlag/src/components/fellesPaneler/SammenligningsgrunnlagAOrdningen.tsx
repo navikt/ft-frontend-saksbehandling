@@ -4,6 +4,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { BodyShort, ExpansionCard, Label, VStack } from '@navikt/ds-react';
 import dayjs from 'dayjs';
 import type { CallbackDataParams } from 'echarts/types/dist/shared';
+import type { AxisLabelCategoryFormatter, AxisLabelValueFormatter } from 'echarts/types/src/coord/axisCommonTypes.js';
 import type { OptionDataValue } from 'echarts/types/src/util/types.js';
 
 import { InntektAktivitetType } from '@navikt/ft-kodeverk';
@@ -153,11 +154,12 @@ export const SammenligningsgrunnlagAOrdningen = ({
     relevanteStatuser.harFrilansinntekt && sgFom ? finnDataForIAT(måneder, sgFom, InntektAktivitetType.FRILANS) : [];
   const dataForYtelse =
     relevanteStatuser.harYtelseinntekt && sgFom ? finnDataForIAT(måneder, sgFom, InntektAktivitetType.YTELSE) : [];
-  const barFormatter = (params: any) => {
-    if (params.value[0] > 5000) {
-      return formatCurrencyNoKr(params.value[0]) || '';
+  const barFormatter = (params: CallbackDataParams) => {
+    const value = (params.value as number[])[0];
+    if (value > 5000) {
+      return formatCurrencyNoKr(value) || '';
     }
-    return params.value[0] === 0 ? '' : '..';
+    return value === 0 ? '' : '..';
   };
   if (!måneder || måneder.length === 0 || !sammenligningsgrunnlag || sammenligningsgrunnlag.length < 1) {
     return null;
@@ -165,6 +167,15 @@ export const SammenligningsgrunnlagAOrdningen = ({
   const arbeidTekst = intl.formatMessage({ id: 'SammenligningsGrunnlaAOrdningen.Arbeid' });
   const frilansTekst = intl.formatMessage({ id: 'SammenligningsGrunnlaAOrdningen.Frilans' });
   const ytelseTekst = intl.formatMessage({ id: 'SammenligningsGrunnlaAOrdningen.Ytelse' });
+  const formatCurrencyAxisLabel: AxisLabelValueFormatter = value => formatCurrencyNoKr(value) || '';
+  const formatMonthAxisLabel: AxisLabelCategoryFormatter = value => {
+    const date = dayjs(value);
+    const erIJanuar = date.format('MM') === '01' || date.format('MM') === '12';
+    const maanedNavn = date.format('MMM');
+    const aar = date.format('YYYY');
+    const formattedMaaned = maanedNavn.charAt(0).toUpperCase() + maanedNavn.slice(1, 3);
+    return erIJanuar ? `${formattedMaaned}\n${aar}` : formattedMaaned;
+  };
 
   return (
     <VStack gap="space-40">
@@ -217,7 +228,7 @@ export const SammenligningsgrunnlagAOrdningen = ({
               xAxis: {
                 type: 'value',
                 axisLabel: {
-                  formatter: (value: any) => formatCurrencyNoKr(value) || '',
+                  formatter: formatCurrencyAxisLabel,
                   margin: 12,
                 },
               },
@@ -225,14 +236,7 @@ export const SammenligningsgrunnlagAOrdningen = ({
                 type: 'category',
                 boundaryGap: false,
                 axisLabel: {
-                  formatter: (value: any) => {
-                    const date = dayjs(value);
-                    const erIJanuar = date.format('MM') === '01' || date.format('MM') === '12';
-                    const maanedNavn = date.format('MMM');
-                    const aar = date.format('YYYY');
-                    const formattedMaaned = maanedNavn.charAt(0).toUpperCase() + maanedNavn.slice(1, 3);
-                    return erIJanuar ? `${formattedMaaned}\n${aar}` : formattedMaaned;
-                  },
+                  formatter: formatMonthAxisLabel,
                 },
               },
               series: [

@@ -3,18 +3,22 @@ export const sortObjectBy =
   <T extends Record<K, string>>(a: T, b: T) =>
     a[key].localeCompare(b[key]);
 
-export const isObjectEmpty = (object: Record<string, any>): boolean => Object.keys(object).length === 0;
+export const isObjectEmpty = (object: object): boolean => Object.keys(object).length === 0;
 
-export const isEqual = (obj1: Record<string, any>, obj2: Record<string, any>): boolean =>
-  JSON.stringify(obj1) === JSON.stringify(obj2);
+export const isEqual = (obj1: object, obj2: object): boolean => JSON.stringify(obj1) === JSON.stringify(obj2);
 
-export const isObject = (variable: any): boolean => variable?.constructor === Object;
+export const isObject = (variable: unknown): variable is Record<string, unknown> =>
+  typeof variable === 'object' && variable !== null && variable.constructor === Object;
 
-export const omit = (object: Record<string, any>, ...keysToOmit: string[]) =>
-  Object.keys(object)
-    .filter(key => !keysToOmit.includes(key))
-    .map(key => ({ [key]: object[key] }))
-    .reduce((a, b) => Object.assign(a, b), {});
+export const omit = <T extends object>(object: T, ...keysToOmit: string[]): Partial<T> => {
+  const result: Partial<T> = {};
+  Object.keys(object).forEach(key => {
+    if (!keysToOmit.includes(key)) {
+      Object.assign(result, { [key]: object[key as keyof T] });
+    }
+  });
+  return result;
+};
 
 export const omitOne = <T, K extends keyof T>(object: T, keyToOmit: K): Omit<T, K> => {
   const o: Omit<T, K> & Partial<Pick<T, K>> = { ...object };
@@ -33,16 +37,14 @@ export const omitMany = <T, K extends keyof T>(object: T, keysToOmit: K[]): Omit
   return result;
 };
 
-type DiffInput = Array<any> | Record<string, any> | (() => any) | string | number | boolean;
-
-const isNullOrUndefined = (obj?: DiffInput | null): boolean => obj === null || obj === undefined;
-const isNotNullAndObject = (obj?: DiffInput | null): obj is Array<any> | Record<string, any> =>
+const isNullOrUndefined = (obj?: unknown): boolean => obj === null || obj === undefined;
+const isNotNullAndObject = (obj?: unknown): obj is object =>
   obj !== null && typeof obj === 'object' && !!obj.constructor;
 
-const redefineIfUndefined = (inputA?: DiffInput | null, inputB?: DiffInput | null): DiffInput | null | undefined => {
+const redefineIfUndefined = (inputA?: unknown, inputB?: unknown): unknown => {
   if (isNullOrUndefined(inputA) && isNotNullAndObject(inputB)) {
     try {
-      return new (inputB.constructor as new () => DiffInput)();
+      return new (inputB.constructor as new () => unknown)();
     } catch {
       return null;
     }
@@ -50,7 +52,7 @@ const redefineIfUndefined = (inputA?: DiffInput | null, inputB?: DiffInput | nul
   return inputA;
 };
 
-export const diff = (a?: DiffInput | null, b?: DiffInput | null): boolean | Record<string, boolean> => {
+export const diff = (a?: unknown, b?: unknown): boolean | Record<string, boolean> => {
   const thing1 = redefineIfUndefined(a, b);
   const thing2 = redefineIfUndefined(b, a);
   if (typeof thing1 !== typeof thing2) {
@@ -69,8 +71,8 @@ export const diff = (a?: DiffInput | null, b?: DiffInput | null): boolean | Reco
       return true;
     }
 
-    const obj1 = thing1 as Record<string, any>;
-    const obj2 = thing2 as Record<string, any>;
+    const obj1 = thing1 as Record<string, unknown>;
+    const obj2 = thing2 as Record<string, unknown>;
     return [...new Set([...Object.keys(obj1), ...Object.keys(obj2)])].reduce(
       (diffs, key) => ({ ...diffs, [key]: diff(obj1[key], obj2[key]) }),
       {},

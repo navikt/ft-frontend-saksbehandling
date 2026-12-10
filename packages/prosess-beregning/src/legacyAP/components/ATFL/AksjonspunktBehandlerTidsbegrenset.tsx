@@ -209,7 +209,7 @@ const Rows = ({
   fieldIndex: number;
   formName: FormNameType;
   skalValideres: boolean;
-  control: Control<BeregningFormValues, any, BeregningFormValues>;
+  control: Control<BeregningFormValues>;
 }): ReactElement[] => {
   return Object.entries(tabellData).map(([key, val]) => (
     <Table.Row key={key} shadeOnHover={false}>

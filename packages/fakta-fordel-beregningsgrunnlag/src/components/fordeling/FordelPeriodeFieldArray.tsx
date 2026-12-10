@@ -35,10 +35,10 @@ import {
 
 import styles from './fordelPeriodeFieldArray.module.css';
 
-const defaultBGFordeling = (periodeUtenAarsak: boolean): any => ({
+const defaultBGFordeling = (periodeUtenAarsak: boolean): FordelBeregningsgrunnlagAndelValues => ({
   nyAndel: true,
   kilde: 'SAKSBEHANDLER_FORDELING',
-  fastsattBelop: formatCurrencyNoKr(0),
+  fastsattBelop: formatCurrencyNoKr(0) ?? '',
   lagtTilAvSaksbehandler: true,
   refusjonskravFraInntektsmelding: 0,
   belopFraInntektsmelding: null,
@@ -267,7 +267,7 @@ export const FordelPeriodeFieldArray = ({
   // Fields settes også opp for perioder om ikke skal endres, disse trenger vi ikke validere.
   // Felter som er i readonly skal ikke valideres
   const fieldsMåValideres =
-    !readOnly && fields.some((field: any) => !!field.skalRedigereInntekt || !!field.skalKunneEndreRefusjon);
+    !readOnly && fields.some(field => !!field.skalRedigereInntekt || !!field.skalKunneEndreRefusjon);
   if (fieldsMåValideres) {
     valider(validateUlikeAndeler(vilkårperiodeFieldIndex, getValues, fieldName, fields, intl));
     valider(validateSumFastsattBelop(vilkårperiodeFieldIndex, getValues, fieldName, fields, sumIPeriode, intl));

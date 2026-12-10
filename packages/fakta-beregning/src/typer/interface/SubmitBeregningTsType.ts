@@ -1,3 +1,10 @@
-import type { BeregningFaktaOgOverstyringAP } from './BeregningFaktaAP';
+import type {
+  AvklarBeregningsaktiviteterAP,
+  BeregningFaktaOgOverstyringAP,
+  OverstyrBeregningsaktiviteterAP,
+} from './BeregningFaktaAP';
 
-export type SubmitBeregningType = BeregningFaktaOgOverstyringAP;
+export type SubmitBeregningType =
+  | BeregningFaktaOgOverstyringAP
+  | OverstyrBeregningsaktiviteterAP
+  | AvklarBeregningsaktiviteterAP;

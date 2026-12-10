@@ -48,7 +48,7 @@ export type FordelBeregningsgrunnlagAndelValues = FordelBeregningsgrunnlagGenere
     readOnlyBelop?: string;
     refusjonskrav?: string;
     skalKunneEndreRefusjon?: boolean;
-    belopFraInntektsmelding?: number;
+    belopFraInntektsmelding?: number | null;
     skalRedigereInntekt: boolean;
     refusjonskravFraInntektsmelding?: number;
     nyttArbeidsforhold?: boolean;

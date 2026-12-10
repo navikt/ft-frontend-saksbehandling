@@ -55,8 +55,8 @@ export const PersonCard = ({
 }: Props) => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
-  const handleClickOutside = (event: any) => {
-    if (menuRef.current && !menuRef.current.contains(event.target)) {
+  const handleClickOutside = (event: MouseEvent) => {
+    if (menuRef.current && event.target instanceof Node && !menuRef.current.contains(event.target)) {
       setIsMenuOpen(false);
     }
   };

@@ -231,7 +231,7 @@ const createRows = (
   fieldIndex: number,
   formName: string,
   skalValideres: boolean,
-  control: Control<BeregningFormValues, any, BeregningFormValues>,
+  control: Control<BeregningFormValues>,
 ): ReactElement[] => {
   return Object.entries(tableData).map(([key, val]) => (
     <Table.Row key={key} shadeOnHover={false}>

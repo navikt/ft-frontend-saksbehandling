@@ -23,6 +23,15 @@ describe('RhfNumericField', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ field: '27.66' }));
   });
 
+  it('skal kalle onChange med gjeldende verdi når første tegn er ugyldig', async () => {
+    const onChange = vi.fn<(verdi: string | number | null | undefined) => void>();
+    await Default.run({ args: { ...Default.args, onChange } });
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Label' }), 'a');
+
+    expect(onChange).toHaveBeenCalledWith(undefined);
+  });
+
   it('skal vise startverdien med desimalkomma', async () => {
     await MedVerdi.run();
 

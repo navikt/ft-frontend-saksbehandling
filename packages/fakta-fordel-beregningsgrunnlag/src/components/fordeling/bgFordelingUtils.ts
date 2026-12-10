@@ -1,17 +1,20 @@
-import { type UseFormGetValues } from 'react-hook-form';
-
 import type { ArbeidsgiverOpplysningerPerId, FordelBeregningsgrunnlagAndel } from '@navikt/ft-types';
 import { formatCurrencyNoKr, formaterArbeidsgiver, removeSpacesFromNumber } from '@navikt/ft-utils';
 
 import type {
   FordelBeregningsgrunnlagAndelValues,
   FordelBeregningsgrunnlagArbeidAndelValues,
-  FordelBeregningsgrunnlagFormValues,
   FordelBeregningsgrunnlagGenerellAndelValues,
 } from '../../types/FordelBeregningsgrunnlagPanelValues';
 import type { KodeverkForPanel } from '../../types/kodeverkForPanel';
 
 export const GRADERING_RANGE_DENOMINATOR = ' - ';
+
+type AndelsfeltSomLeses = 'fastsattBelop' | 'refusjonskrav' | 'inntektskategori';
+
+export type HentFeltverdi = (
+  feltnavn: `FORDEL_BEREGNING_FORM.${number}.${string}.${number}.${AndelsfeltSomLeses}`,
+) => string | null | undefined;
 
 const nullOrUndefined = (value?: number): boolean => value === null || value === undefined;
 
@@ -110,7 +113,7 @@ export const mapToBelop = (
   vilkårperiodeFieldIndex: number,
   field: FordelBeregningsgrunnlagAndelValues,
   fieldname: string,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   index: number,
 ): number => {
   if (field.skalRedigereInntekt) {

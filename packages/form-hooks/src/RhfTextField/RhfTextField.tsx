@@ -8,25 +8,25 @@ import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
 
 import styles from './rhfTextField.module.css';
 
-type Props<T extends FieldValues> = {
+type Props<T extends FieldValues, V extends string | number = string> = {
   name: string;
   label?: ReactNode;
   type?: 'email' | 'password' | 'tel' | 'text' | 'url';
   isEdited?: boolean;
   validate?: ((value: string) => ValidationReturnType)[] | ((value: number) => ValidationReturnType)[];
-  onBlur?: (value: any) => void;
-  onChange?: (value: any) => void;
+  onBlur?: (value: string) => void;
+  onChange?: (value: NoInfer<V> | string | null) => void;
   shouldValidateOnBlur?: boolean;
   autoFocus?: boolean;
-  parse?: (value: string | number) => string | number;
+  parse?: (value: string) => V;
   format?: (value: string) => string | undefined;
-  normalizeOnBlur?: (value: string | number) => string | number;
+  normalizeOnBlur?: (value: NoInfer<V> | string) => string | number;
   control: UseControllerProps<T>['control'];
   align?: 'left' | 'right';
-} & Omit<TextFieldProps, 'value' | 'defaultValue' | 'onChange' | 'label'> &
+} & Omit<TextFieldProps, 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'label'> &
   Omit<UseControllerProps<T>, 'control'>;
 
-export const RhfTextField = <T extends FieldValues>({
+export const RhfTextField = <T extends FieldValues, V extends string | number = string>({
   name,
   control,
   label,
@@ -37,7 +37,7 @@ export const RhfTextField = <T extends FieldValues>({
   shouldValidateOnBlur = false,
   onBlur,
   onChange,
-  parse = value => value,
+  parse,
   format = value => value,
   normalizeOnBlur,
   isEdited,
@@ -45,7 +45,9 @@ export const RhfTextField = <T extends FieldValues>({
   size = 'small',
   align,
   ...props
-}: Props<T>) => {
+}: Props<T, V>) => {
+  const tilVerdi = (tekst: string): V | string => (parse ? parse(tekst) : tekst);
+
   const {
     formState: { errors },
     trigger,
@@ -84,7 +86,7 @@ export const RhfTextField = <T extends FieldValues>({
       autoComplete={autoComplete}
       type={type}
       onChange={event => {
-        const verdi = event.currentTarget.value ? parse(event.currentTarget.value) : null;
+        const verdi = event.currentTarget.value ? tilVerdi(event.currentTarget.value) : null;
         if (onChange) {
           onChange(verdi);
         }
@@ -101,7 +103,7 @@ export const RhfTextField = <T extends FieldValues>({
           onBlur(event?.target?.value);
         }
         if (normalizeOnBlur) {
-          field.onChange(event?.target?.value ? normalizeOnBlur(parse(event?.target?.value)) : null);
+          field.onChange(event?.target?.value ? normalizeOnBlur(tilVerdi(event.target.value)) : null);
         }
       }}
       {...props}

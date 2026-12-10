@@ -1,4 +1,3 @@
-import { type UseFormGetValues } from 'react-hook-form';
 import { type IntlShape } from 'react-intl';
 
 import type { AktivitetStatus, ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
@@ -6,12 +5,11 @@ import { formatCurrencyNoKr, formaterArbeidsgiver, removeSpacesFromNumber } from
 
 import type {
   FordelBeregningsgrunnlagAndelValues,
-  FordelBeregningsgrunnlagFormValues,
 } from '../../types/FordelBeregningsgrunnlagPanelValues';
 import type { KodeverkForPanel } from '../../types/kodeverkForPanel';
-import { GRADERING_RANGE_DENOMINATOR, mapToBelop } from './bgFordelingUtils';
+import { GRADERING_RANGE_DENOMINATOR, type HentFeltverdi, mapToBelop } from './bgFordelingUtils';
 
-const convertToNumber = (n: string | undefined): number => (n ? Number(removeSpacesFromNumber(n)) : 0);
+const convertToNumber = (n: string | null | undefined): number => (n ? Number(removeSpacesFromNumber(n)) : 0);
 
 type Refusjonsinfo = {
   arbeidsforholdId?: string;
@@ -29,7 +27,7 @@ type Andelsnøkkel = {
   aktivitetstatus?: string;
   arbeidsgiverIdent?: string;
   arbeidsforholdId?: string;
-  inntektskategori?: string;
+  inntektskategori?: string | null;
 };
 
 const erLikeFields = (field1: Andelsnøkkel, field2: Andelsnøkkel): boolean =>
@@ -54,7 +52,7 @@ const finnEksisterendeField = (
 
 const lagAndelsnøkler = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldName: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
 ): Andelsnøkkel[] => {
@@ -87,7 +85,7 @@ const lagAndelsnøkler = (
 
 export const validateUlikeAndeler = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
   intl: IntlShape,
@@ -111,7 +109,7 @@ const sattBeløpErLavereEnnField = (field: FordelBeregningsgrunnlagAndelValues, 
 
 const oppdaterInfoListe = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   field: FordelBeregningsgrunnlagAndelValues,
   fieldIndex: number,
@@ -150,7 +148,7 @@ const oppdaterInfoListe = (
 
 const finnArbeidsforholdRefusjonsinfoListe = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
 ): Refusjonsinfo[] => {
@@ -174,7 +172,7 @@ export const validateTotalRefusjonPrArbeidsforhold = (
   vilkårperiodeFieldIndex: number,
   fields: FordelBeregningsgrunnlagAndelValues[],
   fieldname: string,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId,
   intl: IntlShape,
 ): string | undefined => {
@@ -249,7 +247,7 @@ const likFordeling = (value: number, fordeling: number, intl: IntlShape): string
 const validateFordelingForGradertAndel = (
   vilkårperiodeFieldIndex: number,
   andel: FordelBeregningsgrunnlagAndelValues,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   index: number,
 ): boolean => {
@@ -273,7 +271,7 @@ const validateFordelingForGradertAndel = (
 
 export const validerBGGraderteAndeler = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
   intl: IntlShape,
@@ -286,7 +284,7 @@ export const validerBGGraderteAndeler = (
 
 export const validateSumFastsattBelop = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
   fordeling: number,
@@ -302,7 +300,7 @@ const finnFastsattRefusjon = (
   vilkårperiodeFieldIndex: number,
   fieldname: string,
   index: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
 ): number => {
   const refusjonskrav = getValues(
     `FORDEL_BEREGNING_FORM.${vilkårperiodeFieldIndex}.${fieldname}.${index}.refusjonskrav`,
@@ -314,7 +312,7 @@ export const validateSumRefusjon = (
   vilkårperiodeFieldIndex: number,
   fields: FordelBeregningsgrunnlagAndelValues[],
   fieldname: string,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   grunnbeløp: number,
   intl: IntlShape,
 ): string | undefined => {
@@ -338,7 +336,7 @@ const lagBeskrivendeStringAvStatuser = (statuser: string[], kodeverkSamling: Kod
 
 const finnFastsattBeløpForStatus = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
   statuser: string[],
@@ -354,7 +352,7 @@ const finnFastsattBeløpForStatus = (
 
 const validateSumFastsattArbeidstaker = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
   seksG: number,
@@ -382,7 +380,7 @@ const validateSumFastsattArbeidstaker = (
 const statuserSomPrioriteresOverSN = new Set<AktivitetStatus>(['AT', 'FL', 'DP', 'AAP']);
 const validateSumFastsattArbeidstakerOgFrilanser = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
   seksG: number,
@@ -412,7 +410,7 @@ const validateSumFastsattArbeidstakerOgFrilanser = (
 
 export const validateSumFastsattForUgraderteAktiviteter = (
   vilkårperiodeFieldIndex: number,
-  getValues: UseFormGetValues<FordelBeregningsgrunnlagFormValues>,
+  getValues: HentFeltverdi,
   fieldname: string,
   fields: FordelBeregningsgrunnlagAndelValues[],
   intl: IntlShape,

@@ -21,6 +21,11 @@ export type OverstyrBeregningsaktiviteterAP = BeregningAvklaringsbehovTilBekreft
   BeregningAktiviteterTransformedValues
 >;
 
+export type AvklarBeregningsaktiviteterAP = BeregningAvklaringsbehovTilBekreftelse<
+  FaktaBeregningAvklaringsbehovCode.AVKLAR_AKTIVITETER,
+  BeregningAktiviteterTransformedValues
+>;
+
 type NyoppstartetFLTransformedValues = {
   erNyoppstartetFL: boolean;
 };
@@ -181,9 +186,18 @@ export type BeregningFaktaAP = BeregningAvklaringsbehovTilBekreftelse<
   BeregningFaktaTransformedValues
 >;
 
-export type BeregningOverstyringAP = BeregningAvklaringsbehovTilBekreftelse<
-  FaktaBeregningAvklaringsbehovCode.OVERSTYRING_AV_BEREGNINGSGRUNNLAG,
-  BeregningFaktaTransformedValues
->;
+type AvbruttOverstyringTransformedValues = {
+  avbrutt: true;
+};
+
+export type BeregningOverstyringAP = Omit<
+  BeregningAvklaringsbehovTilBekreftelse<
+    FaktaBeregningAvklaringsbehovCode.OVERSTYRING_AV_BEREGNINGSGRUNNLAG,
+    BeregningFaktaTransformedValues | AvbruttOverstyringTransformedValues
+  >,
+  'begrunnelse'
+> & {
+  begrunnelse?: string | null;
+};
 
 export type BeregningFaktaOgOverstyringAP = BeregningFaktaAP | BeregningOverstyringAP;

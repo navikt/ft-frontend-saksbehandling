@@ -95,17 +95,26 @@ export const AktsomhetFormPanel = ({
   );
 };
 
-const parseIntAndelSomTilbakekreves = (andelSomTilbakekreves: string, harGrunnerTilReduksjon: boolean) => {
-  const parsedValue = Number.parseInt(andelSomTilbakekreves, 10);
+const parseIntAndelSomTilbakekreves = (
+  andelSomTilbakekreves: string | number | null | undefined,
+  harGrunnerTilReduksjon: boolean | undefined,
+) => {
+  const parsedValue = Number.parseInt(String(andelSomTilbakekreves), 10);
   return !harGrunnerTilReduksjon || Number.isNaN(parsedValue) ? {} : { andelTilbakekreves: parsedValue };
 };
 
-const parseFloatAndelSomTilbakekreves = (andelSomTilbakekreves: string, harGrunnerTilReduksjon: boolean) => {
-  const parsedValue = Number.parseFloat(andelSomTilbakekreves);
+const parseFloatAndelSomTilbakekreves = (
+  andelSomTilbakekreves: string | number | null | undefined,
+  harGrunnerTilReduksjon: boolean | undefined,
+) => {
+  const parsedValue = Number.parseFloat(String(andelSomTilbakekreves));
   return !harGrunnerTilReduksjon || Number.isNaN(parsedValue) ? {} : { andelTilbakekreves: parsedValue };
 };
 
-const formatAktsomhetData = (aktsomhet: any, sarligGrunnTyper: KodeverkMedNavnTilbakekreving<'SærligGrunn'>[]) => {
+const formatAktsomhetData = (
+  aktsomhet: AktsomhetsFelter,
+  sarligGrunnTyper: KodeverkMedNavnTilbakekreving<'SærligGrunn'>[],
+) => {
   if (aktsomhet.tilbakekrevSelvOmBeloepErUnder4Rettsgebyr === false) {
     return {
       tilbakekrevSelvOmBeloepErUnder4Rettsgebyr: aktsomhet.tilbakekrevSelvOmBeloepErUnder4Rettsgebyr,
@@ -165,7 +174,10 @@ const lagAktsomhetData = (aktsomhetInfo: AktsomhetInfo, andelSomTilbakekreves?: 
   sarligGrunnerBegrunnelse: decodeHtmlEntity(aktsomhetInfo.sarligGrunnerBegrunnelse),
   tilbakekrevSelvOmBeloepErUnder4Rettsgebyr: aktsomhetInfo.tilbakekrevSelvOmBeloepErUnder4Rettsgebyr,
   ...(aktsomhetInfo.sarligGrunner
-    ? aktsomhetInfo.sarligGrunner.reduce((acc: any, sg: any) => ({ ...acc, [sg.kode ?? sg]: true }), {})
+    ? aktsomhetInfo.sarligGrunner.reduce<Record<string, boolean>>(
+        (acc, sg) => ({ ...acc, [typeof sg === 'object' ? sg.kode : sg]: true }),
+        {},
+      )
     : {}),
 });
 
