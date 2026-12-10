@@ -6,7 +6,7 @@ interface Props<FormValues extends FieldValues> {
   onSubmit?: SubmitHandler<FormValues>;
   children: ReactNode;
   className?: string;
-  setDataOnUnmount?: (data?: any) => void;
+  setDataOnUnmount?: (data: FormValues) => void;
 }
 
 export const RhfForm = <FormValues extends FieldValues>({

@@ -53,7 +53,7 @@ interface Props {
   fordelBGFieldArrayName: string;
   open?: boolean;
   isAksjonspunktClosed: boolean;
-  showPanel: (...args: any[]) => any;
+  showPanel: (fom: string) => void;
   beregningsgrunnlag: Beregningsgrunnlag;
   kodeverkSamling: KodeverkForPanel;
   fordelingsperiode: FordelBeregningsgrunnlagPeriode;

@@ -24,13 +24,7 @@ interface Props<T extends FieldValues> {
   label?: string;
 }
 
-type FormValues = {
-  [key: string]: any;
-};
-
-type TransformedValues = {
-  begrunnelse: string;
-};
+type FormValues = Record<string, string | undefined>;
 
 /**
  * FaktaBegrunnelseTextField
@@ -70,8 +64,4 @@ FaktaBegrunnelseTextField.buildInitialValues = (
   begrunnelseFieldName = 'begrunnelse',
 ): FormValues => ({
   [begrunnelseFieldName]: decodeHtmlEntity(getBegrunnelse(avklaringsbehov)),
-});
-
-FaktaBegrunnelseTextField.transformValues = (values: FormValues, name = 'begrunnelse'): TransformedValues => ({
-  begrunnelse: values[name] as string,
 });

@@ -100,8 +100,7 @@ export default [
       'no-unused-vars': OFF,
       '@typescript-eslint/no-unused-vars': [ERROR],
 
-      // TODO (TOR) Ignorert inntil videre grunnet kost/nytte
-      '@typescript-eslint/no-explicit-any': OFF,
+      '@typescript-eslint/no-explicit-any': ERROR,
 
       'simple-import-sort/imports': [
         'error',

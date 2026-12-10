@@ -11,6 +11,10 @@ import type {
 import { hasAksjonspunkt } from '@navikt/ft-utils';
 
 import { type AvklarAktiviteterFormValues, formNameAvklarAktiviteter } from '../../typer/AvklarAktiviteterFormValues';
+import type {
+  AvklarBeregningsaktiviteterAP,
+  OverstyrBeregningsaktiviteterAP,
+} from '../../typer/interface/BeregningFaktaAP';
 import { FaktaBeregningAvklaringsbehovCode } from '../../typer/interface/FaktaBeregningAvklaringsbehovCode';
 import type { SubmitBeregningType } from '../../typer/interface/SubmitBeregningTsType';
 import type { KodeverkForPanel } from '../../typer/KodeverkForPanel';
@@ -55,23 +59,23 @@ const transformValues = (values: AvklarAktiviteterFormValues): SubmitBeregningTy
   const overstyrteGrunnlag = fieldArrayList
     .filter(v => v[MANUELL_OVERSTYRING_FIELD])
     .map(transformFieldValue)
-    .filter(Boolean);
+    .filter(grunnlag => grunnlag !== null);
   const avklarGrunnlag = fieldArrayList
     .filter(v => !v[MANUELL_OVERSTYRING_FIELD])
     .map(transformFieldValue)
-    .filter(Boolean);
+    .filter(grunnlag => grunnlag !== null);
 
-  const apDataTilSubmit: any[] = [];
+  const apDataTilSubmit: SubmitBeregningType[] = [];
 
   if (overstyrteGrunnlag.length > 0) {
     const beg = overstyrteGrunnlag
-      .map(og => og?.begrunnelse)
+      .map(og => og.begrunnelse)
       .reduce(
         (samletBegrunnelse, begrunnelse) =>
           samletBegrunnelse === '' ? begrunnelse : `${samletBegrunnelse} ${begrunnelse}`,
         '',
       );
-    const data = {
+    const data: OverstyrBeregningsaktiviteterAP = {
       kode: OVERSTYRING_AV_BEREGNINGSAKTIVITETER,
       begrunnelse: beg,
       grunnlag: overstyrteGrunnlag,
@@ -81,13 +85,13 @@ const transformValues = (values: AvklarAktiviteterFormValues): SubmitBeregningTy
 
   if (avklarGrunnlag.length > 0) {
     const beg = avklarGrunnlag
-      .map(ag => ag?.begrunnelse)
+      .map(ag => ag.begrunnelse)
       .reduce(
         (samletBegrunnelse, begrunnelse) =>
           samletBegrunnelse === '' ? begrunnelse : `${samletBegrunnelse} ${begrunnelse}`,
         '',
       );
-    const data = {
+    const data: AvklarBeregningsaktiviteterAP = {
       kode: AVKLAR_AKTIVITETER,
       begrunnelse: beg,
       grunnlag: avklarGrunnlag,

@@ -182,12 +182,21 @@ const settOppPeriodeDataForDetailForm = (
 };
 
 const periodeFormBuildInitialValues = (
-  periode: any,
+  periode: CustomPeriode & {
+    erForeldet?: boolean;
+    vilkarResultat?: VilkårResultat | { kode: VilkårResultat };
+    vilkarResultatInfo?: (
+      | Parameters<typeof AktsomhetFormPanel.buildInitalValues>[0]
+      | Parameters<typeof BelopetMottattIGodTroFormPanel.buildIntialValues>[0]
+    ) & { begrunnelse?: string };
+  },
   foreldelsePerioder: FeilutbetalingPerioderWrapper,
 ): InitialValuesDetailForm => {
   const { vilkarResultat, begrunnelse, vilkarResultatInfo } = periode;
 
-  const vilkarResultatKode = vilkarResultat?.kode ?? vilkarResultat;
+  const vilkarResultatKode = (
+    typeof vilkarResultat === 'object' && vilkarResultat !== null ? vilkarResultat.kode : vilkarResultat
+  ) as VilkårResultat;
   let foreldetData;
   const erForeldet = periode.erForeldet ?? periode.foreldet;
   if (erForeldet) {
@@ -209,11 +218,15 @@ const periodeFormBuildInitialValues = (
   };
 
   const godTroData =
-    vilkarResultatKode === ('GOD_TRO' satisfies VilkårResultat)
+    vilkarResultatKode === ('GOD_TRO' satisfies VilkårResultat) &&
+    vilkarResultatInfo &&
+    'erBelopetIBehold' in vilkarResultatInfo
       ? BelopetMottattIGodTroFormPanel.buildIntialValues(vilkarResultatInfo)
       : {};
   const annetData =
-    vilkarResultatKode !== undefined && vilkarResultatKode !== ('GOD_TRO' satisfies VilkårResultat)
+    vilkarResultatKode !== ('GOD_TRO' satisfies VilkårResultat) &&
+    vilkarResultatInfo &&
+    'aktsomhet' in vilkarResultatInfo
       ? AktsomhetFormPanel.buildInitalValues(vilkarResultatInfo)
       : {};
   return {

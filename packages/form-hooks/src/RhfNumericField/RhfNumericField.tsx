@@ -15,7 +15,7 @@ type Props<T extends FieldValues> = {
   isEdited?: boolean;
   forceTwoDecimalDigits?: boolean;
   returnAsNumber?: boolean;
-  onChange?: (value: any) => void;
+  onChange?: (value: string | number | null | undefined) => void;
   control: UseControllerProps<T>['control'];
 } & Omit<UseControllerProps<T>, 'control'> &
   Omit<TextFieldProps, 'value' | 'defaultValue' | 'type' | 'inputMode' | 'onChange'>;
@@ -97,7 +97,9 @@ export const RhfNumericField = <T extends FieldValues>({
 
         if (newValue && returnAsNumber) {
           newValue = Number.parseFloat(newValue);
-          if (Number.isNaN(newValue)) newValue = null;
+          if (Number.isNaN(newValue)) {
+            newValue = null;
+          }
         }
 
         return field.onChange(newValue);

@@ -1,3 +1,5 @@
+import type { UseFieldArrayRemove } from 'react-hook-form';
+
 import { alleKodeverk } from '@navikt/ft-frontend-storybook-utils';
 
 import type { AndelFieldValue } from '../../typer/FieldValues';
@@ -12,14 +14,18 @@ describe('InntektFieldArray', () => {
     const newfields: AndelFieldValue[] = [
       { aktivitetStatus: 'DP', lagtTilAvSaksbehandler: false, andel: '', inntektskategori: 'DAGPENGER' },
     ];
-    const rm = (index: number) => newfields.splice(index, 1);
+    const rm: UseFieldArrayRemove = index => {
+      if (typeof index === 'number') {
+        newfields.splice(index, 1);
+      }
+    };
     leggTilDagpengerOmBesteberegning(
-      newfields as any,
+      newfields,
       false,
       kodeverkSamling['AktivitetStatus'],
       false,
-      rm as any,
-      (values: any) => newfields.push(values),
+      rm,
+      values => newfields.push(values),
     );
     expect(newfields.length).toBe(1);
   });

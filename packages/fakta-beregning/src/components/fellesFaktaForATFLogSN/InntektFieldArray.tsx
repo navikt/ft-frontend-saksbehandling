@@ -111,8 +111,8 @@ const validateEnFastsattVedOverstyring = (values: AndelFieldValue[], intl: IntlS
   return null;
 };
 
-const validate = (formValues: FaktaOmBeregningAksjonspunktValues, errors: any, intl: IntlShape) => {
-  const harFeltFeil = errors && errors.length > 0;
+const validate = (formValues: FaktaOmBeregningAksjonspunktValues, errors: { length?: number } | undefined, intl: IntlShape) => {
+  const harFeltFeil = !!errors?.length;
   if (harFeltFeil) {
     return null;
   }

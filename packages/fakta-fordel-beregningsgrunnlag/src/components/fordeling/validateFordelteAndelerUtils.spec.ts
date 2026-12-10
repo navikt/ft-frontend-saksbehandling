@@ -2,6 +2,7 @@ import { getIntlMock } from '@navikt/ft-frontend-utils-test';
 import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
 
 import type { FordelBeregningsgrunnlagAndelValues } from '../../types/FordelBeregningsgrunnlagPanelValues';
+import type { HentFeltverdi } from './bgFordelingUtils';
 import {
   validateSumFastsattBelop,
   validateTotalRefusjonPrArbeidsforhold,
@@ -64,7 +65,7 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn();
+    const getValues = vi.fn<HentFeltverdi>();
 
     const ulikeAndelerError = validateUlikeAndeler(
       0,
@@ -100,7 +101,7 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn(() => 'ARBEIDSTAKER') as any;
+    const getValues = vi.fn<HentFeltverdi>(() => 'ARBEIDSTAKER');
 
     const ulikeAndelerError = validateUlikeAndeler(
       0,
@@ -136,7 +137,7 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((): string => 'DAGPENGER') as any;
+    const getValues = vi.fn<HentFeltverdi>((): string => 'DAGPENGER');
 
     const ulikeAndelerError = validateUlikeAndeler(
       0,
@@ -178,7 +179,7 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((): string => 'FRILANS') as any;
+    const getValues = vi.fn<HentFeltverdi>((): string => 'FRILANS');
 
     const ulikeAndelerError = validateUlikeAndeler(
       0,
@@ -234,7 +235,7 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): string => {
+    const getValues = vi.fn<HentFeltverdi>((x): string => {
       switch (x) {
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.1.inntektskategori':
           return 'DAGPENGER';
@@ -245,7 +246,7 @@ describe('validateFordelteAndelerUtils', () => {
         default:
           return '';
       }
-    }) as any;
+    });
 
     const ulikeAndelerError = validateUlikeAndeler(
       0,
@@ -279,9 +280,9 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): number | undefined =>
-      x === 'FORDEL_BEREGNING_FORM.0.feltnavn.0.refusjonskrav' ? 250000 : undefined,
-    ) as any;
+    const getValues = vi.fn<HentFeltverdi>((x): string | undefined =>
+      x === 'FORDEL_BEREGNING_FORM.0.feltnavn.0.refusjonskrav' ? '250000' : undefined,
+    );
 
     const ulikeAndelerError = validateTotalRefusjonPrArbeidsforhold(
       0,
@@ -316,9 +317,9 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): number | undefined =>
-      x === 'FORDEL_BEREGNING_FORM.0.feltnavn.0.refusjonskrav' ? 250001 : undefined,
-    ) as any;
+    const getValues = vi.fn<HentFeltverdi>((x): string | undefined =>
+      x === 'FORDEL_BEREGNING_FORM.0.feltnavn.0.refusjonskrav' ? '250001' : undefined,
+    );
 
     const ulikeAndelerError = validateTotalRefusjonPrArbeidsforhold(
       0,
@@ -350,7 +351,7 @@ describe('validateFordelteAndelerUtils', () => {
       } as FordelBeregningsgrunnlagAndelValues,
     ];
 
-    const mock = vi.fn();
+    const mock = vi.fn<HentFeltverdi>();
 
     const ulikeAndelerError = validateTotalRefusjonPrArbeidsforhold(
       0,
@@ -387,16 +388,16 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): number | undefined => {
+    const getValues = vi.fn<HentFeltverdi>((x): string | undefined => {
       switch (x) {
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.0.fastsattBelop':
-          return 300000;
+          return '300000';
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.1.fastsattBelop':
-          return 200000;
+          return '200000';
         default:
           return undefined;
       }
-    }) as any;
+    });
 
     const validateFastsattBeløp = validateSumFastsattBelop(
       0,
@@ -433,16 +434,16 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): number | undefined => {
+    const getValues = vi.fn<HentFeltverdi>((x): string | undefined => {
       switch (x) {
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.0.fastsattBelop':
-          return 300000;
+          return '300000';
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.1.fastsattBelop':
-          return 300000;
+          return '300000';
         default:
           return undefined;
       }
-    }) as any;
+    });
 
     const validateFastsattBeløp = validateSumFastsattBelop(
       0,
@@ -481,16 +482,16 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): number | undefined => {
+    const getValues = vi.fn<HentFeltverdi>((x): string | undefined => {
       switch (x) {
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.0.fastsattBelop':
-          return 1;
+          return '1';
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.1.fastsattBelop':
-          return 499999;
+          return '499999';
         default:
           return undefined;
       }
-    }) as any;
+    });
 
     const verifiserGraderteAndeler = validerBGGraderteAndeler(
       0,
@@ -528,16 +529,16 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): number | undefined => {
+    const getValues = vi.fn<HentFeltverdi>((x): string | undefined => {
       switch (x) {
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.0.fastsattBelop':
-          return 0;
+          return '0';
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.1.fastsattBelop':
-          return 500000;
+          return '500000';
         default:
           return undefined;
       }
-    }) as any;
+    });
 
     const verifiserGraderteAndeler = validerBGGraderteAndeler(
       0,
@@ -575,16 +576,16 @@ describe('validateFordelteAndelerUtils', () => {
       },
     ];
 
-    const getValues = vi.fn((x: string): number | undefined => {
+    const getValues = vi.fn<HentFeltverdi>((x): string | undefined => {
       switch (x) {
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.0.fastsattBelop':
-          return 0;
+          return '0';
         case 'FORDEL_BEREGNING_FORM.0.feltnavn.1.fastsattBelop':
-          return 500000;
+          return '500000';
         default:
           return undefined;
       }
-    }) as any;
+    });
 
     const verifiserGraderteAndeler = validerBGGraderteAndeler(
       0,

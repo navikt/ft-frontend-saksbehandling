@@ -29,7 +29,7 @@ const lagRefusjonskravRadios = (
   readOnly: boolean,
   arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId,
   aktivtBeregningsgrunnlagIndeks: number,
-  control: Control<VurderFaktaBeregningFormValues, any, VurderFaktaBeregningFormValues>,
+  control: Control<VurderFaktaBeregningFormValues>,
 ): ReactElement[] =>
   senRefusjonkravListe.map((kravPerArbeidsgiver: RefusjonskravSomKommerForSentListe) => {
     const { arbeidsgiverIdent } = kravPerArbeidsgiver;

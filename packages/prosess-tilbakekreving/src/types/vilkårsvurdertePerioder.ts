@@ -1,5 +1,5 @@
 export type AktsomhetInfo = {
-  sarligGrunner: string[];
+  sarligGrunner: (string | { kode: string })[];
   harGrunnerTilReduksjon: boolean;
   andelTilbakekreves: number;
   ileggRenter: boolean;

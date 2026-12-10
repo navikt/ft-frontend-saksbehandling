@@ -93,7 +93,9 @@ const fordelAP: BeregningAvklaringsbehov[] = [
   },
 ];
 
-const lagVilkår = (perioder: any[]): Vilkår => ({
+const lagVilkår = (
+  perioder: { fom: string; tom: string; vurderesIBehandlingen: boolean }[],
+): Vilkår => ({
   vilkarType: 'VK_41',
   overstyrbar: false,
   perioder: perioder.map(p => ({

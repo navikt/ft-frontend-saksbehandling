@@ -63,7 +63,7 @@ const getAvviksprosent = (
   return Number(avvikProsent.toFixed(1));
 };
 
-const definertOgIkkeTom = (liste: any[]): boolean => liste && liste.length > 0;
+const definertOgIkkeTom = (liste: unknown[]): boolean => liste && liste.length > 0;
 
 const getSammenligningsgrunnlagsPrStatus = (bg: BeregningsgrunnlagProp): SammenligningsgrunlagProp[] =>
   bg.sammenligningsgrunnlagPrStatus ? bg.sammenligningsgrunnlagPrStatus : [];
