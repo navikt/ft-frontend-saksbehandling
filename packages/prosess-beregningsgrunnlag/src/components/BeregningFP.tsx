@@ -12,7 +12,7 @@ import type { BeregningAksjonspunktSubmitType } from '../types/interface/Beregni
 import { ProsessBeregningsgrunnlagAvklaringsbehovCode } from '../types/interface/ProsessBeregningsgrunnlagAvklaringsbehovCode';
 import type { KodeverkForPanel } from '../types/KodeverkForPanel';
 import type { RelevanteStatuserProp } from '../types/RelevanteStatuser';
-import type { Vilkår, Vilkårperiode } from '../types/Vilkår';
+import type { Vilkår } from '../types/Vilkår';
 import {
   isStatusArbeidstakerOrKombinasjon,
   isStatusDagpengerOrAAP,
@@ -22,6 +22,7 @@ import {
   isStatusSNOrKombinasjon,
   isStatusTilstøtendeYtelse,
 } from '../util/aktivitetStatusUtils';
+import { finnVilkårperiode } from '../util/finnVilkårperiode';
 import { BeregningForm } from './beregningForm/BeregningForm';
 import { GraderingUtenBGReadOnly } from './gradering/GraderingUtenBGReadOnly';
 
@@ -73,10 +74,6 @@ type Props = {
   setFormData: (data: BeregningFormValues) => void;
 };
 
-const finnVilkårperiode = (vilkår: Vilkår, vilkårsperiodeFom: string): Vilkårperiode =>
-  // @ts-expect-error Fiks
-  vilkår.perioder.find(({ periode }) => periode.fom === vilkårsperiodeFom);
-
 /**
  * BeregningFP
  *
@@ -96,8 +93,7 @@ export const BeregningFP = ({
   setFormData,
 }: Props) => {
   const aktivtBeregningsgrunnlag = beregningsgrunnlagListe[aktivtBeregningsgrunnlagIndeks];
-  // @ts-expect-error Fiks
-  const relevanteStatuser = getRelevanteStatuser(aktivtBeregningsgrunnlag.aktivitetStatus);
+  const relevanteStatuser = getRelevanteStatuser(aktivtBeregningsgrunnlag.aktivitetStatus ?? []);
   const aksjonspunktGraderingPaaAndelUtenBG = getAvklaringsbehovForGraderingPaaAndelUtenBG(
     aktivtBeregningsgrunnlag.avklaringsbehov,
   );

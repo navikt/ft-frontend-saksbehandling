@@ -33,6 +33,7 @@ import { ProsessBeregningsgrunnlagAvklaringsbehovCode } from '../../types/interf
 import type { KodeverkForPanel } from '../../types/KodeverkForPanel';
 import type { VurderOgFastsettValues } from '../../types/NæringAksjonspunkt';
 import type { Vilkår, Vilkårperiode } from '../../types/Vilkår';
+import { finnVilkårperiode } from '../../util/finnVilkårperiode';
 import { AksjonspunktBehandlerAT } from '../arbeidstaker/AksjonspunktBehandlerAT';
 import { AksjonspunktBehandlerTidsbegrenset as AksjonspunktBehandlerTB } from '../arbeidstaker/AksjonspunktBehandlerTB';
 import { GrunnlagForAarsinntektPanelAT } from '../arbeidstaker/GrunnlagForAarsinntektPanelAT';
@@ -90,10 +91,6 @@ const finnAlleAndelerIFørstePeriode = (allePerioder: BeregningsgrunnlagPeriodeP
 
 const harPerioderMedAvsluttedeArbeidsforhold = (allePerioder: BeregningsgrunnlagPeriodeProp[]): boolean =>
   allePerioder.some(({ periodeAarsaker }) => periodeAarsaker?.includes(PeriodeÅrsak.ARBEIDSFORHOLD_AVSLUTTET));
-
-const finnVilkårperiode = (vilkår: Vilkår, vilkårsperiodeFom: string): Vilkårperiode =>
-  // @ts-expect-error Fiks
-  vilkår.perioder.find(({ periode }) => periode.fom === vilkårsperiodeFom);
 
 const buildInitialValues = (
   beregningsgrunnlag: BeregningsgrunnlagProp,

@@ -59,7 +59,8 @@ export type GenerellAndelInfo = {
   lagtTilAvSaksbehandler: boolean;
 };
 
-export type BrukersAndelValues = GenerellAndelInfo & {
+export type BrukersAndelValues = Omit<GenerellAndelInfo, 'inntektskategori'> & {
+  inntektskategori?: Inntektskategori | '';
   fastsattBelop: string;
 };
 

@@ -1,7 +1,6 @@
 import type { BeregningAvklaringsbehov, Beregningsgrunnlag } from '@navikt/ft-types';
 
-// @ts-expect-error Fiks
-export const bgUtenDelvisRefusjon = {
+export const bgUtenDelvisRefusjon: Beregningsgrunnlag = {
   avklaringsbehov: [
     {
       definisjon: 'VURDER_REFUSJONSKRAV',
@@ -10,10 +9,8 @@ export const bgUtenDelvisRefusjon = {
     },
   ] as BeregningAvklaringsbehov[],
   skjaeringstidspunktBeregning: '2020-05-15',
-  dekningsgrad: null,
-  grunnbeløp: null,
-  erOverstyrtInntekt: null,
-  skjæringstidspunkt: '2020-05-15',
+  grunnbeløp: 101351,
+  erOverstyrtInntekt: false,
   vilkårsperiodeFom: '2020-06-01',
   beregningsgrunnlagPeriode: [],
   refusjonTilVurdering: {
@@ -46,10 +43,9 @@ export const bgUtenDelvisRefusjon = {
       },
     ],
   },
-} as Beregningsgrunnlag;
+};
 
-// @ts-expect-error Fiks
-export const bgMedDelvisRefusjon = {
+export const bgMedDelvisRefusjon: Beregningsgrunnlag = {
   avklaringsbehov: [
     {
       definisjon: 'VURDER_REFUSJONSKRAV',
@@ -59,10 +55,8 @@ export const bgMedDelvisRefusjon = {
   ] as BeregningAvklaringsbehov[],
   skjaeringstidspunktBeregning: '2020-06-01',
   vilkårsperiodeFom: '2020-06-01',
-  skjæringstidspunkt: '2020-06-01',
-  dekningsgrad: null,
-  grunnbeløp: null,
-  erOverstyrtInntekt: null,
+  grunnbeløp: 101351,
+  erOverstyrtInntekt: false,
   beregningsgrunnlagPeriode: [],
   refusjonTilVurdering: {
     andeler: [
@@ -85,4 +79,4 @@ export const bgMedDelvisRefusjon = {
       },
     ],
   },
-} as Beregningsgrunnlag;
+};

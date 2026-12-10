@@ -23,7 +23,7 @@ export type VilkårsvurdertPeriode = {
   vilkarResultat: string;
   begrunnelse: string;
   vilkarResultatInfo: VilkarResultatInfo;
-  feilutbetalingBelop?: number;
+  feilutbetalingBelop: number;
 };
 
 export type VilkårsvurdertePerioderWrapper = {

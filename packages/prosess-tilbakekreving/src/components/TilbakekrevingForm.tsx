@@ -127,11 +127,13 @@ const slaSammenOriginaleOgLagredePeriode = (
 
   const lagredePerioder = lagredeVilkarsvurdertePerioder.map((lagretPeriode: VilkårsvurdertPeriode): CustomPeriode => {
     const originalPeriode = finnOriginalPeriode(lagretPeriode, perioder);
+    if (!originalPeriode) {
+      throw new Error(`Fant ikke feilutbetalingsperiode for vurdert periode ${lagretPeriode.fom} - ${lagretPeriode.tom}`);
+    }
     return {
       ...originalPeriode,
-      harMerEnnEnYtelse: originalPeriode && originalPeriode.ytelser.length > 1,
+      harMerEnnEnYtelse: originalPeriode.ytelser.length > 1,
       ...omitOne(lagretPeriode, 'feilutbetalingBelop'),
-      // @ts-expect-error Fiks
       feilutbetaling: lagretPeriode.feilutbetalingBelop,
       erTotalBelopUnder4Rettsgebyr,
     };

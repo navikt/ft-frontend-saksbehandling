@@ -5,7 +5,6 @@ import type {
   FordelBeregningsgrunnlagAndel,
 } from '@navikt/ft-types';
 
-// @ts-expect-error Fiks
 export const beregningsgrunnlag = {
   avklaringsbehov: [
     {
@@ -234,6 +233,7 @@ export const beregningsgrunnlag = {
   grunnbeløp: 99858.0,
   faktaOmBeregning: {
     frilansAndel: {
+      aktivitetStatus: 'FL',
       andelsnr: 1,
       arbeidsforhold: {
         arbeidsforholdType: 'FRILANS',
@@ -251,6 +251,7 @@ export const beregningsgrunnlag = {
       arbeidstakerAndelerUtenIM: [],
     },
     avklarAktiviteter: {
+      skjæringstidspunkt: '2019-12-14',
       aktiviteterTomDatoMapping: [
         {
           tom: '2019-12-14',
