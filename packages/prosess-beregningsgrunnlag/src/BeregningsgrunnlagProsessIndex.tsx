@@ -144,7 +144,10 @@ export const BeregningsgrunnlagProsessIndex = ({
               links={menyProps.map((menyProp, index) => ({
                 icon:
                   menyProp.skalVurderes && menyProp.harAvklaringsbehov ? (
-                    <ExclamationmarkTriangleFillIcon className={styles.advarselIkon} />
+                    <ExclamationmarkTriangleFillIcon
+                      className={styles.advarselIkon}
+                      title={intl.formatMessage({ id: 'BeregningsgrunnlagProsessIndex.TilVurdering' })}
+                    />
                   ) : null,
                 active: aktivtBeregningsgrunnlagIndeks === index,
                 label: `${menyProp.stp}`,

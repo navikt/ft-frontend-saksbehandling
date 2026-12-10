@@ -5,8 +5,7 @@ import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
 import { Tabs, VStack } from '@navikt/ds-react';
 
 import type { ArbeidsgiverOpplysningerPerId, Beregningsgrunnlag, StandardFaktaPanelProps } from '@navikt/ft-types';
-import { DateLabel, PeriodLabel } from '@navikt/ft-ui-komponenter';
-import { createIntl } from '@navikt/ft-utils';
+import { createIntl, dateFormat, periodFormat } from '@navikt/ft-utils';
 
 import { finnVilkårsperiode, vurderesIBehandlingen } from './components/felles/vilkårsperiodeUtils';
 import { FordelBeregningsgrunnlagPanel } from './components/FordelBeregningsgrunnlagPanel';
@@ -24,15 +23,6 @@ import messages from '../i18n/nb_NO.json';
 const intl = createIntl(messages);
 
 const { FORDEL_BEREGNINGSGRUNNLAG, VURDER_REFUSJON_BERGRUNN } = FaktaFordelBeregningAvklaringsbehovCode;
-
-const lagLabel = (bg: Beregningsgrunnlag, vilkårsperioder: Vilkårperiode[]) => {
-  const vilkårPeriode = finnVilkårsperiode(vilkårsperioder, bg.vilkårsperiodeFom);
-  if (vilkårPeriode) {
-    const { fom, tom } = vilkårPeriode.periode;
-    return <PeriodLabel dateStringFom={fom} dateStringTom={tom} />;
-  }
-  return <DateLabel dateString={bg.vilkårsperiodeFom} />;
-};
 
 const kreverManuellBehandlingFn = (bg: Beregningsgrunnlag) =>
   bg.avklaringsbehov.some(a => a.definisjon === VURDER_REFUSJON_BERGRUNN || a.definisjon === FORDEL_BEREGNINGSGRUNNLAG);
@@ -84,12 +74,20 @@ export const FordelBeregningsgrunnlagFaktaIndex = ({
                 <Tabs.Tab
                   icon={
                     skalVurderes(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder) ? (
-                      <ExclamationmarkTriangleFillIcon color="var(--ax-text-warning-decoration)" />
+                      <ExclamationmarkTriangleFillIcon color="var(--ax-text-warning-decoration)" aria-hidden />
                     ) : undefined
                   }
                   key={currentBeregningsgrunnlag.skjaeringstidspunktBeregning}
                   value={currentBeregningsgrunnlagIndex.toString()}
                   label={lagLabel(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder)}
+                  aria-label={
+                    skalVurderes(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder)
+                      ? intl.formatMessage(
+                          { id: 'FordelBeregningsgrunnlagFaktaIndex.PeriodeTilVurdering' },
+                          { periode: lagLabel(currentBeregningsgrunnlag, beregningsgrunnlagVilkår.perioder).trim() },
+                        )
+                      : undefined
+                  }
                 />
               ))}
             </Tabs.List>
@@ -110,4 +108,13 @@ export const FordelBeregningsgrunnlagFaktaIndex = ({
       </VStack>
     </RawIntlProvider>
   );
+};
+
+const lagLabel = (bg: Beregningsgrunnlag, vilkårsperioder: Vilkårperiode[]): string => {
+  const vilkårPeriode = finnVilkårsperiode(vilkårsperioder, bg.vilkårsperiodeFom);
+  if (vilkårPeriode) {
+    const { fom, tom } = vilkårPeriode.periode;
+    return periodFormat(fom, tom);
+  }
+  return dateFormat(bg.vilkårsperiodeFom);
 };

@@ -127,6 +127,8 @@ describe('FordelBeregningsgrunnlagFaktaIndex', () => {
 
     render(<AapOgRefusjonFlereBeregningsgrunnlagMedKunEnTilVurderingAp5046 submitCallback={lagre} />);
 
+    expect(screen.getByRole('tab', { name: '01.01.2020 - 05.02.2020, Til vurdering' })).toBeInTheDocument();
+
     // Første periode
     expect(screen.getByText('05.08.2019 - 26.11.2019')).toBeInTheDocument();
 
@@ -278,7 +280,7 @@ describe('FordelBeregningsgrunnlagFaktaIndex', () => {
     expect(lagre).toHaveBeenCalledTimes(0);
 
     // Bytter fane
-    await userEvent.click(screen.getByRole('tab', { name: '01.01.2020 -' }));
+    await userEvent.click(screen.getByRole('tab', { name: '01.01.2020 -, Til vurdering' }));
 
     // Skal sjekke at valideringer vises fra submit i den andre fanen
     expect(await screen.findByText('Summen må være lik 400 000')).toBeInTheDocument();

@@ -1,3 +1,13 @@
 {
-  "PersonCard.Meny": "Meny"
+  "AssessedBy.VurderingAv": "Vurdering av {navn}",
+  "AssessedBy.VurderingAvMedDato": "Vurdering av {navn}, {dato}",
+  "PersonCard.Meny": "Meny",
+  "ProcessMenu.StegMedStatus": "{steg}, {status}",
+  "ProcessMenu.Oppfylt": "Oppfylt",
+  "ProcessMenu.DelvisOppfylt": "Delvis oppfylt",
+  "ProcessMenu.IkkeOppfylt": "Ikke oppfylt",
+  "ProcessMenu.DelvisIkkeOppfylt": "Delvis ikke oppfylt",
+  "ProcessMenu.TilVurdering": "Til vurdering",
+  "ProcessMenu.Låst": "Låst",
+  "SideMenu.TilVurdering": "Til vurdering"
 }

@@ -29,6 +29,7 @@ export const UtvidbarTekst = ({ tekst, maksLengde = 100 }: Props) => {
         variant="tertiary"
         size="xsmall"
         type="button"
+        aria-expanded={visHeleTeksten}
         icon={visHeleTeksten ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
         onClick={() => setVisHeleTeksten(!visHeleTeksten)}
       >
