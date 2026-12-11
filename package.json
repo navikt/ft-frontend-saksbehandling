@@ -34,7 +34,7 @@
     "transform-to-workspace": "node scripts/replace-workspace-deps.js --restore"
   },
   "devDependencies": {
-    "@navikt/aksel-stylelint": "8.23.2",
+    "@navikt/aksel-stylelint": "8.24.0",
     "@navikt/ft-config-eslint": "workspace:^",
     "@navikt/ft-frontend-storybook-utils": "workspace:^",
     "@testing-library/dom": "10.4.2",
