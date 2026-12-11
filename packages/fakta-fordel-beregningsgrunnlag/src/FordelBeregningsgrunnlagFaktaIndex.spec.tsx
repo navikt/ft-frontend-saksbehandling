@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
@@ -11,13 +10,13 @@ const {
   ViseVurderTilkommetRefusjonskravAp5059,
   SkalVurdereTilkommetØktRefusjonPåTidligereInnvilgetDelvisRefusjonAp5059,
   FordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046,
-} = composeStories(stories);
+} = stories;
 
 describe('FordelBeregningsgrunnlagFaktaIndex', () => {
   it('skal kunne løse aksjonspunkt for nytt refusjonskrav', async () => {
     const lagre = vi.fn();
 
-    render(<AapOgRefusjonAp5046 submitCallback={lagre} />);
+    render(<AapOgRefusjonAp5046.Component submitCallback={lagre} />);
 
     expect(
       screen.getByText(
@@ -125,7 +124,7 @@ describe('FordelBeregningsgrunnlagFaktaIndex', () => {
   it('skal kunne løse aksjonspunkt for nytt refusjonskrav med flere beregningsgrunnlag og kun en til vurdering', async () => {
     const lagre = vi.fn();
 
-    render(<AapOgRefusjonFlereBeregningsgrunnlagMedKunEnTilVurderingAp5046 submitCallback={lagre} />);
+    render(<AapOgRefusjonFlereBeregningsgrunnlagMedKunEnTilVurderingAp5046.Component submitCallback={lagre} />);
 
     expect(screen.getByRole('tab', { name: '01.01.2020 - 05.02.2020, Til vurdering' })).toBeInTheDocument();
 
@@ -232,7 +231,7 @@ describe('FordelBeregningsgrunnlagFaktaIndex', () => {
   it('skal kunne løse aksjonspunkt med fastsetting av fordeling og refusjonskrav for flere beregningsgrunnlag', async () => {
     const lagre = vi.fn();
 
-    render(<FordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046 submitCallback={lagre} />);
+    render(<FordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046.Component submitCallback={lagre} />);
 
     const knapp = screen.getAllByText('Bekreft og fortsett');
     expect(knapp).toHaveLength(2);
@@ -424,7 +423,7 @@ describe('FordelBeregningsgrunnlagFaktaIndex', () => {
   it('skal kunne løse aksjonspunkt for tilkommet refusjonskrav', async () => {
     const lagre = vi.fn();
 
-    render(<ViseVurderTilkommetRefusjonskravAp5059 submitCallback={lagre} />);
+    render(<ViseVurderTilkommetRefusjonskravAp5059.Component submitCallback={lagre} />);
 
     expect(
       await screen.findByText(
@@ -475,7 +474,9 @@ describe('FordelBeregningsgrunnlagFaktaIndex', () => {
   it('skal kunne løse aksjonspunkt for tilkommet refusjonskrav med delvis refusjon', async () => {
     const lagre = vi.fn();
 
-    render(<SkalVurdereTilkommetØktRefusjonPåTidligereInnvilgetDelvisRefusjonAp5059 submitCallback={lagre} />);
+    render(
+      <SkalVurdereTilkommetØktRefusjonPåTidligereInnvilgetDelvisRefusjonAp5059.Component submitCallback={lagre} />,
+    );
 
     expect(
       await screen.findByText(

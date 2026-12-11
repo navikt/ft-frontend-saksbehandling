@@ -1,18 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../internal/storybook/.storybook/preview';
 import { AssessedBy } from './AssessedBy';
 
-const meta = {
+const meta = preview.meta({
   component: AssessedBy,
-} satisfies Meta<typeof AssessedBy>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     ident: 'navn',
     date: '2023-01-01',
   },
-};
+});

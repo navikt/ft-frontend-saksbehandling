@@ -1,14 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 
 import * as stories from './NæringsInntekt.stories';
 
-const { BrukerMedBådeLønnOgNæring, SelvstendigNæringsdrivende, UtenDetaljertPgiGrunnlag, UtenNæringsandel } =
-  composeStories(stories);
+const { BrukerMedBådeLønnOgNæring, SelvstendigNæringsdrivende, UtenDetaljertPgiGrunnlag, UtenNæringsandel } = stories;
 
 describe('NæringsInntekt', () => {
   it('skal vise år i synkende rekkefølge og inntektsverdier', () => {
-    render(<SelvstendigNæringsdrivende />);
+    render(<SelvstendigNæringsdrivende.Component />);
 
     const region = screen.getByRole('region', { name: 'Pensjonsgivende inntekt' });
     const table = within(region).getByRole('table');
@@ -44,13 +42,13 @@ describe('NæringsInntekt', () => {
   });
 
   it('skal vise panelet for andel med aktivitet BA', () => {
-    render(<BrukerMedBådeLønnOgNæring />);
+    render(<BrukerMedBådeLønnOgNæring.Component />);
 
     expect(screen.getByRole('region', { name: 'Pensjonsgivende inntekt' })).toBeInTheDocument();
   });
 
   it('skal vise null for inntektsgrunnlag som mangler', () => {
-    render(<UtenDetaljertPgiGrunnlag />);
+    render(<UtenDetaljertPgiGrunnlag.Component />);
 
     const table = within(screen.getByRole('region', { name: 'Pensjonsgivende inntekt' })).getByRole('table');
     expect(table).toBeInTheDocument();
@@ -58,7 +56,7 @@ describe('NæringsInntekt', () => {
   });
 
   it('skal skjule panelet når grunnlaget ikke har en næringsandel', () => {
-    render(<UtenNæringsandel />);
+    render(<UtenNæringsandel.Component />);
 
     expect(screen.queryByRole('region', { name: 'Pensjonsgivende inntekt' })).not.toBeInTheDocument();
   });

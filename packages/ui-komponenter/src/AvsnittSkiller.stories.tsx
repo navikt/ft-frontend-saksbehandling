@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../internal/storybook/.storybook/preview';
 import { AvsnittSkiller } from './AvsnittSkiller';
 
-const meta = {
+const meta = preview.meta({
   component: AvsnittSkiller,
   render: () => (
     <div>
@@ -11,9 +10,6 @@ const meta = {
       Dette er en tekst
     </div>
   ),
-} satisfies Meta<typeof AvsnittSkiller>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

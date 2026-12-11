@@ -1,28 +1,23 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../internal/storybook/.storybook/preview';
 import { KopierbarTekst } from './KopierbarTekst';
 
-const meta = {
+const meta = preview.meta({
   component: KopierbarTekst,
-} satisfies Meta<typeof KopierbarTekst>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const MedUlikVisningFraKopierbarTekst: Story = {
+export const MedUlikVisningFraKopierbarTekst = meta.story({
   args: {
     tekst: 'Dette er den kopierte teksten',
     children: <span>Når du klikker på denne teksten blir en tekst kopiert til utklippstavlen</span>,
   },
-};
-export const MedLikVisningSomKopierbarTekst: Story = {
+});
+export const MedLikVisningSomKopierbarTekst = meta.story({
   args: {
     tekst: 'Denne teksten kopieres når du klikker på den',
   },
-};
+});
 
-export const Inline: Story = {
+export const Inline = meta.story({
   decorators: [
     Story => (
       <div>
@@ -35,4 +30,4 @@ export const Inline: Story = {
   args: {
     tekst: '100000',
   },
-};
+});

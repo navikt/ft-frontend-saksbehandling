@@ -1,11 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
 
 import * as stories from './RhfCheckboxGroup.stories';
 
-const { Default, MedValidering } = composeStories(stories);
+const { Default, MedValidering } = stories;
 
 describe('RhfCheckboxGroup', () => {
   it('skal sette verdi', async () => {

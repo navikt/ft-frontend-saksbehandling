@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -15,7 +14,7 @@ const {
   SaksbehandlerILesemodusUtenAksjonspunkt,
   OverstyrerILesemodusMedOverstyringsaksjonspunkt,
   SaksbehandlerILesemodusMedOverstyringsaksjonspunkt,
-} = composeStories(stories);
+} = stories;
 
 describe('useOverstyring', () => {
   it.each([
@@ -176,7 +175,7 @@ describe('useOverstyring stories', () => {
     ['saksbehandler i lesemodus', SaksbehandlerILesemodusUtenAksjonspunkt],
     ['overstyrer i lesemodus', OverstyrerILesemodusUtenAksjonspunkt],
   ])('skjuler overstyringsfelt uten aksjonspunkt for %s', (_navn, Story) => {
-    render(<Story />);
+    render(<Story.Component />);
 
     expect(screen.getByText('Ingen overstyring å vise.')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
@@ -188,14 +187,14 @@ describe('useOverstyring stories', () => {
     ['saksbehandler i lesemodus', SaksbehandlerILesemodusMedOverstyringsaksjonspunkt],
     ['overstyrer i lesemodus', OverstyrerILesemodusMedOverstyringsaksjonspunkt],
   ])('viser tidligere overstyring skrivebeskyttet for %s', (_navn, Story) => {
-    render(<Story />);
+    render(<Story.Component />);
 
     expect(screen.getByRole('textbox', { name: /Refusjonsbeløp per måned/ })).toHaveAttribute('readonly');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('lar en overstyrer endre og avbryte første overstyring, og tilbakestiller beløpet', async () => {
-    render(<OverstyrerUtenAksjonspunkt />);
+    render(<OverstyrerUtenAksjonspunkt.Component />);
 
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
@@ -212,7 +211,7 @@ describe('useOverstyring stories', () => {
   });
 
   it('lar en overstyrer redigere tidligere overstyring uten avbrytknapp', async () => {
-    render(<OverstyrerMedOverstyringsaksjonspunkt />);
+    render(<OverstyrerMedOverstyringsaksjonspunkt.Component />);
     const beløp = screen.getByRole('textbox', { name: /Refusjonsbeløp per måned/ });
     expect(beløp).not.toHaveAttribute('readonly');
     await userEvent.clear(beløp);

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
 import { alleTilbakekrevingKodeverk } from '@navikt/ft-frontend-storybook-utils';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import type { BeregningsresultatTilbakekreving } from './types/BeregningsresultatTilbakekreving';
 import type { ForeslaVedtakTilbakekrevingAp } from './types/ForeslaVedtakTilbakekrevingAp';
 import type { ForhandsvisData } from './types/ForhandsvisData';
@@ -183,7 +183,7 @@ const beregningsresultat: BeregningsresultatTilbakekreving = {
 
 const kodeverkSamlingFpTilbake = alleTilbakekrevingKodeverk as KodeverkTilbakeForPanel;
 
-const meta = {
+const meta = preview.meta({
   component: VedtakTilbakekrevingProsessIndex,
   args: {
     submitCallback: action('submit') as (data: ForeslaVedtakTilbakekrevingAp) => Promise<void>,
@@ -197,9 +197,6 @@ const meta = {
     erRevurderingTilbakekrevingKlage: false,
     erRevurderingTilbakekrevingFeilBeløpBortfalt: true,
   },
-} satisfies Meta<typeof VedtakTilbakekrevingProsessIndex>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -12,13 +11,13 @@ const {
   TidsbegrensetArbeidsforholdMedAvvikAp5047,
   AvvikNæringEtterLøstAvvikArbeid5038Og5039,
   ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038,
-} = composeStories(stories);
+} = stories;
 
 describe('LegacyAPForms', () => {
   it('skal bekrefte aksjonspunkt for avvik', async () => {
     const lagre = vi.fn();
 
-    render(<ArbeidstakerMedAvvikAp5038 submitCallback={lagre} />);
+    render(<ArbeidstakerMedAvvikAp5038.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -70,7 +69,7 @@ describe('LegacyAPForms', () => {
   it('skal bekrefte aksjonspunkt for vurder varig endring selvstendig næringsdrivende', async () => {
     const lagre = vi.fn();
 
-    render(<SelvstendigNæringsdrivendeMedAksjonspunktAp5039 submitCallback={lagre} />);
+    render(<SelvstendigNæringsdrivendeMedAksjonspunktAp5039.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -113,7 +112,7 @@ describe('LegacyAPForms', () => {
   it('skal bekrefte aksjonspunkt for vurder varig endret arbeidssituasjon', async () => {
     const lagre = vi.fn();
 
-    render(<MidlertidigInaktivMedAksjonspunktAp5054 submitCallback={lagre} />);
+    render(<MidlertidigInaktivMedAksjonspunktAp5054.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -156,7 +155,7 @@ describe('LegacyAPForms', () => {
   it('skal bekrefte aksjonspunkt for ny i arbeidslivet selvstendig næringsdrivende', async () => {
     const lagre = vi.fn();
 
-    render(<SelvstendigNæringsdrivendNyIArbeidslivetAp5049 submitCallback={lagre} />);
+    render(<SelvstendigNæringsdrivendNyIArbeidslivetAp5049.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -196,7 +195,7 @@ describe('LegacyAPForms', () => {
   it('skal bekrefte aksjonspunkt for avvik ved tidsbegrenset arbeidsforhold', async () => {
     const lagre = vi.fn();
 
-    render(<TidsbegrensetArbeidsforholdMedAvvikAp5047 submitCallback={lagre} />);
+    render(<TidsbegrensetArbeidsforholdMedAvvikAp5047.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -263,7 +262,7 @@ describe('LegacyAPForms', () => {
   it('skal bekrefte akjonspunkt for varig endring når avik atfl er løst', async () => {
     const lagre = vi.fn();
 
-    render(<AvvikNæringEtterLøstAvvikArbeid5038Og5039 submitCallback={lagre} />);
+    render(<AvvikNæringEtterLøstAvvikArbeid5038Og5039.Component submitCallback={lagre} />);
     const aksjonspunktBoks_FASTSETT_BG_AT_FL = within(
       screen.getByRole('region', { name: 'Fastsett årsinntekt skjønnsmessig for arbeidstaker og frilans' }),
     );
@@ -352,7 +351,7 @@ describe('LegacyAPForms', () => {
 
   it('skal sette første kronologiske skjæringstidspunkt med aksjonspunkt som aktiv', () => {
     const lagre = vi.fn();
-    render(<ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038 submitCallback={lagre} />);
+    render(<ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038.Component submitCallback={lagre} />);
     expect(screen.getByRole('tab', { name: '01.02.2021' })).toHaveAttribute('data-state', 'active');
     expect(screen.getByRole('tab', { name: '01.01.2021' })).toHaveAttribute('data-state', 'inactive');
   });

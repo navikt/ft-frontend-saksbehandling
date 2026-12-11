@@ -1,11 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
 
 import * as stories from './RhfTextarea.stories';
 
-export const { Default } = composeStories(stories);
+export const { Default } = stories;
 
 describe('RhfTextarea', () => {
   it('skal sette verdi', async () => {

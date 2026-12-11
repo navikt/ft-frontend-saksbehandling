@@ -1,15 +1,14 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { TilbakekrevingFormData } from './components/TilbakekrevingForm';
 import * as stories from './TilbakekrevingProsessIndex.stories';
 
-const { Default, MedToPerioder } = composeStories(stories);
+const { Default, MedToPerioder } = stories;
 
 describe('TilbakekrevingProsessIndex', () => {
   it('zoomer og navigerer tidslinjen uten å endre valgt vurderingsperiode', async () => {
-    render(<MedToPerioder />);
+    render(<MedToPerioder.Component />);
 
     const forrige = screen.getByRole('button', { name: 'Scroll til venstre' });
     const neste = screen.getByRole('button', { name: 'Scroll til høyre' });
@@ -38,9 +37,9 @@ describe('TilbakekrevingProsessIndex', () => {
     'kopierer vurderingen uten å endre originalen når målperioden har flere ytelser: %s',
     async harFlereYtelser => {
       let lagretFormData: TilbakekrevingFormData | undefined;
-      const perioder = stories.MedToPerioder.args!.vilkarvurderingsperioder!;
+      const perioder = stories.MedToPerioder.input.args!.vilkarvurderingsperioder!;
       const { unmount } = render(
-        <MedToPerioder
+        <MedToPerioder.Component
           setFormData={data => {
             lagretFormData = data;
           }}
@@ -97,7 +96,7 @@ describe('TilbakekrevingProsessIndex', () => {
 
   it('skal vurdere perioden som God Tro og så bekrefte', async () => {
     const lagre = vi.fn(() => Promise.resolve());
-    render(<Default submitCallback={lagre} />);
+    render(<Default.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Tilbakekreving')).toBeInTheDocument();
     expect(
@@ -167,7 +166,7 @@ describe('TilbakekrevingProsessIndex', () => {
   it('skal vurdere perioden som Forsto eller burde forstått og så bekrefte', async () => {
     const lagre = vi.fn(() => Promise.resolve());
 
-    render(<Default submitCallback={lagre} />);
+    render(<Default.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Tilbakekreving')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -271,7 +270,7 @@ describe('TilbakekrevingProsessIndex', () => {
   it('skal splitte en periode i to, kopier valg fra periode, og så bekrefte', async () => {
     const lagre = vi.fn(() => Promise.resolve());
 
-    render(<Default submitCallback={lagre} />);
+    render(<Default.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Detaljer for valgt periode')).toBeInTheDocument();
 
@@ -353,7 +352,7 @@ describe('TilbakekrevingProsessIndex', () => {
   it('skal vurdere at totalbeløpet er over 4 rettsgebyr, og ved bruk av sjette ledd må alle periodene behandles likt', async () => {
     const lagre = vi.fn(() => Promise.resolve());
 
-    render(<MedToPerioder submitCallback={lagre} />);
+    render(<MedToPerioder.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Tilbakekreving')).toBeInTheDocument();
 
@@ -504,7 +503,7 @@ describe('TilbakekrevingProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
 
@@ -523,7 +522,7 @@ describe('TilbakekrevingProsessIndex', () => {
       verdier: expect.objectContaining({ begrunnelse: 'Ikke bekreftet ennå' }),
     });
 
-    render(<Default submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    render(<Default.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
     expect(screen.getByLabelText('Vurder hvilken hjemmel i § 22-15 første ledd som skal benyttes')).toHaveValue(
@@ -540,7 +539,7 @@ describe('TilbakekrevingProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const førsteVisning = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const førsteVisning = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
     await userEvent.type(
@@ -549,7 +548,9 @@ describe('TilbakekrevingProsessIndex', () => {
     );
     førsteVisning.unmount();
 
-    const andreVisning = render(<Default submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    const andreVisning = render(
+      <Default.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />,
+    );
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
     andreVisning.unmount();
 
@@ -558,7 +559,7 @@ describe('TilbakekrevingProsessIndex', () => {
       verdier: expect.objectContaining({ begrunnelse: 'Ikke bekreftet ennå' }),
     });
 
-    render(<Default submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    render(<Default.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
     expect(screen.getByLabelText('Vurder hvilken hjemmel i § 22-15 første ledd som skal benyttes')).toHaveValue(
       'Ikke bekreftet ennå',
@@ -572,7 +573,7 @@ describe('TilbakekrevingProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<MedToPerioder submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<MedToPerioder.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
 
@@ -590,7 +591,7 @@ describe('TilbakekrevingProsessIndex', () => {
     expect(lagretFormData?.valgtPeriodeKey).toBe(lagretFormData?.kladd?.periodeKey);
     expect(lagretFormData?.kladd).toBeDefined();
 
-    render(<MedToPerioder submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    render(<MedToPerioder.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.04.2019 - 01.10.2019')).toBeInTheDocument();
     expect(screen.getByLabelText('Vurder hvilken hjemmel i § 22-15 første ledd som skal benyttes')).toHaveValue(
@@ -605,7 +606,7 @@ describe('TilbakekrevingProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<MedToPerioder submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<MedToPerioder.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
 
@@ -634,7 +635,7 @@ describe('TilbakekrevingProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.01.2019 - 01.04.2019')).toBeInTheDocument();
 

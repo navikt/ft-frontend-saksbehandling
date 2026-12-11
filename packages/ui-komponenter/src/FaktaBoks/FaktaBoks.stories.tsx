@@ -1,11 +1,11 @@
 import { PlantIcon } from '@navikt/aksel-icons';
 import { VStack } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { LabeledValue } from '../LabeledValue/LabeledValue';
 import { FaktaBoks } from './FaktaBoks';
 
-const meta = {
+const meta = preview.meta({
   title: 'FaktaBoks',
   component: FaktaBoks,
   args: {
@@ -17,30 +17,26 @@ const meta = {
       </VStack>
     ),
   },
-} satisfies Meta<typeof FaktaBoks>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Basic: Story = {
+export const Basic = meta.story({
   args: {},
-};
-export const MedBeskrivelse: Story = {
+});
+export const MedBeskrivelse = meta.story({
   args: {
     beskrivelse: 'Inntekt og ytelser etter kap. 8, 9 og 14 de 12 siste månedene',
   },
-};
+});
 
-export const MedIkon: Story = {
+export const MedIkon = meta.story({
   args: {
     ikon: <PlantIcon fontSize="3rem" aria-hidden />,
   },
-};
+});
 
-export const MedBeskrivelseOgIkon: Story = {
+export const MedBeskrivelseOgIkon = meta.story({
   args: {
     ikon: <PlantIcon fontSize="3rem" aria-hidden />,
     beskrivelse: 'Inntekt og ytelser etter kap. 8, 9 og 14 de 12 siste månedene',
   },
-};
+});

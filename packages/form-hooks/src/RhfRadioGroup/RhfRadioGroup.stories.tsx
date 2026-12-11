@@ -1,10 +1,10 @@
 import { Radio } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
 import { RhfRadioGroup } from './RhfRadioGroup';
 
-const meta = {
+const meta = preview.meta({
   component: RhfRadioGroup,
   tags: ['autodocs'],
   args: {
@@ -24,19 +24,15 @@ const meta = {
     ),
   },
   decorators: [rhfDecorator],
-} satisfies Meta<typeof RhfRadioGroup>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     description: 'Dette er en beskrivelse',
   },
-};
+});
 
-export const MedValidering: Story = {
+export const MedValidering = meta.story({
   args: {
     description: 'Dette er en radiogruppe med validering',
     validate: [value => (value ? undefined : 'Velg en verdi')],
@@ -49,13 +45,13 @@ export const MedValidering: Story = {
       </>
     ),
   },
-};
+});
 
-export const ReadOnlyMedOverstyrtMarkering: Story = {
+export const ReadOnlyMedOverstyrtMarkering = meta.story({
   parameters: { defaultValues: { field: 'no' } },
   args: {
     description: 'Dette er en readonly radioknapp med overstyrt markering',
     readOnly: true,
     isEdited: true,
   },
-};
+});

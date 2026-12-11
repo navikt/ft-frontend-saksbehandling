@@ -1,4 +1,7 @@
-import type { Preview } from '@storybook/react-vite';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
+import addonLinks from '@storybook/addon-links';
+import { definePreview } from '@storybook/react-vite';
 import dayjs from 'dayjs';
 
 import { withPanelDecorator } from './decorators/withPanelDecorator';
@@ -9,7 +12,7 @@ import '@navikt/ds-css';
 
 dayjs.locale('nb');
 
-const preview: Preview = {
+export default definePreview({
   parameters: {
     htmlLang: 'nb',
   },
@@ -43,6 +46,5 @@ const preview: Preview = {
     theme: 'light',
     panelramme: 'av',
   },
-};
-
-export default preview;
+  addons: [addonLinks(), addonA11y(), addonDocs()],
+});

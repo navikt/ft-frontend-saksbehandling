@@ -1,16 +1,15 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, vi } from 'vitest';
 
 import * as stories from './RhfSelect.stories';
 
-export const { Default, MedVerdi, ReadOnly, Deaktivert, MedValidering } = composeStories(stories);
+export const { Default, MedVerdi, ReadOnly, Deaktivert, MedValidering } = stories;
 
 describe('RhfSelect', () => {
   it('skal sende valgt verdi, ikke visningsteksten', async () => {
     const onSubmit = vi.fn();
-    await Default.run({ parameters: { ...Default.parameters, onSubmit } });
+    await Default.run({ parameters: { ...Default.composed.parameters, onSubmit } });
 
     const select = screen.getByRole('combobox', { name: 'Label' });
     expect(select).toHaveAccessibleDescription('Dette er en dropdown');
@@ -24,7 +23,7 @@ describe('RhfSelect', () => {
 
   it('skal kunne endre en forhåndsvalgt verdi', async () => {
     const onSubmit = vi.fn();
-    await MedVerdi.run({ parameters: { ...MedVerdi.parameters, onSubmit } });
+    await MedVerdi.run({ parameters: { ...MedVerdi.composed.parameters, onSubmit } });
 
     const select = screen.getByRole('combobox', { name: 'Label' });
     expect(select).toHaveAccessibleDescription('Dette er en dropdown der verdi er valgt');
@@ -58,8 +57,8 @@ describe('RhfSelect', () => {
   it('skal skjule verdien ved deaktivering uten å slette skjemaverdien', async () => {
     const onSubmit = vi.fn();
     await Deaktivert.run({
-      args: { ...Deaktivert.args, hideValueOnDisable: true },
-      parameters: { ...Deaktivert.parameters, onSubmit },
+      args: { ...Deaktivert.composed.args, hideValueOnDisable: true },
+      parameters: { ...Deaktivert.composed.parameters, onSubmit },
     });
 
     expect(screen.getByRole('combobox')).toBeDisabled();
@@ -71,7 +70,7 @@ describe('RhfSelect', () => {
 
   it('skal fokusere select-feltet ved valideringsfeil og tillate innsending etter retting', async () => {
     const onSubmit = vi.fn();
-    await MedValidering.run({ parameters: { ...MedValidering.parameters, onSubmit } });
+    await MedValidering.run({ parameters: { ...MedValidering.composed.parameters, onSubmit } });
 
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
 

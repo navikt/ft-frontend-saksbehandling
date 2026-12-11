@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';
@@ -12,12 +11,12 @@ const {
   FrilansFP,
   SelvstendigNæringsdrivendeFP,
   ToGrunnlagHvorEnHarÅpentAP,
-} = composeStories(stories);
-const { MidlertidigInaktivOgATFLSNMedAksjonspunktAp5054Og5038Og5039 } = composeStories(legacyAPStories);
+} = stories;
+const { MidlertidigInaktivOgATFLSNMedAksjonspunktAp5054Og5038Og5039 } = legacyAPStories;
 
 describe('BeregningProsessIndex', () => {
   it('skal vise tabs', async () => {
-    render(<ToGrunnlagHvorEnHarÅpentAP />);
+    render(<ToGrunnlagHvorEnHarÅpentAP.Component />);
 
     expect(screen.getByRole('tab', { name: '31.10.2025', selected: true })).toBeInTheDocument();
     expect(screen.getByRole('tabpanel', { name: '31.10.2025' })).toBeInTheDocument();
@@ -31,7 +30,7 @@ describe('BeregningProsessIndex', () => {
   });
 
   it('skjuler inaktive aksjonspunkt-former uten å miste skjemaverdier ved periodebytte', async () => {
-    render(<MidlertidigInaktivOgATFLSNMedAksjonspunktAp5054Og5038Og5039 />);
+    render(<MidlertidigInaktivOgATFLSNMedAksjonspunktAp5054Og5038Og5039.Component />);
 
     const arbeidstakerOgFrilansHeading = screen.getByRole('heading', {
       name: 'Fastsett årsinntekt skjønnsmessig for arbeidstaker og frilans',
@@ -68,7 +67,7 @@ describe('BeregningProsessIndex', () => {
   });
 
   it('skal vise arbeidstaker-panel', () => {
-    render(<CaseArbeidstakerMedEttArbeidsforholdFP />);
+    render(<CaseArbeidstakerMedEttArbeidsforholdFP.Component />);
 
     expect(screen.getByText('Beregning')).toBeInTheDocument();
 
@@ -101,7 +100,7 @@ describe('BeregningProsessIndex', () => {
   });
 
   it('skal vise frilanser-panel', () => {
-    render(<FrilansFP />);
+    render(<FrilansFP.Component />);
 
     expect(screen.getByText('Beregning')).toBeInTheDocument();
 
@@ -126,7 +125,7 @@ describe('BeregningProsessIndex', () => {
   });
 
   it('skal vise kombinert arbeidstaker- og frilanser-panel', () => {
-    render(<ArbeidstakerOgFrilansFP />);
+    render(<ArbeidstakerOgFrilansFP.Component />);
 
     expect(screen.getByText('Beregning')).toBeInTheDocument();
 
@@ -150,7 +149,7 @@ describe('BeregningProsessIndex', () => {
   });
 
   it('skal vise panelene for selvstendig næring', () => {
-    render(<SelvstendigNæringsdrivendeFP />);
+    render(<SelvstendigNæringsdrivendeFP.Component />);
 
     const forventedeNavn = [
       'Pensjonsgivende inntekt',

@@ -1,13 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../internal/storybook/.storybook/preview';
 import { LoadingPanel } from './LoadingPanel';
 
-const meta = {
+const meta = preview.meta({
   component: LoadingPanel,
-} satisfies Meta<typeof LoadingPanel>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

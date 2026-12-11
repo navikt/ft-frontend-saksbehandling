@@ -1,11 +1,10 @@
 import { RawIntlProvider } from 'react-intl';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { alleKodeverk } from '@navikt/ft-frontend-storybook-utils';
 import type { AktivitetStatus, BeregningsgrunnlagPeriodeProp } from '@navikt/ft-types';
 import { createIntl, TIDENES_ENDE } from '@navikt/ft-utils';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import type { KodeverkForPanel } from '../types/KodeverkForPanel';
 import { AktivitetStatusTags } from './AktivitetStatusTags';
 
@@ -13,7 +12,7 @@ import messages from '../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 
-const meta = {
+const meta = preview.meta({
   component: AktivitetStatusTags,
   decorators: [
     Story => (
@@ -25,11 +24,7 @@ const meta = {
   args: {
     kodeverkSamling: alleKodeverk as KodeverkForPanel,
   },
-} satisfies Meta<typeof AktivitetStatusTags>;
-
-export default meta;
-
-type Story = StoryObj<typeof AktivitetStatusTags>;
+});
 
 const alleAktivitetStatuser: AktivitetStatus[] = [
   'MIDL_INAKTIV',
@@ -60,25 +55,25 @@ const lagPeriode = (
   beregningsgrunnlagPrStatusOgAndel: andeler.map((andel, index) => ({ andelsnr: index, ...andel })),
 });
 
-export const AlleStatuser: Story = {
+export const AlleStatuser = meta.story({
   args: {
     beregningsgrunnlagPeriode: [lagPeriode(alleAktivitetStatuser.map(aktivitetStatus => ({ aktivitetStatus })))],
   },
-};
+});
 
-export const MedTilkommenAndel: Story = {
+export const MedTilkommenAndel = meta.story({
   args: {
     beregningsgrunnlagPeriode: [
       lagPeriode([{ aktivitetStatus: 'AT' }, { aktivitetStatus: 'FL', erTilkommetAndel: true }]),
     ],
   },
-};
+});
 
-export const MedDuplikater: Story = {
+export const MedDuplikater = meta.story({
   args: {
     beregningsgrunnlagPeriode: [
       lagPeriode([{ aktivitetStatus: 'AT' }, { aktivitetStatus: 'AT' }]),
       lagPeriode([{ aktivitetStatus: 'AT' }]),
     ],
   },
-};
+});

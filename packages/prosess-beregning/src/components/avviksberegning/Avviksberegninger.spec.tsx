@@ -1,10 +1,9 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 
 import { arbeidstakerFPEttArbeidsforhold } from '../../../testdata/arbeidstakerFPEttArbeidsforhold';
 import * as stories from './Avviksberegninger.stories';
 
-const { AvviksberegningerFlereTyper } = composeStories(stories);
+const { AvviksberegningerFlereTyper } = stories;
 
 describe('Avviksberegninger', () => {
   it.each([
@@ -47,7 +46,7 @@ describe('Avviksberegninger', () => {
   ] as const)(
     'skal bare vise $navn med riktige tekster når $type er valgt',
     ({ type, navn, inntektstekst, sammenligningstekst }) => {
-      render(<AvviksberegningerFlereTyper visBareSammenligningTyper={[type]} />);
+      render(<AvviksberegningerFlereTyper.Component visBareSammenligningTyper={[type]} />);
 
       expect(screen.getAllByRole('region')).toHaveLength(1);
       const panel = screen.getByRole('region', { name: navn });
@@ -59,7 +58,7 @@ describe('Avviksberegninger', () => {
 
   it('skal skjule panelene når ingen sammenligningsgrunnlag passer filteret', () => {
     render(
-      <AvviksberegningerFlereTyper
+      <AvviksberegningerFlereTyper.Component
         beregningsgrunnlag={arbeidstakerFPEttArbeidsforhold.beregningsgrunnlagListe[0]}
         visBareSammenligningTyper={['SAMMENLIGNING_FL']}
       />,
@@ -69,7 +68,7 @@ describe('Avviksberegninger', () => {
   });
 
   it('skal skjule panelene når filteret er tomt', () => {
-    render(<AvviksberegningerFlereTyper visBareSammenligningTyper={[]} />);
+    render(<AvviksberegningerFlereTyper.Component visBareSammenligningTyper={[]} />);
 
     expect(screen.queryAllByRole('region')).toHaveLength(0);
   });

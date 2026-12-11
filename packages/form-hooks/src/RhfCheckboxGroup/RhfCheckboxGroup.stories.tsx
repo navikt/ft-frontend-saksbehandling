@@ -1,10 +1,10 @@
 import { Checkbox } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
 import { RhfCheckboxGroup } from './RhfCheckboxGroup';
 
-const meta = {
+const meta = preview.meta({
   component: RhfCheckboxGroup,
   tags: ['autodocs'],
   args: {
@@ -28,35 +28,31 @@ const meta = {
     ],
   },
   decorators: [rhfDecorator],
-} satisfies Meta<typeof RhfCheckboxGroup>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     description: 'Dette er en beskrivelse',
   },
-};
+});
 
-export const MedVerdi: Story = {
+export const MedVerdi = meta.story({
   parameters: { defaultValues: { field: ['verdi1', 'verdi3'] } },
   args: {
     description: 'Dette er en checkboxpanel der verdi er valgt',
   },
-};
+});
 
-export const ReadOnlyMedOverstyrtMarkering: Story = {
+export const ReadOnlyMedOverstyrtMarkering = meta.story({
   parameters: { defaultValues: { field: ['verdi1', 'verdi3'] } },
   args: {
     readOnly: true,
     isEdited: true,
     description: 'Dette er en readonly checkboxpanel med overstyrt markering',
   },
-};
+});
 
-export const MedValidering: Story = {
+export const MedValidering = meta.story({
   args: {
     description: 'Dette er en checkboks med validering',
     validate: [checkedElements => (checkedElements?.length ? undefined : 'Velg minst  ett element')],
@@ -69,4 +65,4 @@ export const MedValidering: Story = {
       </Checkbox>,
     ],
   },
-};
+});

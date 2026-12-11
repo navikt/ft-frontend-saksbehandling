@@ -1,47 +1,42 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../internal/storybook/.storybook/preview';
 import { AksjonspunktHelpTextHTML } from './AksjonspunktHelpTextHTML';
 
-const meta = {
+const meta = preview.meta({
   component: AksjonspunktHelpTextHTML,
-} satisfies Meta<typeof AksjonspunktHelpTextHTML>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     children: ['Dette er en aksjonspunktmelding', 'Dette er en annen aksjonspunktmelding'],
   },
-};
+});
 
-export const MedOverskrift: Story = {
+export const MedOverskrift = meta.story({
   args: {
     heading: 'Overskrift for aksjonspunkt',
     children: 'Beskrivelse av hva saksbehandler må gjøre.',
   },
-};
+});
 
-export const SkalIkkeVisesNårDetIkkeErAksjonspunkter: Story = {
+export const SkalIkkeVisesNårDetIkkeErAksjonspunkter = meta.story({
   args: {
     children: [],
   },
-};
+});
 
-export const FlereSammensatteChildren: Story = {
+export const FlereSammensatteChildren = meta.story({
   args: {
     children: [null, 'andre element', <span key="1">tredje element</span>],
   },
-};
-export const EnStringTekst: Story = {
+});
+export const EnStringTekst = meta.story({
   args: {
     children: 'en tekst',
   },
-};
+});
 
-export const EnReactNodeTekst: Story = {
+export const EnReactNodeTekst = meta.story({
   args: {
     children: <span>en react node</span>,
   },
-};
+});
