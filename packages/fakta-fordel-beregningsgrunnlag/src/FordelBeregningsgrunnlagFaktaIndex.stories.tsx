@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
 import { alleKodeverk } from '@navikt/ft-frontend-storybook-utils';
@@ -19,6 +18,7 @@ import type {
 } from '@navikt/ft-types';
 import { TIDENES_ENDE } from '@navikt/ft-utils';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import { FaktaFordelBeregningAvklaringsbehovCode } from '..';
 import { beregningsgrunnlag as bgArbeidOgGradertNæring } from '../testdata/ArbeidOgGradertNaring';
 import { beregningsgrunnlag as bgFlerePerioderMedForlengelse } from '../testdata/FlerePerioderMedForlengelse';
@@ -93,9 +93,7 @@ const fordelAP: BeregningAvklaringsbehov[] = [
   },
 ];
 
-const lagVilkår = (
-  perioder: { fom: string; tom: string; vurderesIBehandlingen: boolean }[],
-): Vilkår => ({
+const lagVilkår = (perioder: { fom: string; tom: string; vurderesIBehandlingen: boolean }[]): Vilkår => ({
   vilkarType: 'VK_41',
   overstyrbar: false,
   perioder: perioder.map(p => ({
@@ -106,7 +104,7 @@ const lagVilkår = (
   })),
 });
 
-const meta = {
+const meta = preview.meta({
   component: FordelBeregningsgrunnlagFaktaIndex,
   args: {
     submitCallback: action('submit') as (data: AksjonspunktSubmitType) => Promise<void>,
@@ -115,11 +113,7 @@ const meta = {
     setFormData: () => undefined,
     submittable: true,
   },
-} satisfies Meta<typeof FordelBeregningsgrunnlagFaktaIndex>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const lagBGAndel = (
   andelsnr: number,
@@ -161,15 +155,15 @@ const lagBG = (
   avklaringsbehov: BeregningAvklaringsbehov[],
   skjæringstidspunkt = '2019-09-16',
 ): Beregningsgrunnlag => ({
-    avklaringsbehov,
-    skjaeringstidspunktBeregning: skjæringstidspunkt,
-    vilkårsperiodeFom: skjæringstidspunkt,
-    aktivitetStatus: [],
-    grunnbeløp: 99858,
-    erOverstyrtInntekt: false,
-    beregningsgrunnlagPeriode: perioder,
-    faktaOmFordeling,
-  });
+  avklaringsbehov,
+  skjaeringstidspunktBeregning: skjæringstidspunkt,
+  vilkårsperiodeFom: skjæringstidspunkt,
+  aktivitetStatus: [],
+  grunnbeløp: 99858,
+  erOverstyrtInntekt: false,
+  beregningsgrunnlagPeriode: perioder,
+  faktaOmFordeling,
+});
 
 const lagFaktaOmFordeling = (
   arbfor: ArbeidsforholdTilFordeling[],
@@ -266,7 +260,7 @@ const lagArbeidsforhold = (
   refusjonPrAar: refKrav,
   organisasjonstype: 'VIRKSOMHET',
 });
-export const FlerePerioderMedHelg: Story = {
+export const FlerePerioderMedHelg = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: bgFlerePerioderMedHelg,
@@ -278,9 +272,9 @@ export const FlerePerioderMedHelg: Story = {
       })),
     ),
   },
-};
+});
 
-export const FlerePerioderMedForlengelse: Story = {
+export const FlerePerioderMedForlengelse = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: bgFlerePerioderMedForlengelse,
@@ -292,9 +286,9 @@ export const FlerePerioderMedForlengelse: Story = {
       })),
     ),
   },
-};
+});
 
-export const ArbeidOgGradertNæringUtenBeregningsgrunnlagAp5046: Story = {
+export const ArbeidOgGradertNæringUtenBeregningsgrunnlagAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: [bgArbeidOgGradertNæring],
@@ -306,9 +300,9 @@ export const ArbeidOgGradertNæringUtenBeregningsgrunnlagAp5046: Story = {
       })),
     ),
   },
-};
+});
 
-export const TilkommetArbeidMedFlyttingAvNaturalytelseAp5046: Story = {
+export const TilkommetArbeidMedFlyttingAvNaturalytelseAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: [bgMedNaturalytelse],
@@ -320,9 +314,9 @@ export const TilkommetArbeidMedFlyttingAvNaturalytelseAp5046: Story = {
       })),
     ),
   },
-};
+});
 
-export const ViseVurderTilkommetRefusjonskravAp5059: Story = {
+export const ViseVurderTilkommetRefusjonskravAp5059 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: [vurderRefusjonBG],
@@ -334,9 +328,9 @@ export const ViseVurderTilkommetRefusjonskravAp5059: Story = {
       })),
     ),
   },
-};
+});
 
-export const SkalVurdereTilkommetØktRefusjonPåTidligereInnvilgetDelvisRefusjonAp5059: Story = {
+export const SkalVurdereTilkommetØktRefusjonPåTidligereInnvilgetDelvisRefusjonAp5059 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: [vurderDelvisRefBG],
@@ -348,7 +342,7 @@ export const SkalVurdereTilkommetØktRefusjonPåTidligereInnvilgetDelvisRefusjon
       })),
     ),
   },
-};
+});
 
 const beregningsgrunnlagListeAapOgRefusjonAp5046 = [
   lagBG(
@@ -388,7 +382,7 @@ const beregningsgrunnlagListeAapOgRefusjonAp5046 = [
   ),
 ];
 
-export const AapOgRefusjonAp5046: Story = {
+export const AapOgRefusjonAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: beregningsgrunnlagListeAapOgRefusjonAp5046,
@@ -400,7 +394,7 @@ export const AapOgRefusjonAp5046: Story = {
       })),
     ),
   },
-};
+});
 
 const lagForlengelseAndeler = () => [
   lagFordelingsandel(2, 'AAP', 0, 0),
@@ -432,7 +426,7 @@ const beregningsgrunnlagListeForlengelseMedPeriodeFørForlengelse = [
   },
 ];
 
-export const ForlengelseMedPeriodeFørForlengelseAp5046: Story = {
+export const ForlengelseMedPeriodeFørForlengelseAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: beregningsgrunnlagListeForlengelseMedPeriodeFørForlengelse,
@@ -444,7 +438,7 @@ export const ForlengelseMedPeriodeFørForlengelseAp5046: Story = {
       })),
     ),
   },
-};
+});
 
 const beregningsgrunnlagListeFordelingKanEndreRefusjonskravAp5046 = [
   lagBG(
@@ -484,7 +478,7 @@ const beregningsgrunnlagListeFordelingKanEndreRefusjonskravAp5046 = [
   ),
 ];
 
-export const FordelingKanEndreRefusjonskravAp5046: Story = {
+export const FordelingKanEndreRefusjonskravAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: beregningsgrunnlagListeFordelingKanEndreRefusjonskravAp5046,
@@ -496,7 +490,7 @@ export const FordelingKanEndreRefusjonskravAp5046: Story = {
       })),
     ),
   },
-};
+});
 
 const beregningsgrunnlagListeSkalSlåSammenNaturalytelseperioderAp5046 = [
   lagBG(
@@ -582,7 +576,7 @@ const beregningsgrunnlagListeSkalSlåSammenNaturalytelseperioderAp5046 = [
   ),
 ];
 
-export const SkalSlåSammenNaturalytelseperioderAp5046: Story = {
+export const SkalSlåSammenNaturalytelseperioderAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: beregningsgrunnlagListeSkalSlåSammenNaturalytelseperioderAp5046,
@@ -594,7 +588,7 @@ export const SkalSlåSammenNaturalytelseperioderAp5046: Story = {
       })),
     ),
   },
-};
+});
 
 const beregningsgrunnlagListeFordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046 = [
   lagBG(
@@ -671,7 +665,7 @@ const beregningsgrunnlagListeFordelingFlereBeregningsgrunnlagKanEndreRefusjonskr
   ),
 ];
 
-export const FordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046: Story = {
+export const FordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: beregningsgrunnlagListeFordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046,
@@ -683,9 +677,9 @@ export const FordelingFlereBeregningsgrunnlagKanEndreRefusjonskravAp5046: Story 
       })),
     ),
   },
-};
+});
 
-export const AapOgRefusjonFlereBeregningsgrunnlagMedKunEnTilVurderingAp5046: Story = {
+export const AapOgRefusjonFlereBeregningsgrunnlagMedKunEnTilVurderingAp5046 = meta.story({
   args: {
     readOnly: false,
     beregningsgrunnlagListe: [
@@ -792,4 +786,4 @@ export const AapOgRefusjonFlereBeregningsgrunnlagMedKunEnTilVurderingAp5046: Sto
       },
     ]),
   },
-};
+});

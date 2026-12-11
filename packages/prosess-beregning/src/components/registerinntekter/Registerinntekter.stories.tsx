@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidsgivere';
 import { RegisterInntekter } from './RegisterInntekter';
 
@@ -9,16 +8,12 @@ import messages from '../../../i18n/nb_NO.json';
 
 const withIntl = getIntlDecorator(messages);
 
-const meta = {
+const meta = preview.meta({
   component: RegisterInntekter,
   decorators: [withIntl],
-} satisfies Meta<typeof RegisterInntekter>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const VisningAvSammenligningsgrunnlag: Story = {
+export const VisningAvSammenligningsgrunnlag = meta.story({
   args: {
     arbeidsgiverOpplysningerPerId,
     inntektsgrunnlag: {
@@ -237,4 +232,4 @@ export const VisningAvSammenligningsgrunnlag: Story = {
       ],
     },
   },
-};
+});

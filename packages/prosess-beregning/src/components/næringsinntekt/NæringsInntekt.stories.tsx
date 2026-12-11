@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import { arbeidstakerOgFrilansFP } from '../../../testdata/arbeidstakerOgFrilansFP';
 import { selvstendigNæringsdrivendeFP } from '../../../testdata/selvstendigNæringsdrivendeFP';
 import { NæringsInntekt } from './NæringsInntekt';
@@ -24,37 +23,33 @@ const grunnlagForBA = {
   ),
 };
 
-const meta = {
+const meta = preview.meta({
   component: NæringsInntekt,
   decorators: [withIntl],
   args: {
     beregningsgrunnlag: selvstendigNæringsdrivendeFP.beregningsgrunnlagListe[0],
     inntektsgrunnlag: selvstendigNæringsdrivendeFP.beregningsgrunnlagListe[0].inntektsgrunnlag,
   },
-} satisfies Meta<typeof NæringsInntekt>;
+});
 
-export default meta;
+export const SelvstendigNæringsdrivende = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const SelvstendigNæringsdrivende: Story = {};
-
-export const BrukerMedBådeLønnOgNæring: Story = {
+export const BrukerMedBådeLønnOgNæring = meta.story({
   args: {
     beregningsgrunnlag: grunnlagForBA,
     inntektsgrunnlag: grunnlagForBA.inntektsgrunnlag,
   },
-};
+});
 
-export const UtenNæringsandel: Story = {
+export const UtenNæringsandel = meta.story({
   args: {
     beregningsgrunnlag: arbeidstakerOgFrilansFP.beregningsgrunnlagListe[0],
     inntektsgrunnlag: arbeidstakerOgFrilansFP.beregningsgrunnlagListe[0].inntektsgrunnlag,
   },
-};
+});
 
-export const UtenDetaljertPgiGrunnlag: Story = {
+export const UtenDetaljertPgiGrunnlag = meta.story({
   args: {
     inntektsgrunnlag: undefined,
   },
-};
+});

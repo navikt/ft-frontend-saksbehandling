@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysningerPerId';
 import { dokumenter } from '../testdata/dokumenter';
 import { refusjonsandelerMedFørstegangsoverstyring } from '../testdata/førstegangsoverstyring';
@@ -14,7 +14,7 @@ import type { RefusjonsandelDto } from './types/dataTypes';
 import '@navikt/ft-plattform-komponenter/dist/style.css';
 import '@navikt/ft-ui-komponenter/dist/style.css';
 
-const meta = {
+const meta = preview.meta({
   component: FaktaRefusjonIndex,
   args: {
     refusjonsandeler: [] as RefusjonsandelDto[],
@@ -27,13 +27,9 @@ const meta = {
     submitCallback: action('submit') as (data: OverstyrRefusjonskravSubmitType) => Promise<void>,
     setFormData: () => undefined,
   },
-} satisfies Meta<typeof FaktaRefusjonIndex>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Førstegangsoverstyring: Story = {
+export const Førstegangsoverstyring = meta.story({
   args: {
     refusjonsandeler: refusjonsandelerMedFørstegangsoverstyring,
     readOnly: false,
@@ -48,27 +44,27 @@ export const Førstegangsoverstyring: Story = {
       },
     },
   },
-};
+});
 
-export const IngenRefusjonsandeler: Story = {
+export const IngenRefusjonsandeler = meta.story({
   args: {},
-};
+});
 
-export const TilkommetArbeidsforhold: Story = {
+export const TilkommetArbeidsforhold = meta.story({
   args: {
     refusjonsandeler: refusjonsandelerMedTilkommetArbeidsforhold,
   },
-};
+});
 
-export const FristAvslått: Story = {
+export const FristAvslått = meta.story({
   args: {
     refusjonsandeler: refusjonsandelerMedFristAvslått,
     readOnly: false,
     erOverstyrer: true,
   },
-};
+});
 
-export const TidligereOverstyring: Story = {
+export const TidligereOverstyring = meta.story({
   args: {
     refusjonsandeler: refusjonsandelerMedTidligereOverstyring,
     readOnly: false,
@@ -83,4 +79,4 @@ export const TidligereOverstyring: Story = {
       },
     ],
   },
-};
+});

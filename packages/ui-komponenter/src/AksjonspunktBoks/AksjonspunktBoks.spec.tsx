@@ -1,15 +1,14 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, vi } from 'vitest';
 
 import * as stories from './AksjonspunktBoks.stories';
 
-const { OpprettetAksjonspunkt, UtførtAksjonspunkt } = composeStories(stories);
+const { OpprettetAksjonspunkt, UtførtAksjonspunkt } = stories;
 
 describe('AksjonspunktBoks', () => {
   it('section er en region navngitt av tittelen som er en React-node', () => {
     render(
-      <UtførtAksjonspunkt
+      <UtførtAksjonspunkt.Component
         tittel={
           <div>
             <span>Boks A</span>
@@ -22,7 +21,7 @@ describe('AksjonspunktBoks', () => {
   });
 
   it('section har åpent aksjonspunkt og er navngitt fra tittel som er ren tekst', () => {
-    render(<OpprettetAksjonspunkt />);
+    render(<OpprettetAksjonspunkt.Component />);
 
     expect(screen.getByRole('region', { name: 'Dette er en tittel på aksjonspunktboksen' })).toHaveAttribute(
       'data-color',
@@ -31,7 +30,7 @@ describe('AksjonspunktBoks', () => {
   });
 
   it('videresender className og style uten å påvirke boksens tilstand eller navn', () => {
-    render(<UtførtAksjonspunkt className="custom-class" style={{ marginTop: '12px' }} />);
+    render(<UtførtAksjonspunkt.Component className="custom-class" style={{ marginTop: '12px' }} />);
     const region = screen.getByRole('region', { name: 'Dette er en tittel på aksjonspunktboksen' });
 
     expect(region).toHaveClass('custom-class');
@@ -40,7 +39,7 @@ describe('AksjonspunktBoks', () => {
 
   it('støtter kontroll av åpen tilstand og videresender onToggle', () => {
     const onToggle = vi.fn();
-    render(<OpprettetAksjonspunkt defaultOpen={false} onToggle={onToggle} />);
+    render(<OpprettetAksjonspunkt.Component defaultOpen={false} onToggle={onToggle} />);
 
     const region = screen.getByRole('region', { name: 'Dette er en tittel på aksjonspunktboksen' });
     const toggle = within(region).getByRole('button');

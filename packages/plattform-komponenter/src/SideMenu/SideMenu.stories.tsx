@@ -1,17 +1,17 @@
 import { useState } from 'react';
 
 import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { createIntl } from '@navikt/ft-utils';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { SideMenu } from './SideMenu';
 
 import messages from '../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 
-const meta = {
+const meta = preview.meta({
   component: SideMenu,
   render: ({ heading, links, onClick }) => {
     const [currentIndex, setCurrentIndex] = useState(links.findIndex(({ active }) => active) ?? 0);
@@ -26,13 +26,9 @@ const meta = {
     }));
     return <SideMenu heading={heading} links={linksWithActiveState} onClick={handleOnClick} />;
   },
-} satisfies Meta<typeof SideMenu>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     heading: 'Fakta om',
     links: [
@@ -59,4 +55,4 @@ export const Default: Story = {
     ],
     onClick: () => null,
   },
-};
+});

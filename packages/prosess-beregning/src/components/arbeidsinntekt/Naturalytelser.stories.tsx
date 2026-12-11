@@ -1,16 +1,15 @@
 import { RawIntlProvider } from 'react-intl';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { createIntl } from '@navikt/ft-utils';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import { Naturalytelser } from './Naturalytelser';
 
 import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 
-const meta = {
+const meta = preview.meta({
   component: Naturalytelser,
   decorators: [
     Story => (
@@ -19,11 +18,7 @@ const meta = {
       </RawIntlProvider>
     ),
   ],
-} satisfies Meta<typeof Naturalytelser>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const naturalytelseEndringer = [
   {
@@ -46,20 +41,20 @@ const naturalytelseEndringer = [
   },
 ];
 
-export const EnNaturalytelse: Story = {
+export const EnNaturalytelse = meta.story({
   args: {
     naturalytelseEndringer: naturalytelseEndringer.slice(0, 1),
   },
-};
+});
 
-export const TreNaturalytelser: Story = {
+export const TreNaturalytelser = meta.story({
   args: {
     naturalytelseEndringer,
   },
-};
+});
 
-export const IngenNaturalytelser: Story = {
+export const IngenNaturalytelser = meta.story({
   args: {
     naturalytelseEndringer: [],
   },
-};
+});

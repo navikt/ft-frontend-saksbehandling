@@ -1,9 +1,10 @@
+import preview from '../../internal/storybook/.storybook/preview';
 import { OverstyringKnapp } from './OverstyringKnapp';
 
-export default {
+const meta = preview.meta({
   component: OverstyringKnapp,
-};
+});
 
-export const VisDefaultOverstyringsknapp = () => <OverstyringKnapp />;
+export const VisDefaultOverstyringsknapp = meta.story(() => <OverstyringKnapp />);
 
-export const VisOverstyringsknappNårOverstyrt = () => <OverstyringKnapp erOverstyrt />;
+export const VisOverstyringsknappNårOverstyrt = meta.story(() => <OverstyringKnapp erOverstyrt />);

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -19,7 +18,7 @@ const {
   TidsbegrensetArbeidsforholdMedAvvikAp5047,
   AvvikNæringEtterLøstAvvikArbeid5038Og5039,
   ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038,
-} = composeStories(stories);
+} = stories;
 
 const scrollIntoViewMock = vi.fn();
 globalThis.HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
@@ -52,7 +51,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
 
   it('redigerer og sender inn inntekten fra første kronologiske periode uten å endre inputlisten', async () => {
     const lagre = vi.fn();
-    const [grunnlag] = TidsbegrensetArbeidsforholdMedAvvikAp5047.args.beregningsgrunnlagListe ?? [];
+    const [grunnlag] = TidsbegrensetArbeidsforholdMedAvvikAp5047.composed.args.beregningsgrunnlagListe ?? [];
     const kronologiskePerioder = grunnlag.beregningsgrunnlagPeriode.map((periode, indeks) => ({
       ...periode,
       beregningsgrunnlagPeriodeFom: indeks === 0 ? '2021-01-01' : '2021-02-01',
@@ -67,7 +66,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
     const opprinneligePerioder = structuredClone(perioder);
 
     render(
-      <TidsbegrensetArbeidsforholdMedAvvikAp5047
+      <TidsbegrensetArbeidsforholdMedAvvikAp5047.Component
         submitCallback={lagre}
         beregningsgrunnlagListe={[{ ...grunnlag, beregningsgrunnlagPeriode: perioder }]}
       />,
@@ -120,7 +119,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   });
 
   it('skal vise informasjon om arbeidstakerinntekt', async () => {
-    render(<ArbeidstakerUtenAvvikFlereArbeidsforholdMedLønnsendring />);
+    render(<ArbeidstakerUtenAvvikFlereArbeidsforholdMedLønnsendring.Component />);
     expect(await screen.findByText('Søker har hatt lønnsendring i løpet av de siste tre månedene')).toBeInTheDocument();
     await userEvent.click(screen.getByText('Søker har hatt lønnsendring i løpet av de siste tre månedene'));
     expect(
@@ -145,7 +144,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
 
   // TODO Fix tekst (Dette er same tekst som i ein annan test)
   it('skal vise informasjon om arbeidstakerinntekt (Dette er same tekst som over)', async () => {
-    render(<ArbeidstakerUtenAvvik />);
+    render(<ArbeidstakerUtenAvvik.Component />);
     expect(await screen.findByText('Søker har hatt lønnsendring i løpet av de siste tre månedene')).toBeInTheDocument();
     await userEvent.click(screen.getByText('Søker har hatt lønnsendring i løpet av de siste tre månedene'));
     expect(
@@ -184,7 +183,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   it('skal bekrefte aksjonspunkt for avvik', async () => {
     const lagre = vi.fn();
 
-    render(<ArbeidstakerMedAvvikAp5038 submitCallback={lagre} />);
+    render(<ArbeidstakerMedAvvikAp5038.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -235,7 +234,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   it('skal bekrefte aksjonspunkt for vurder varig endring selvstendig næringsdrivende', async () => {
     const lagre = vi.fn();
 
-    render(<SelvstendigNæringsdrivendeMedAksjonspunktAp5039 submitCallback={lagre} />);
+    render(<SelvstendigNæringsdrivendeMedAksjonspunktAp5039.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -300,7 +299,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   it('skal bekrefte aksjonspunkt for vurder varig endret arbeidssituasjon', async () => {
     const lagre = vi.fn();
 
-    render(<MidlertidigInaktivMedAksjonspunktAp5054 submitCallback={lagre} />);
+    render(<MidlertidigInaktivMedAksjonspunktAp5054.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -353,7 +352,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   it('skal bekrefte aksjonspunkt for ny i arbeidslivet selvstendig næringsdrivende', async () => {
     const lagre = vi.fn();
 
-    render(<SelvstendigNæringsdrivendNyIArbeidslivetAp5049 submitCallback={lagre} />);
+    render(<SelvstendigNæringsdrivendNyIArbeidslivetAp5049.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -400,7 +399,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   });
 
   it('skal ha korrekt visning ved naturalytelser', async () => {
-    render(<NaturalYtelse />);
+    render(<NaturalYtelse.Component />);
     expect(await screen.findByText('Skjæringstidspunkt for beregning')).toBeInTheDocument();
     expect(screen.getByText('Arbeidstaker')).toBeInTheDocument();
     expect(screen.queryByText('Frilanser.')).not.toBeInTheDocument();
@@ -424,7 +423,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   it('skal bekrefte aksjonspunkt for avvik ved tidsbegrenset arbeidsforhold', async () => {
     const lagre = vi.fn();
 
-    render(<TidsbegrensetArbeidsforholdMedAvvikAp5047 submitCallback={lagre} />);
+    render(<TidsbegrensetArbeidsforholdMedAvvikAp5047.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Bekreft og fortsett')).toBeInTheDocument();
     expect(screen.getByText('Bekreft og fortsett').closest('button')).toBeDisabled();
@@ -494,7 +493,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   it('skal bekrefte akjonspunkt for varig endring når avik atfl er løst', async () => {
     const lagre = vi.fn();
 
-    render(<AvvikNæringEtterLøstAvvikArbeid5038Og5039 submitCallback={lagre} />);
+    render(<AvvikNæringEtterLøstAvvikArbeid5038Og5039.Component submitCallback={lagre} />);
 
     expect(screen.getAllByText('Bekreft og fortsett')).toHaveLength(2);
     const knappATFL = screen.getAllByRole('button', { name: 'Bekreft og fortsett' })[0];
@@ -577,7 +576,7 @@ describe('BeregningsgrunnlagProsessIndex', () => {
   it('skal sette første kronologiske skjæringstidspunkt med aksjonspunkt som aktiv', () => {
     const lagre = vi.fn();
     const { getByTestId } = render(
-      <ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038 submitCallback={lagre} />,
+      <ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038.Component submitCallback={lagre} />,
     );
     expect(getByTestId('activeMenuItemButton')).toHaveTextContent('01.02.2021');
     expect(getByTestId('activeMenuItemButton')).not.toHaveTextContent('01.01.2021');

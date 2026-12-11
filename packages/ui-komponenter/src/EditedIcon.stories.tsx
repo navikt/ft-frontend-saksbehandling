@@ -1,10 +1,11 @@
+import preview from '../../internal/storybook/.storybook/preview';
 import { EditedIcon } from './EditedIcon';
 
-export default {};
+const meta = preview.meta({});
 
-export const Default = () => (
+export const Default = meta.story(() => (
   <div>
     Dette er en tekst
     <EditedIcon />
   </div>
-);
+));

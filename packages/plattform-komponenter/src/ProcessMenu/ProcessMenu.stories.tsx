@@ -1,8 +1,8 @@
 import React from 'react';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import {
   DangerStep,
   DangerStepWithPartialStatus,
@@ -14,7 +14,7 @@ import {
 } from './components/Step.stories';
 import { ProcessMenu } from './ProcessMenu';
 
-const meta = {
+const meta = preview.meta({
   component: ProcessMenu,
   args: {
     onClick: action('onClick'),
@@ -35,34 +35,30 @@ const meta = {
       }));
     return <ProcessMenu steps={buildSteps()} onClick={handleOnClick} />;
   },
-} satisfies Meta<typeof ProcessMenu>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     steps: [
-      SuccessStep.args,
-      SuccessStepWithPartialStatus.args,
-      WarningStep.args,
-      DangerStep.args,
-      DefaultStep.args,
-      DefaultStepWithPartialStatus.args,
+      SuccessStep.input.args,
+      SuccessStepWithPartialStatus.input.args,
+      WarningStep.input.args,
+      DangerStep.input.args,
+      DefaultStep.input.args,
+      DefaultStepWithPartialStatus.input.args,
     ],
   },
-};
+});
 
-export const MangeSteg: Story = {
+export const MangeSteg = meta.story({
   args: {
     steps: [
-      SuccessStep.args,
-      SuccessStepWithPartialStatus.args,
-      WarningStep.args,
-      DangerStep.args,
-      DefaultStep.args,
-      DefaultStepWithPartialStatus.args,
+      SuccessStep.input.args,
+      SuccessStepWithPartialStatus.input.args,
+      WarningStep.input.args,
+      DangerStep.input.args,
+      DefaultStep.input.args,
+      DefaultStepWithPartialStatus.input.args,
       {
         label: 'Beregning2',
       },
@@ -72,10 +68,10 @@ export const MangeSteg: Story = {
       {
         label: 'Tilkjent ytelse2',
       },
-      DangerStepWithPartialStatus.args,
+      DangerStepWithPartialStatus.input.args,
       {
         label: 'Vedtak2',
       },
     ],
   },
-};
+});

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
 import { ForeldelseVurderingType } from '@navikt/ft-kodeverk';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import type { ForeldelseFormData } from './components/ForeldelseForm';
 import { ForeldelseAksjonspunktCodes } from './ForeldelseAksjonspunktCodes';
 import { ForeldelseProsessIndex } from './ForeldelseProsessIndex';
@@ -65,7 +65,7 @@ const kodeverkSamlingFpTilbake: KodeverkTilbakeForPanel = {
   ],
 };
 
-const meta = {
+const meta = preview.meta({
   component: ForeldelseProsessIndex,
   args: {
     submitCallback: action('submit') as (data: VurderForeldelseAp) => Promise<void>,
@@ -84,13 +84,9 @@ const meta = {
       },
     ],
   },
-} satisfies Meta<typeof ForeldelseProsessIndex>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     aksjonspunkter: [
       {
@@ -101,10 +97,10 @@ export const Default: Story = {
       },
     ],
   },
-};
+});
 
-export const UtenAksjonspunkt: Story = {
+export const UtenAksjonspunkt = meta.story({
   args: {
     aksjonspunkter: [],
   },
-};
+});

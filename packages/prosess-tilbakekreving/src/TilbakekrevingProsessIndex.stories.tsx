@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
 import { alleTilbakekrevingKodeverk, getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 import { ForeldelseVurderingType } from '@navikt/ft-kodeverk';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import type { TilbakekrevingFormData } from './components/TilbakekrevingForm';
 import { TilbakekrevingProsessIndex } from './TilbakekrevingProsessIndex';
 import type { DetaljerteFeilutbetalingsperioder } from './types/detaljerteFeilutbetalingsperioder';
@@ -58,7 +58,7 @@ const defaultVilkarvurderingsperioder: DetaljerteFeilutbetalingsperioder = {
   rettsgebyr: 1000,
 };
 
-const meta = {
+const meta = preview.meta({
   component: TilbakekrevingProsessIndex,
   decorators: [withIntl],
   args: {
@@ -81,19 +81,15 @@ const meta = {
       },
     ],
   },
-} satisfies Meta<typeof TilbakekrevingProsessIndex>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     vilkarvurderingsperioder: defaultVilkarvurderingsperioder,
   },
-};
+});
 
-export const MedToPerioder: Story = {
+export const MedToPerioder = meta.story({
   args: {
     vilkarvurderingsperioder: {
       perioder: [
@@ -118,7 +114,7 @@ export const MedToPerioder: Story = {
       rettsgebyr: 1000,
     },
   },
-};
+});
 
 const lagVurderingUtenTilbakekrevingUnder4Rettsgebyr = (fom: string, tom: string): VilkårsvurdertPeriode => ({
   fom,
@@ -164,7 +160,7 @@ const lagPeriode = (
   ],
 });
 
-export const MedForeldetPeriodeOgToPerioderUnder4Rettsgebyr: Story = {
+export const MedForeldetPeriodeOgToPerioderUnder4Rettsgebyr = meta.story({
   args: {
     perioderForeldelse: {
       perioder: [
@@ -204,4 +200,4 @@ export const MedForeldetPeriodeOgToPerioderUnder4Rettsgebyr: Story = {
       ],
     },
   },
-};
+});

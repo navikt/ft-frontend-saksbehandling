@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 
 import * as stories from './NæringFraSøknad.stories';
 
-const { Nyoppstartet, UtenNæringsandel, VarigEndring } = composeStories(stories);
+const { Nyoppstartet, UtenNæringsandel, VarigEndring } = stories;
 
 describe('NæringFraSøknad', () => {
   it('skal vise opplysninger for en varig endret næring', () => {
-    render(<VarigEndring />);
+    render(<VarigEndring.Component />);
 
     const region = screen.getByRole('region', { name: 'Opplysninger om næring' });
     expect(getDefinition(region, 'Virksomhet')).toHaveTextContent('Jæren landbruk og hønsefarm AS');
@@ -24,7 +23,7 @@ describe('NæringFraSøknad', () => {
   });
 
   it('skal vise virksomhet, oppstartsdato og nyoppstartet-status', () => {
-    render(<Nyoppstartet />);
+    render(<Nyoppstartet.Component />);
 
     const region = screen.getByRole('region', { name: 'Opplysninger om næring' });
     expect(getDefinition(region, 'Virksomhet')).toHaveTextContent('Jæren landbruk og hønsefarm AS');
@@ -36,7 +35,7 @@ describe('NæringFraSøknad', () => {
   });
 
   it('skal ikke vise panelet når grunnlaget ikke har en næringsandel', () => {
-    render(<UtenNæringsandel />);
+    render(<UtenNæringsandel.Component />);
 
     expect(screen.queryByRole('region', { name: 'Opplysninger om næring' })).not.toBeInTheDocument();
   });

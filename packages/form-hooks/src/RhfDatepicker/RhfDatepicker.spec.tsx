@@ -1,11 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, vi } from 'vitest';
 
 import * as stories from './RhfDatepicker.stories';
 
-export const { Default, MedVerdi, MedValidering } = composeStories(stories);
+export const { Default, MedVerdi, MedValidering } = stories;
 
 describe('RhfDatepicker', () => {
   it('skal sette verdi', async () => {
@@ -64,7 +63,7 @@ describe('RhfDatepicker', () => {
 
   it('skal vise råverdien i lesemodus når verdien er en ugyldig dato', async () => {
     await MedValidering.run({
-      args: { ...MedValidering.args, readOnly: true },
+      args: { ...MedValidering.composed.args, readOnly: true },
       parameters: { defaultValues: { field: '31092026' } },
     });
 

@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
 import { RhfCheckbox } from './RhfCheckbox';
 
-const meta = {
+const meta = preview.meta({
   component: RhfCheckbox,
   tags: ['autodocs'],
   decorators: [rhfDecorator],
@@ -15,29 +14,25 @@ const meta = {
     disabled: false,
     hideLabel: false,
   },
-} satisfies Meta<typeof RhfCheckbox>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     description: 'Dette er en checkbox',
   },
-};
+});
 
-export const MedVerdi: Story = {
+export const MedVerdi = meta.story({
   parameters: { defaultValues: { field: true } },
   args: {
     description: 'Dette er en checkbox der verdi er valgt',
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   parameters: { defaultValues: { field: true } },
   args: {
     description: 'Dette er en checkbox som er readonly',
     readOnly: true,
   },
-};
+});

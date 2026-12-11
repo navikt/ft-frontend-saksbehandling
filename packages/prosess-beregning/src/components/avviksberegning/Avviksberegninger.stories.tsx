@@ -1,8 +1,8 @@
 import { HStack } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { alleKodeverk, getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidsgivere';
 import { arbeidstakerOgFrilansFP } from '../../../testdata/arbeidstakerOgFrilansFP';
 import { SammenligningType } from '../../kodeverk/sammenligningType';
@@ -15,7 +15,7 @@ import messages from '../../../i18n/nb_NO.json';
 import '@navikt/ft-ui-komponenter/dist/style.css';
 
 const withIntl = getIntlDecorator(messages);
-const meta = {
+const meta = preview.meta({
   decorators: [
     withIntl,
     Story => (
@@ -25,15 +25,11 @@ const meta = {
     ),
   ],
   component: Avviksberegninger,
-} satisfies Meta<typeof Avviksberegninger>;
-
-export default meta;
-
-type Story = StoryObj<typeof Avviksberegninger>;
+});
 
 const sammenligningstyper = Object.values(SammenligningType);
 
-export const AvviksberegningerFlereTyper: Story = {
+export const AvviksberegningerFlereTyper = meta.story({
   args: {
     visBareSammenligningTyper: sammenligningstyper,
     formaterVisningsnavnForAndel: createVisningsnavnForAndel(
@@ -53,4 +49,4 @@ export const AvviksberegningerFlereTyper: Story = {
       })),
     },
   },
-};
+});

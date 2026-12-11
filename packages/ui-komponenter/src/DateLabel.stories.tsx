@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import { DateLabel } from './DateLabel';
 
 const withIntl = getIntlDecorator({
@@ -10,7 +9,7 @@ const withIntl = getIntlDecorator({
   'Test.Test': 'Dette er ein test',
 });
 
-const meta = {
+const meta = preview.meta({
   component: DateLabel,
   decorators: [withIntl],
   argTypes: {
@@ -22,18 +21,14 @@ const meta = {
   args: {
     dateString: '2017-10-02',
   },
-} satisfies Meta<typeof DateLabel>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const MedTilpassetUtrykk: Story = {
+export const MedTilpassetUtrykk = meta.story({
   args: {
     day: 'numeric',
     month: 'long',
     year: '2-digit',
   },
-};
+});

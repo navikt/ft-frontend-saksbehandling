@@ -1,42 +1,37 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../internal/storybook/.storybook/preview';
 import { GenderIcon } from './GenderIcon';
 
-const meta = {
+const meta = preview.meta({
   component: GenderIcon,
   args: { gender: 'K', size: 'medium' },
   argTypes: {
     gender: { control: 'select', options: ['K', 'M', '-'] },
     size: { control: 'select', options: ['small', 'medium', 'large'] },
   },
-} satisfies Meta<typeof GenderIcon>;
+});
 
-export default meta;
+export const Kvinne = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Kvinne: Story = {};
-
-export const Mann: Story = {
+export const Mann = meta.story({
   args: { gender: 'M' },
-};
+});
 
-export const Ukjent: Story = {
+export const Ukjent = meta.story({
   args: { gender: '-' },
-};
+});
 
-export const Barn: Story = {
+export const Barn = meta.story({
   args: { gender: '-', isChild: true },
-};
+});
 
-export const Liten: Story = {
+export const Liten = meta.story({
   args: { size: 'small' },
-};
+});
 
-export const Middels: Story = {
+export const Middels = meta.story({
   args: { size: 'medium' },
-};
+});
 
-export const Stor: Story = {
+export const Stor = meta.story({
   args: { size: 'large' },
-};
+});

@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 
 import * as stories from './Naturalytelser.stories';
 
-const { IngenNaturalytelser, EnNaturalytelse, TreNaturalytelser } = composeStories(stories);
+const { IngenNaturalytelser, EnNaturalytelse, TreNaturalytelser } = stories;
 
 describe('Naturalytelser', () => {
   it('skal ikke vise innhold når det ikke finnes naturalytelser', () => {
-    render(<IngenNaturalytelser />);
+    render(<IngenNaturalytelser.Component />);
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByText('Naturalytelse:')).not.toBeInTheDocument();
@@ -15,7 +14,7 @@ describe('Naturalytelser', () => {
   });
 
   it('skal vise én periode som tekst i et avsnitt', () => {
-    render(<EnNaturalytelse />);
+    render(<EnNaturalytelse.Component />);
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByRole('paragraph')).toHaveTextContent(
@@ -24,7 +23,7 @@ describe('Naturalytelser', () => {
   });
 
   it('skal vise tre perioder som tabell uten å legge den i et avsnitt', () => {
-    render(<TreNaturalytelser />);
+    render(<TreNaturalytelser.Component />);
 
     const rader = within(screen.getByRole('table')).getAllByRole('row');
     expect(rader).toHaveLength(4);

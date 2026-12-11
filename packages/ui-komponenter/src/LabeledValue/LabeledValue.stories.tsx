@@ -1,30 +1,26 @@
 import { BodyShort } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { LabeledValue } from './LabeledValue';
 
-const meta = {
+const meta = preview.meta({
   title: 'LabeledValue',
   component: LabeledValue,
   args: {
     size: 'medium',
   },
-} satisfies Meta<typeof LabeledValue>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const VertikalMedTekstverdi: Story = {
+export const VertikalMedTekstverdi = meta.story({
   args: {
     label: 'Dette er en label',
     value: 'Dette er en tekstverdi',
     fieldType: 'text',
     horizontal: false,
   },
-};
+});
 
-export const VertikalMedKomponent: Story = {
+export const VertikalMedKomponent = meta.story({
   args: {
     label: 'Dette er et dikt',
     value: (
@@ -43,18 +39,18 @@ export const VertikalMedKomponent: Story = {
     fieldType: 'component',
     horizontal: false,
   },
-};
+});
 
-export const HorisontalMedTekstverdi: Story = {
+export const HorisontalMedTekstverdi = meta.story({
   args: {
     label: 'Dette er en label:',
     value: 'Dette er en tekstverdi',
     fieldType: 'text',
     horizontal: true,
   },
-};
+});
 
-export const HorisontalMedKomponent: Story = {
+export const HorisontalMedKomponent = meta.story({
   args: {
     label: 'Opptjeningsperiode:',
     value: (
@@ -66,4 +62,4 @@ export const HorisontalMedKomponent: Story = {
     fieldType: 'component',
     horizontal: true,
   },
-};
+});

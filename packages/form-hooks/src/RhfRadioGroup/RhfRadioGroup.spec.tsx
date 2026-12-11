@@ -1,11 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
 
 import * as stories from './RhfRadioGroup.stories';
 
-const { Default, ReadOnlyMedOverstyrtMarkering, MedValidering } = composeStories(stories);
+const { Default, ReadOnlyMedOverstyrtMarkering, MedValidering } = stories;
 
 describe('RhfRadioGroup', () => {
   it('skal fokusere første aktive radioknapp ved valideringsfeil', async () => {

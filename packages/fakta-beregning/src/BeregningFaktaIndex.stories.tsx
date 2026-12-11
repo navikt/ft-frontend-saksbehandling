@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import dayjs from 'dayjs';
 import { action } from 'storybook/actions';
 
@@ -16,6 +15,7 @@ import type {
 } from '@navikt/ft-types';
 import { TIDENES_ENDE } from '@navikt/ft-utils';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import {
   beregningsgrunnlag as bgArbeidOgAAP,
   vilkar as vilkarArbeidOgAAP,
@@ -265,7 +265,7 @@ const lagVilkar = (perioder: Vilkårperiode[]): Vilkår => ({
   })),
 });
 
-const meta = {
+const meta = preview.meta({
   component: BeregningFaktaIndex,
   args: {
     erOverstyrer: true,
@@ -276,10 +276,7 @@ const meta = {
     setFormData: () => undefined,
     arbeidsgiverOpplysningerPerId: agOpplysninger,
   },
-} satisfies Meta<typeof BeregningFaktaIndex>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Arbeid og dagpenger
@@ -287,19 +284,19 @@ type Story = StoryObj<typeof meta>;
  * Her er det ingen aksjonspunkt, men panelet skal vere synlig siden saksbehandler har overstyringsrolle
  *
  */
-export const ArbeidOgDagpengerAp5058: Story = {
+export const ArbeidOgDagpengerAp5058 = meta.story({
   args: {
     beregningsgrunnlag: bgMedArbeidOgDagpenger,
     vilkar: vilkarArbeidOgDagpenger,
   },
-};
+});
 
-export const ArbeidOgDagpengerAp5058EnPeriode: Story = {
+export const ArbeidOgDagpengerAp5058EnPeriode = meta.story({
   args: {
     beregningsgrunnlag: [bgMedArbeidOgDagpenger[0]],
     vilkar: vilkarArbeidOgDagpenger,
   },
-};
+});
 
 const lagBeregningsgrunnlag1 = (): Beregningsgrunnlag => {
   const overstyringAPBeregningsaktiviteter: BeregningAvklaringsbehov = {
@@ -326,13 +323,13 @@ const lagBeregningsgrunnlag1 = (): Beregningsgrunnlag => {
  * Aktiviteter i beregning er overstyrt og aksjonspunktet er i status OPPRETTET.
  * Saksbehandler er ikke overstyrer. Får ikke lov til å redigere.
  */
-export const VisningAvOverstyrtAvklarAktiviteterUtenOverstyringsrettighet: Story = {
+export const VisningAvOverstyrtAvklarAktiviteterUtenOverstyringsrettighet = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: [lagBeregningsgrunnlag1()],
     vilkar: vilkarArbeidOgDagpenger,
   },
-};
+});
 
 /**
  * To arbeidsforhold og saksbehandler har overstyringsrolle
@@ -340,12 +337,12 @@ export const VisningAvOverstyrtAvklarAktiviteterUtenOverstyringsrettighet: Story
  * Her er det ikkje aksjonspunkt, men panelet skal likevel vere synlig siden saksbehandler er overstyrer
  *
  */
-export const ToArbeidsforholdIOpptjeningsperioden: Story = {
+export const ToArbeidsforholdIOpptjeningsperioden = meta.story({
   args: {
     beregningsgrunnlag: bgToArbeidsforholdIOpptjeningsperioden,
     vilkar: vilkarToArbeidsforholdIOpptjeningsperioden,
   },
-};
+});
 
 /**
  * Arbeid og AAP med opprettet aksjonspunkt
@@ -354,12 +351,12 @@ export const ToArbeidsforholdIOpptjeningsperioden: Story = {
  * I dette scenarioet setter opp panelet i situasjonen der saksbehandler ser aksjonspunktet for første gang.
  *
  */
-export const ArbeidOgAAPAp5052: Story = {
+export const ArbeidOgAAPAp5052 = meta.story({
   args: {
     beregningsgrunnlag: bgArbeidOgAAP,
     vilkar: vilkarArbeidOgAAP,
   },
-};
+});
 
 /**
  * Arbeid og AAP med uført aksjonspunkt
@@ -368,12 +365,12 @@ export const ArbeidOgAAPAp5052: Story = {
  * I dette scenarioet setter opp panelet i situasjonen der saksbehandler har løst aksjonspunktet 5052 og gått videre.
  *
  */
-export const ArbeidOgAAPMedUtførtAksjonspunktAp5052Ap5058: Story = {
+export const ArbeidOgAAPMedUtførtAksjonspunktAp5052Ap5058 = meta.story({
   args: {
     beregningsgrunnlag: bgArbeidOgAAPLøstAksjonspunkt,
     vilkar: vilkarArbeidOgAAP,
   },
-};
+});
 
 /**
  * Opprettet aksjonspunkt i 5058, ingen aksjonspunkt i 5052.
@@ -385,13 +382,13 @@ export const ArbeidOgAAPMedUtførtAksjonspunktAp5052Ap5058: Story = {
  *
  * Skal ikke vise liste over aktiviteter, kun vurder fakta med vurdering av besteberegning
  */
-export const VurderingAvBesteberegningMedDagpengerIOpptjeningsperiodenAp5058: Story = {
+export const VurderingAvBesteberegningMedDagpengerIOpptjeningsperiodenAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: [bgMedArbeidOgDagpenger[0]],
     vilkar: vilkarArbeidOgDagpenger,
   },
-};
+});
 
 const lagBeregningsgrunnlag2 = () => {
   const arbeidstakerBeregningsgrunnlagAndel = {
@@ -435,7 +432,7 @@ const lagBeregningsgrunnlag2 = () => {
  * - Vurdering av om frilansaktivitet er nyoppstartet
  *
  */
-export const FrilansOgArbeidsforholdMedLønnsendringOgNyoppstartetAp5058: Story = {
+export const FrilansOgArbeidsforholdMedLønnsendringOgNyoppstartetAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag2(),
@@ -444,7 +441,7 @@ export const FrilansOgArbeidsforholdMedLønnsendringOgNyoppstartetAp5058: Story 
       { periode: { fom: '2022-03-15', tom: '2022-04-02' }, vurderesIBehandlingen: true } as Vilkårperiode,
     ]),
   },
-};
+});
 
 const lagBeregningsgrunnlag3 = () => {
   const frilansBeregningsgrunnlagAndel = {
@@ -471,7 +468,7 @@ const lagBeregningsgrunnlag3 = () => {
 /**
  * Vurdering av om frilansaktivitet er nyoppstartet
  */
-export const FrilansNyoppstartetAp5058: Story = {
+export const FrilansNyoppstartetAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag3(),
@@ -479,7 +476,7 @@ export const FrilansNyoppstartetAp5058: Story = {
       { periode: { fom: '2022-03-15', tom: '2022-04-02' }, vurderesIBehandlingen: true } as Vilkårperiode,
     ]),
   },
-};
+});
 
 const lagBeregningsgrunnlag4 = () => {
   const arbeidstakerBeregningsgrunnlagAndel = {
@@ -499,7 +496,7 @@ const lagBeregningsgrunnlag4 = () => {
   return [lagBeregningsgrunnlag(andeler, faktaOmBeregning, '2022-03-15', [opprettetVurderFakta])];
 };
 
-export const ArbeidsforholdMedLønnsendringAp5058: Story = {
+export const ArbeidsforholdMedLønnsendringAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag4(),
@@ -507,7 +504,7 @@ export const ArbeidsforholdMedLønnsendringAp5058: Story = {
       { periode: { fom: '2022-03-15', tom: '2022-04-02' }, vurderesIBehandlingen: true } as Vilkårperiode,
     ]),
   },
-};
+});
 
 const lagBeregningsgrunnlag5 = () => {
   const arbeidstakerBeregningsgrunnlagAndel: FaktaOmBeregningAndel = {
@@ -533,13 +530,13 @@ const lagBeregningsgrunnlag5 = () => {
   return [lagBeregningsgrunnlag(andeler, faktaOmBeregning, '2022-03-02', [opprettetVurderFakta])];
 };
 
-export const DagpengerOgArbeidstakerMedVurderingAvBesteberegningAP5058: Story = {
+export const DagpengerOgArbeidstakerMedVurderingAvBesteberegningAP5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag5(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag6 = () => {
   const arbeidstakerBeregningsgrunnlagAndel = {
@@ -565,13 +562,13 @@ const lagBeregningsgrunnlag6 = () => {
   return [lagBeregningsgrunnlag(andeler, faktaOmBeregning, '2022-03-02', [opprettetVurderFakta])];
 };
 
-export const KunArbeidstakerMedVurderingAvBesteberegningAp5058: Story = {
+export const KunArbeidstakerMedVurderingAvBesteberegningAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag6(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag7 = () => {
   const beregningsgrunnlagYtelseAndel = {
@@ -600,13 +597,13 @@ const lagBeregningsgrunnlag7 = () => {
  * Det skal også vere mulig å legge til flere andeler med ulike inntektskategorier, men ikke samme inntektskategori flere ganger.
  *
  */
-export const FastsettingAvBeregningsgrunnlagForKunYtelseAp5058: Story = {
+export const FastsettingAvBeregningsgrunnlagForKunYtelseAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag7(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag8 = () => {
   const arbeidstakerBeregningsgrunnlagAndel: FaktaOmBeregningAndel = {
@@ -656,13 +653,13 @@ const lagBeregningsgrunnlag8 = () => {
  * I dette tilfellet må saksbehandler fastsette inntekt for arbeidsforholdet og frilansaktiviteten manuelt
  *
  */
-export const FrilansOgArbeidstakerISammeOrganisasjonAp5058: Story = {
+export const FrilansOgArbeidstakerISammeOrganisasjonAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag8(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag9 = () => {
   const arbeidstakerBeregningsgrunnlagAndel = {
@@ -696,13 +693,13 @@ const lagBeregningsgrunnlag9 = () => {
  * Vurder om bruker mottar ytelse for frilansaktivitet
  *
  */
-export const VurderOmBrukerMottarYtelseForFrilansAp5058: Story = {
+export const VurderOmBrukerMottarYtelseForFrilansAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag9(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag10 = () => {
   const arbeidstakerBeregningsgrunnlagAndel = {
@@ -736,13 +733,13 @@ const lagBeregningsgrunnlag10 = () => {
   return [lagBeregningsgrunnlag(andeler, faktaOmBeregning, '2022-03-02', avklaringsbehov)];
 };
 
-export const VurderOmBrukerMottarYtelseForArbeidstakerAp5058: Story = {
+export const VurderOmBrukerMottarYtelseForArbeidstakerAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag10(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlagMedMottattYtelseOgEtterlønn = () => {
   const arbeidstakerBeregningsgrunnlagAndel = {
@@ -783,13 +780,13 @@ const lagBeregningsgrunnlagMedMottattYtelseOgEtterlønn = () => {
   return [lagBeregningsgrunnlag(andeler, faktaOmBeregning, '2022-03-02', avklaringsbehov)];
 };
 
-export const VurderOmBrukerMottarYtelseOgEtterlønnAp5058: Story = {
+export const VurderOmBrukerMottarYtelseOgEtterlønnAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlagMedMottattYtelseOgEtterlønn(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag11 = () => {
   const arbeidstakerMilitærAndel = {
@@ -810,13 +807,13 @@ const lagBeregningsgrunnlag11 = () => {
  * Vurder om bruker har militærtjeneste
  *
  */
-export const VurderingAvMilitærAp5058: Story = {
+export const VurderingAvMilitærAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag11(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag12 = () => {
   const arbeidstakerBeregningsgrunnlagAndel = {
@@ -858,13 +855,13 @@ const lagBeregningsgrunnlag12 = () => {
  * - Bruker har arbeid og frilansaktivitet for samme organisasjon
  *
  */
-export const FrilansOgTidsbegrensetArbeidsforholdISammeOrganisasjonAp5058: Story = {
+export const FrilansOgTidsbegrensetArbeidsforholdISammeOrganisasjonAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag12(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag13 = () => {
   const arbeidstakerBeregningsgrunnlagAndel: FaktaOmBeregningAndel = {
@@ -886,13 +883,13 @@ const lagBeregningsgrunnlag13 = () => {
 /**
  * Vurder om arbeidsforholdet er tidsbegrenset
  */
-export const TidsbegrensetArbeidsforholdAp5058: Story = {
+export const TidsbegrensetArbeidsforholdAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag13(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag14 = () => {
   const etterlønnSluttpakkeBeregningsgrunnlagAndel = {
@@ -914,13 +911,13 @@ const lagBeregningsgrunnlag14 = () => {
  * Vurder om bruker mottar etterlønn eller sluttpakke
  *
  */
-export const VurderingAvEtterlønnSluttpakkeAp5058: Story = {
+export const VurderingAvEtterlønnSluttpakkeAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag14(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag15 = () => {
   const beregningsgrunnlagNæringAndel = {
@@ -940,13 +937,13 @@ const lagBeregningsgrunnlag15 = () => {
 /**
  * Vurder om søker er ny i arbeidslivet
  */
-export const SelvstendigNæringNyIArbeidslivetAp5058: Story = {
+export const SelvstendigNæringNyIArbeidslivetAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag15(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag16 = () => {
   const aapAktivitet: BeregningAktivitet = {
@@ -1128,13 +1125,13 @@ const lagBeregningsgrunnlag16 = () => {
   return [lagBeregningsgrunnlag(andeler, faktaOmBeregning, '2022-03-02', avklaringsbehov)];
 };
 
-export const KombinasjonstestForFaktapanelAp5052Ap5058: Story = {
+export const KombinasjonstestForFaktapanelAp5052Ap5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag16(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag17 = () => {
   const arbeidsAktivitet: BeregningAktivitet = {
@@ -1195,13 +1192,13 @@ const lagBeregningsgrunnlag17 = () => {
  * To Arbeidstakerandeler uten tilfeller i fakta om beregning
  *
  */
-export const OverstyringAvInntektMedÅpentAksjonspunktAp5058: Story = {
+export const OverstyringAvInntektMedÅpentAksjonspunktAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag17(),
     vilkar: vilkar,
   },
-};
+});
 
 const lagBeregningsgrunnlag18 = () => {
   const beregningsgrunnlagYtelseAndel = {
@@ -1231,21 +1228,21 @@ const lagBeregningsgrunnlag18 = () => {
  * Dersom bruker skal beregnes ved besteberegning skal det vises ein link til regneark.
  *
  */
-export const VurderKunYtelseBesteberegningAp5058: Story = {
+export const VurderKunYtelseBesteberegningAp5058 = meta.story({
   args: {
     erOverstyrer: false,
     beregningsgrunnlag: lagBeregningsgrunnlag18(),
     vilkar: vilkar,
   },
-};
+});
 
 /**
  * Overstyrer skal kunne overstyre når det ikke finnes avklaringsbehov.
  *
  */
-export const KanOverstyreBGUtenAvklaringsbehov: Story = {
+export const KanOverstyreBGUtenAvklaringsbehov = meta.story({
   args: {
     beregningsgrunnlag: bgOverstyreUtenAvklaringsbehov,
     vilkar: vilkarOverstyreUtenAvklaringsbehov,
   },
-};
+});

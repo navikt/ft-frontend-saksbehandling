@@ -1,9 +1,8 @@
-import { type Meta, type StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
 import { RhfTextField } from './RhfTextField';
 
-const meta = {
+const meta = preview.meta({
   component: RhfTextField,
   tags: ['autodocs'],
   decorators: [rhfDecorator],
@@ -17,37 +16,33 @@ const meta = {
     hideLabel: false,
     align: undefined,
   },
-} satisfies Meta<typeof RhfTextField>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     description: 'Dette er et inputfelt',
   },
-};
+});
 
-export const MedVerdi: Story = {
+export const MedVerdi = meta.story({
   parameters: { defaultValues: { field: 'Hei hei' } },
   args: {
     description: 'Dette er et inputfelt der verdi er valgt',
   },
-};
+});
 
-export const ReadOnly: Story = {
-  parameters: MedVerdi.parameters,
+export const ReadOnly = meta.story({
+  parameters: MedVerdi.input.parameters,
   args: {
     description: 'Dette er et inputfelt som er readonly',
     readOnly: true,
   },
-};
+});
 
-export const Høyrestilt: Story = {
-  parameters: MedVerdi.parameters,
+export const Høyrestilt = meta.story({
+  parameters: MedVerdi.input.parameters,
   args: {
-    ...MedVerdi.args,
+    ...MedVerdi.input.args,
     align: 'right',
   },
-};
+});

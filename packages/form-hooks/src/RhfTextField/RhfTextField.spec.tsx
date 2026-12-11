@@ -1,6 +1,5 @@
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, vi } from 'vitest';
@@ -8,7 +7,7 @@ import { expect, vi } from 'vitest';
 import { RhfTextField } from './RhfTextField';
 import * as stories from './RhfTextField.stories';
 
-export const { Default } = composeStories(stories);
+export const { Default } = stories;
 
 describe('RhfTextField', () => {
   it('viser numerisk null både som startverdi og etter redigering', async () => {
