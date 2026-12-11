@@ -1400,53 +1400,46 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/aksel-icons@npm:8.23.2":
-  version: 8.23.2
-  resolution: "@navikt/aksel-icons@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Faksel-icons%2F8.23.2%2F5e08ff39bcc83b9c5da45941c483c4b2b485b0a2"
-  checksum: 10/09d3ddf81aa01e804b6d03d2a302622a4a6b23d5c182e081ecacec07cff9cd45f0f917e27808e809663fe68c7eb8756c17fcdbb39c674fbddb36db9f22011b79
-  languageName: node
-  linkType: hard
-
-"@navikt/aksel-icons@npm:^8.23.2":
+"@navikt/aksel-icons@npm:8.24.0, @navikt/aksel-icons@npm:^8.24.0":
   version: 8.24.0
   resolution: "@navikt/aksel-icons@npm:8.24.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Faksel-icons%2F8.24.0%2F428b0c6f7dd71d6014b3152ce86d389b88a912be"
   checksum: 10/53e7f11aad268e93c6da84d06b7d4840d2f7738f9f7e32ee0169189c5c7946308390dc74927a71a004f85588a962de841712a3a61b0112649025c1f739a9a33b
   languageName: node
   linkType: hard
 
-"@navikt/aksel-stylelint@npm:8.23.2":
-  version: 8.23.2
-  resolution: "@navikt/aksel-stylelint@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Faksel-stylelint%2F8.23.2%2Ffeed04f3836932e4159f94795fa1931053c72e13"
-  checksum: 10/5732dd7ba721313c363f0a65eea4e45136e5db392221f951cb33f9a32b4722da6b4f3b6c43d103e89ff4791352f036d215ae0e039612b5231fe320bdec5121c0
+"@navikt/aksel-stylelint@npm:8.24.0":
+  version: 8.24.0
+  resolution: "@navikt/aksel-stylelint@npm:8.24.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Faksel-stylelint%2F8.24.0%2F99606a5468edd943610c21a169519b2dd71b3704"
+  checksum: 10/2cbbe5b834b99cc83bbdc518f8240db4c4bb26975ad6faccb1aef92555d2dc95869c9ab82862ee2604be576ddb008cbfb8a628b732260123c6319d3a860e2f1b
   languageName: node
   linkType: hard
 
-"@navikt/ds-css@npm:8.23.2":
-  version: 8.23.2
-  resolution: "@navikt/ds-css@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-css%2F8.23.2%2F33564fb91d614933a702d75f70301ef0139a1885"
-  checksum: 10/48a70007390be72217d3da3e06dd6e8012a21c478264ce4f3f8d88d4f072038154c94703c85acaeeb2b40dc3a5a10caeef07a09fdc4e6a510f0a3f3049e285e1
+"@navikt/ds-css@npm:8.24.0":
+  version: 8.24.0
+  resolution: "@navikt/ds-css@npm:8.24.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-css%2F8.24.0%2Fcf2dd5efd2a710d99e55b9796e81f881661ed5e7"
+  checksum: 10/de72082806c4aa4a06fd233807e4e61f9e69a0baa6fbbb5b0399ab2e5ef366ac8e6535fb5a2d1c001fbb059a3832dd1ca19b8ff1533f3404c987e7e5d13f7bb7
   languageName: node
   linkType: hard
 
-"@navikt/ds-react@npm:8.23.2":
-  version: 8.23.2
-  resolution: "@navikt/ds-react@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-react%2F8.23.2%2F7a0cf077cc0520434f86189286111d2c95e44555"
+"@navikt/ds-react@npm:8.24.0":
+  version: 8.24.0
+  resolution: "@navikt/ds-react@npm:8.24.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-react%2F8.24.0%2Fab253d5e8c337ed7eb30a24a66339204b15dc825"
   dependencies:
     "@floating-ui/react": "npm:0.27.20"
     "@floating-ui/react-dom": "npm:^2.1.9"
-    "@navikt/aksel-icons": "npm:^8.23.2"
-    "@navikt/ds-tokens": "npm:^8.23.2"
+    "@navikt/aksel-icons": "npm:^8.24.0"
+    "@navikt/ds-tokens": "npm:^8.24.0"
     date-fns: "npm:^4.0.0"
     react-day-picker: "npm:10.0.2"
   peerDependencies:
     "@types/react": ^17.0.30 || ^18 || ^19
     react: ^17 || ^18 || ^19
     react-dom: ^17 || ^18 || ^19
-  checksum: 10/ff57140853b4cbecf24b7ee017936b54203298dcc846432790631f60feac27981832fb6b56b35c1741e90765c9532956832c7ef1cf078468b05decb7414b7718
+  checksum: 10/c59678356d2d0cebe0d66576fa90c966790505f36f623059f2372ff5a793d31092ae7b6565ccfd9d2eb60b3283d740dee1720c70b4f31b557b535ca0ff808fbb
   languageName: node
   linkType: hard
 
-"@navikt/ds-tokens@npm:^8.23.2":
+"@navikt/ds-tokens@npm:^8.24.0":
   version: 8.24.0
   resolution: "@navikt/ds-tokens@npm:8.24.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-tokens%2F8.24.0%2Fd4575dcb12694992fce622d5a53dbb60171be03c"
   checksum: 10/e8171bd0c37c15cb1a1764c6cc573d87983fae7d3a8f02bb2008bd9b8997a83c5260926200111728278ac070da22680ab994ed6936d6e946cc8a2e6bb1262790
@@ -1488,7 +1481,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-config-vite@workspace:packages/internal/config-vite"
   dependencies:
-    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.24.0"
     "@vitejs/plugin-react": "npm:6.3.0"
     "@vitest/browser-playwright": "npm:5.1.2"
     dayjs: "npm:1.11.23"
@@ -1502,8 +1495,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-fakta-beregning@workspace:packages/fakta-beregning"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1553,8 +1546,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-fakta-fordel-beregningsgrunnlag@workspace:packages/fakta-fordel-beregningsgrunnlag"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1604,8 +1597,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-fakta-refusjon@workspace:packages/fakta-refusjon"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1650,8 +1643,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-fakta-tilbakekreving-feilutbetaling@workspace:packages/fakta-tilbakekreving-feilutbetaling"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1698,8 +1691,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-form-hooks@workspace:packages/form-hooks"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1823,8 +1816,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-plattform-komponenter@workspace:packages/plattform-komponenter"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1859,8 +1852,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-prosess-beregning@workspace:packages/prosess-beregning"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1910,8 +1903,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-prosess-beregningsgrunnlag@workspace:packages/prosess-beregningsgrunnlag"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -1961,8 +1954,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-prosess-tilbakekreving-foreldelse@workspace:packages/prosess-tilbakekreving-foreldelse"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -2008,8 +2001,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-prosess-tilbakekreving-vedtak@workspace:packages/prosess-tilbakekreving-vedtak"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -2055,8 +2048,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-prosess-tilbakekreving@workspace:packages/prosess-tilbakekreving"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -2103,8 +2096,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-storybook@workspace:packages/internal/storybook"
   dependencies:
-    "@navikt/ds-css": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-fakta-beregning": "workspace:^"
@@ -2154,8 +2147,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/ft-ui-komponenter@workspace:packages/ui-komponenter"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.2"
-    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/aksel-icons": "npm:8.24.0"
+    "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-config-typescript": "workspace:^"
     "@navikt/ft-config-vite": "workspace:^"
@@ -6107,7 +6100,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "ft-frontend-saksbehandling@workspace:."
   dependencies:
-    "@navikt/aksel-stylelint": "npm:8.23.2"
+    "@navikt/aksel-stylelint": "npm:8.24.0"
     "@navikt/ft-config-eslint": "workspace:^"
     "@navikt/ft-frontend-storybook-utils": "workspace:^"
     "@testing-library/dom": "npm:10.4.2"
