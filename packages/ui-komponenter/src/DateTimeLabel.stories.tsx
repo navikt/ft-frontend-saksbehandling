@@ -1,14 +1,13 @@
 import { RawIntlProvider } from 'react-intl';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { createIntl } from '@navikt/ft-utils';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import { DateTimeLabel } from './DateTimeLabel';
 
 const intl = createIntl({});
 
-const meta: Meta<typeof DateTimeLabel> = {
+const meta = preview.meta({
   component: DateTimeLabel,
   decorators: Story => (
     <RawIntlProvider value={intl}>
@@ -27,13 +26,11 @@ const meta: Meta<typeof DateTimeLabel> = {
   args: {
     dateTimeString: '2024-05-02T09:54:21',
   },
-};
+});
 
-type Story = StoryObj<typeof DateTimeLabel>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const MedTilpassetUtrykk: Story = {
+export const MedTilpassetUtrykk = meta.story({
   args: {
     separator: 'kl',
     day: 'numeric',
@@ -41,6 +38,4 @@ export const MedTilpassetUtrykk: Story = {
     year: '2-digit',
     second: '2-digit',
   },
-};
-
-export default meta;
+});

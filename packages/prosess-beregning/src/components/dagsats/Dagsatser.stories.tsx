@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { alleKodeverk, getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 import { TIDENES_ENDE } from '@navikt/ft-utils';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import { arbeidstakerFPFlereArbeidsforhold } from '../../../testdata/arbeidstakerFPFlereArbeidsforhold';
 import type { KodeverkForPanel } from '../../types/KodeverkForPanel';
 import { Dagsatser } from './Dagsatser';
@@ -11,19 +10,15 @@ import messages from '../../../i18n/nb_NO.json';
 
 const withIntl = getIntlDecorator(messages);
 
-const meta = {
+const meta = preview.meta({
   component: Dagsatser,
   decorators: [withIntl],
   args: {
     kodeverkSamling: alleKodeverk as KodeverkForPanel,
   },
-} satisfies Meta<typeof Dagsatser>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const FastsattBGMedUtregnetDagsatser = {
+export const FastsattBGMedUtregnetDagsatser = meta.story({
   args: {
     beregningsgrunnlag: {
       avklaringsbehov: [
@@ -241,40 +236,39 @@ export const FastsattBGMedUtregnetDagsatser = {
       ],
     },
   },
-} satisfies Story;
+});
 
-export const VilkårIkkeOppfyltMedDagsatsNull: Story = {
+export const VilkårIkkeOppfyltMedDagsatsNull = meta.story({
   args: {
     beregningsgrunnlag: {
-      ...FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlag,
+      ...FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlag,
       dekningsgrad: 100,
-      beregningsgrunnlagPeriode: FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlag.beregningsgrunnlagPeriode.map(
-        periode => ({
+      beregningsgrunnlagPeriode:
+        FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlag.beregningsgrunnlagPeriode.map(periode => ({
           ...periode,
           bruttoPrAar: 50000,
           bruttoInkludertBortfaltNaturalytelsePrAar: 50000,
           avkortetPrAar: 0,
           redusertPrAar: 0,
           dagsats: 0,
-        }),
-      ),
+        })),
     },
     beregningsgrunnlagsvilkår: {
-      ...FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlagsvilkår,
-      perioder: FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlagsvilkår.perioder.map(periode => ({
+      ...FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlagsvilkår,
+      perioder: FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlagsvilkår.perioder.map(periode => ({
         ...periode,
         vilkarStatus: 'IKKE_OPPFYLT',
       })),
     },
   },
-};
+});
 
-export const VilkårIkkeOppfyltUtenDagsats: Story = {
+export const VilkårIkkeOppfyltUtenDagsats = meta.story({
   args: {
     beregningsgrunnlag: {
-      ...FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlag,
-      beregningsgrunnlagPeriode: FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlag.beregningsgrunnlagPeriode.map(
-        periode => ({
+      ...FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlag,
+      beregningsgrunnlagPeriode:
+        FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlag.beregningsgrunnlagPeriode.map(periode => ({
           ...periode,
           bruttoPrAar: 50000,
           bruttoInkludertBortfaltNaturalytelsePrAar: 50000,
@@ -289,22 +283,21 @@ export const VilkårIkkeOppfyltUtenDagsats: Story = {
             avkortetPrAar: undefined,
             redusertPrAar: undefined,
           })),
-        }),
-      ),
+        })),
     },
     beregningsgrunnlagsvilkår: {
-      ...FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlagsvilkår,
-      perioder: FastsattBGMedUtregnetDagsatser.args.beregningsgrunnlagsvilkår.perioder.map(periode => ({
+      ...FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlagsvilkår,
+      perioder: FastsattBGMedUtregnetDagsatser.input.args.beregningsgrunnlagsvilkår.perioder.map(periode => ({
         ...periode,
         vilkarStatus: 'IKKE_OPPFYLT',
       })),
     },
   },
-};
+});
 
-export const VisesIkkeForIkkeFastsatt: Story = {
+export const VisesIkkeForIkkeFastsatt = meta.story({
   args: {
     beregningsgrunnlag: arbeidstakerFPFlereArbeidsforhold.beregningsgrunnlagListe[0],
     beregningsgrunnlagsvilkår: arbeidstakerFPFlereArbeidsforhold.beregningsgrunnlagsvilkår,
   },
-};
+});

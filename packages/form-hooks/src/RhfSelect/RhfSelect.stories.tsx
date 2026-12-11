@@ -1,9 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
 import { RhfSelect } from './RhfSelect';
 
-const meta = {
+const meta = preview.meta({
   component: RhfSelect,
   tags: ['autodocs'],
   decorators: [rhfDecorator],
@@ -17,13 +16,9 @@ const meta = {
     hideLabel: false,
     align: undefined,
   },
-} satisfies Meta<typeof RhfSelect>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     description: 'Dette er en dropdown',
     selectValues: [
@@ -35,9 +30,9 @@ export const Default: Story = {
       </option>,
     ],
   },
-};
+});
 
-export const MedVerdi: Story = {
+export const MedVerdi = meta.story({
   parameters: { defaultValues: { field: 'value3' } },
   args: {
     description: 'Dette er en dropdown der verdi er valgt',
@@ -50,10 +45,10 @@ export const MedVerdi: Story = {
       </option>,
     ],
   },
-};
+});
 
-export const ReadOnly: Story = {
-  parameters: MedVerdi.parameters,
+export const ReadOnly = meta.story({
+  parameters: MedVerdi.input.parameters,
   args: {
     description: 'Dette er en dropdown som er readonly',
     readOnly: true,
@@ -66,28 +61,28 @@ export const ReadOnly: Story = {
       </option>,
     ],
   },
-};
+});
 
-export const Høyrestilt: Story = {
-  parameters: MedVerdi.parameters,
+export const Høyrestilt = meta.story({
+  parameters: MedVerdi.input.parameters,
   args: {
-    ...MedVerdi.args,
+    ...MedVerdi.input.args,
     align: 'right',
   },
-};
+});
 
-export const Deaktivert: Story = {
-  parameters: MedVerdi.parameters,
+export const Deaktivert = meta.story({
+  parameters: MedVerdi.input.parameters,
   args: {
-    ...MedVerdi.args,
+    ...MedVerdi.input.args,
     description: 'Dette er en dropdown som er deaktivert',
     disabled: true,
   },
-};
+});
 
-export const MedValidering: Story = {
+export const MedValidering = meta.story({
   args: {
-    ...Default.args,
+    ...Default.input.args,
     validate: [value => (value ? undefined : 'Velg en verdi')],
   },
-};
+});

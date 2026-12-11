@@ -1,10 +1,10 @@
 import { RawIntlProvider } from 'react-intl';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
 import { createIntl } from '@navikt/ft-utils';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
 import { RefusjonsTidslinje } from './RefusjonsTidslinje';
 
@@ -99,7 +99,7 @@ const tilfeller: (Pick<RefusjonsperiodeDto, 'refusjonUtfall' | 'refusjonPrMnd' |
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: 'RefusjonsTidslinje',
   component: RefusjonsTidslinje,
   decorators: [
@@ -119,15 +119,11 @@ const meta = {
     formaterArbeidsgiverNavn: andel => andel.arbeidsgiverIdent,
     onSelectAndel: action('velg tilfelle'),
   },
-} satisfies Meta<typeof RefusjonsTidslinje>;
+});
 
-export default meta;
+export const AlleTilfeller = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const AlleTilfeller: Story = {};
-
-export const BlandetAndel: Story = {
+export const BlandetAndel = meta.story({
   args: {
     refusjonsandeler: [
       {
@@ -169,4 +165,4 @@ export const BlandetAndel: Story = {
       },
     },
   },
-};
+});

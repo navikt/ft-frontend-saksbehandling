@@ -1,16 +1,15 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './VedtakTilbakekrevingProsessIndex.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('VedtakTilbakekrevingProsessIndex', () => {
   it('skal fylle ut to obligatoriske felter for periode og så bekrefte', async () => {
     const lagre = vi.fn(() => Promise.resolve());
 
-    render(<Default submitCallback={lagre} />);
+    render(<Default.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Vedtak')).toBeInTheDocument();
     expect(screen.getByText(/01.10.2018/)).toBeInTheDocument();

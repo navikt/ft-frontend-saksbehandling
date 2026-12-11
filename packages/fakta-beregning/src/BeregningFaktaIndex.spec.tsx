@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
@@ -21,7 +20,7 @@ const {
   KanOverstyreBGUtenAvklaringsbehov,
   VurderingAvEtterlønnSluttpakkeAp5058,
   KombinasjonstestForFaktapanelAp5052Ap5058,
-} = composeStories(stories);
+} = stories;
 
 const finnOverstyrSubmitknapp = () => {
   const knapp = screen.getAllByRole('button', { name: 'Overstyr' }).find(k => k.getAttribute('type') === 'submit');
@@ -33,7 +32,7 @@ const finnOverstyrSubmitknapp = () => {
 
 describe('BeregningFaktaIndex', () => {
   it('skal kunne løse aksjonspunkt for Arbeid og full AAP', async () => {
-    render(<ArbeidOgAAPAp5052 />);
+    render(<ArbeidOgAAPAp5052.Component />);
     // TODO: Valider på at AAP ikkje skal kunne endres
     await userEvent.click(screen.getAllByRole('radio')[0]);
     await userEvent.type(screen.getAllByLabelText('Begrunnelse')[0], 'Test');
@@ -43,7 +42,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal vise feilmelding dersom ingen benyttede aktiviteter', async () => {
-    render(<ArbeidOgDagpengerAp5058 />);
+    render(<ArbeidOgDagpengerAp5058.Component />);
     await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
     await userEvent.click(screen.getAllByRole('radio')[1]);
     await userEvent.click(screen.getAllByRole('radio')[3]);
@@ -58,7 +57,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal beholde fokus i tom-datofeltet mens saksbehandler skriver en dato', async () => {
-    render(<ArbeidOgAAPAp5052 />);
+    render(<ArbeidOgAAPAp5052.Component />);
     await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
     const tomFeltAap = screen.getAllByDisplayValue('01.04.2020')[1];
     await userEvent.clear(tomFeltAap);
@@ -73,7 +72,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal vente med å flytte aktiviteten til en annen tabell til fokus forlater tabellene', async () => {
-    render(<ArbeidOgAAPAp5052 />);
+    render(<ArbeidOgAAPAp5052.Component />);
     await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
     const tomFeltAap = screen.getAllByDisplayValue('01.04.2020')[1];
     await userEvent.clear(tomFeltAap);
@@ -97,7 +96,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal vise skjæringstidspunktet for hver aktivitetsgruppe som overskrift på tabellen', async () => {
-    render(<ArbeidOgAAPAp5052 />);
+    render(<ArbeidOgAAPAp5052.Component />);
     await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
     expect(
       screen.getByRole('table', { name: 'Aktiviteter som gir skjæringstidspunkt 13.01.2020' }),
@@ -117,14 +116,14 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal vise aktivitetene i kombinasjonstesten', async () => {
-    render(<KombinasjonstestForFaktapanelAp5052Ap5058 />);
+    render(<KombinasjonstestForFaktapanelAp5052Ap5058.Component />);
     expect(
       await screen.findByRole('table', { name: 'Aktiviteter som gir skjæringstidspunkt 02.04.2020' }),
     ).toBeInTheDocument();
   });
 
   it('skal beholde feilmelding dersom man bytter tab', async () => {
-    render(<ArbeidOgDagpengerAp5058 />);
+    render(<ArbeidOgDagpengerAp5058.Component />);
     // Trykk på overstyrknapp før vi endrer sidan vi ikkje har aksjonspunkt her
     await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
     await userEvent.click(screen.getAllByRole('radio')[1]);
@@ -161,23 +160,23 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal ikke vise panel for å avklare aktiviterer dersom ikke overstyrer og ingen aksjonspunkt', () => {
-    render(<VurderingAvBesteberegningMedDagpengerIOpptjeningsperiodenAp5058 />);
+    render(<VurderingAvBesteberegningMedDagpengerIOpptjeningsperiodenAp5058.Component />);
     expect(screen.queryByTestId('avklareAktiviteterHeading')).not.toBeInTheDocument();
   });
 
   it('skal vise read only dersom ikke overstyrer men har overstyringsaksjonspunkt', () => {
-    render(<VisningAvOverstyrtAvklarAktiviteterUtenOverstyringsrettighet />);
+    render(<VisningAvOverstyrtAvklarAktiviteterUtenOverstyringsrettighet.Component />);
     expect(screen.getAllByTestId('overstyringsknapp')[0]).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getAllByRole('radiogroup')[0]).toHaveAttribute('aria-readonly', 'true');
   });
 
   it('skal ikke vise redigertikon dersom arbeid og AAP med utført aksjonspunkt', () => {
-    render(<ArbeidOgAAPMedUtførtAksjonspunktAp5052Ap5058 />);
+    render(<ArbeidOgAAPMedUtførtAksjonspunktAp5052Ap5058.Component />);
     expect(screen.queryByTestId('editedIcon')).not.toBeInTheDocument();
   });
 
   it('skal ikke få sende inn vurder fakta uten å ha fylt ut felter', async () => {
-    render(<ArbeidOgDagpengerAp5058EnPeriode />);
+    render(<ArbeidOgDagpengerAp5058EnPeriode.Component />);
     const radioJa = screen.getByLabelText('Ja');
     await userEvent.click(radioJa);
     expect(screen.getByLabelText('Fastsett månedsinntekt for BEDRIFT AS (910909088)')).toBeInTheDocument();
@@ -188,7 +187,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal måtte overstyre inntekt for minst én aktivitet', async () => {
-    render(<ArbeidOgDagpengerAp5058EnPeriode />);
+    render(<ArbeidOgDagpengerAp5058EnPeriode.Component />);
     const secondOverstyrknapp = screen.getAllByTestId('overstyringsknapp')[1];
     await userEvent.click(secondOverstyrknapp);
     expect(screen.getByLabelText('Fastsett månedsinntekt for BEDRIFT AS (910909088)')).toBeInTheDocument();
@@ -199,7 +198,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne fastsette inntekt for kun ytelse', async () => {
     const lagre = vi.fn();
-    render(<FastsettingAvBeregningsgrunnlagForKunYtelseAp5058 submitCallback={lagre} />);
+    render(<FastsettingAvBeregningsgrunnlagForKunYtelseAp5058.Component submitCallback={lagre} />);
     await userEvent.type(screen.getByLabelText('Fastsett månedsinntekt for ytelse 1'), '1234');
     await userEvent.selectOptions(screen.getByLabelText('Inntektskategori for ytelse 1'), 'Arbeidstaker');
     expect(screen.getAllByRole<HTMLOptionElement>('option', { name: 'Arbeidstaker' })[0].selected).toBe(true);
@@ -256,7 +255,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal håndtere vurdering av besteberegning med dagpenger i opptjeningsperioden', async () => {
-    render(<VurderingAvBesteberegningMedDagpengerIOpptjeningsperiodenAp5058 />);
+    render(<VurderingAvBesteberegningMedDagpengerIOpptjeningsperiodenAp5058.Component />);
     expect(screen.queryByTestId('overstyringsknapp')).not.toBeInTheDocument();
     expect(screen.queryByText('Dagpenger')).not.toBeInTheDocument();
     expect(screen.queryByText('Aktiviteter i beregningsgrunnlaget')).not.toBeInTheDocument();
@@ -275,7 +274,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal håndtere at aktiviteter i beregning er overstyrt og SB ikke er overstyrer', () => {
-    render(<VisningAvOverstyrtAvklarAktiviteterUtenOverstyringsrettighet />);
+    render(<VisningAvOverstyrtAvklarAktiviteterUtenOverstyringsrettighet.Component />);
     expect(screen.queryByTestId('overstyringsknapp')).toHaveAttribute('aria-disabled', 'true');
     const radioGruppe = screen.getAllByRole('radiogroup');
     expect(radioGruppe[0]).toHaveAttribute('aria-readonly', 'true');
@@ -284,7 +283,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne fastsette inntekt for arbeidstaker og frilanser i samme organisasjon', async () => {
     const lagre = vi.fn();
-    render(<FrilansOgArbeidstakerISammeOrganisasjonAp5058 submitCallback={lagre} />);
+    render(<FrilansOgArbeidstakerISammeOrganisasjonAp5058.Component submitCallback={lagre} />);
     expect(screen.getByText('Søker er arbeidstaker og frilans i samme virksomhet.')).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -344,7 +343,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne vurdere om bruker mottar ytelse for frilansaktivitet', async () => {
     const lagre = vi.fn();
-    render(<VurderOmBrukerMottarYtelseForFrilansAp5058 submitCallback={lagre} />);
+    render(<VurderOmBrukerMottarYtelseForFrilansAp5058.Component submitCallback={lagre} />);
     expect(screen.getByText('Mottar søker ytelse for frilansaktivitet?')).toBeInTheDocument();
     expect(screen.getByLabelText('Ja (månedsinntekt må fastsettes)')).toBeInTheDocument();
     expect(screen.getByLabelText('Nei (bruker A-inntekt)')).toBeInTheDocument();
@@ -383,7 +382,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne vurdere om bruker mottar ytelse for frilansaktivitet og fastsette inntekt', async () => {
     const lagre = vi.fn();
-    render(<VurderOmBrukerMottarYtelseForFrilansAp5058 submitCallback={lagre} />);
+    render(<VurderOmBrukerMottarYtelseForFrilansAp5058.Component submitCallback={lagre} />);
     expect(screen.getByText('Mottar søker ytelse for frilansaktivitet?')).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText('Ja (månedsinntekt må fastsettes)'));
     expect(screen.getByText('Fastsett månedsinntekt for frilans')).toBeInTheDocument();
@@ -420,7 +419,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne sette at bruker har miliærtjeneste', async () => {
     const lagre = vi.fn();
-    render(<VurderingAvMilitærAp5058 submitCallback={lagre} />);
+    render(<VurderingAvMilitærAp5058.Component submitCallback={lagre} />);
     expect(
       screen.getByText('Har søker vært i militær- eller sivilforsvarstjeneste i opptjeningsperioden?'),
     ).toBeInTheDocument();
@@ -455,7 +454,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne sette at bruker ikke har miliærtjeneste', async () => {
     const lagre = vi.fn();
-    render(<VurderingAvMilitærAp5058 submitCallback={lagre} />);
+    render(<VurderingAvMilitærAp5058.Component submitCallback={lagre} />);
     expect(
       screen.getByText('Har søker vært i militær- eller sivilforsvarstjeneste i opptjeningsperioden?'),
     ).toBeInTheDocument();
@@ -492,7 +491,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne sette at arbeidsforhold er tidsbegrenset', async () => {
     const lagre = vi.fn();
-    render(<TidsbegrensetArbeidsforholdAp5058 submitCallback={lagre} />);
+    render(<TidsbegrensetArbeidsforholdAp5058.Component submitCallback={lagre} />);
     expect(
       screen.getByText(
         'Er arbeidsforholdet i Bedriften3 (12345671) med varighet 01.09.2019 - 01.01.2020 tidsbegrenset?',
@@ -532,7 +531,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne overstyre når det ikke finnes avklaringsbehov', async () => {
     const lagre = vi.fn();
-    render(<KanOverstyreBGUtenAvklaringsbehov submitCallback={lagre} />);
+    render(<KanOverstyreBGUtenAvklaringsbehov.Component submitCallback={lagre} />);
 
     expect(screen.getAllByText('45 167')).toHaveLength(2);
     expect(screen.queryByText('Har overstyrt')).not.toBeInTheDocument();
@@ -582,7 +581,7 @@ describe('BeregningFaktaIndex', () => {
 
   it('skal kunne vurdere etterlønn og sluttpakke', async () => {
     const lagre = vi.fn();
-    render(<VurderingAvEtterlønnSluttpakkeAp5058 submitCallback={lagre} />);
+    render(<VurderingAvEtterlønnSluttpakkeAp5058.Component submitCallback={lagre} />);
     expect(
       screen.getByText('Vurder om søker har etterlønn eller sluttvederlag i beregningsperioden'),
     ).toBeInTheDocument();
@@ -621,7 +620,7 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it('skal vise inntektsfelt for både mottatt ytelse og etterlønn', async () => {
-    render(<VurderOmBrukerMottarYtelseOgEtterlønnAp5058 />);
+    render(<VurderOmBrukerMottarYtelseOgEtterlønnAp5058.Component />);
 
     await userEvent.click(screen.getByLabelText('Ja'));
     await userEvent.click(screen.getByLabelText('Ja (månedsinntekt må fastsettes)'));

@@ -1,9 +1,9 @@
 import { HStack, TextField, VStack } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { AksjonspunktBoks } from './AksjonspunktBoks';
 
-const meta = {
+const meta = preview.meta({
   title: 'AksjonspunktBoks',
   component: AksjonspunktBoks,
   args: {
@@ -15,22 +15,18 @@ const meta = {
       </VStack>
     ),
   },
-} satisfies Meta<typeof AksjonspunktBoks>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const OpprettetAksjonspunkt: Story = {
+export const OpprettetAksjonspunkt = meta.story({
   args: {
     aksjonspunkt: {
       definisjon: '1234',
       status: 'OPPR',
     },
   },
-};
+});
 
-export const OpprettetAksjonspunktMedBeskrivelse: Story = {
+export const OpprettetAksjonspunktMedBeskrivelse = meta.story({
   args: {
     aksjonspunkt: {
       definisjon: '1234',
@@ -38,33 +34,33 @@ export const OpprettetAksjonspunktMedBeskrivelse: Story = {
     },
     beskrivelse: 'Dette er en beskrivelse av aksjonspunktet',
   },
-};
+});
 
-export const UtførtAksjonspunkt: Story = {
+export const UtførtAksjonspunkt = meta.story({
   args: {
     aksjonspunkt: {
       definisjon: '1234',
       status: 'UTFO',
     },
   },
-};
+});
 
-export const ReturnertAksjonspunkt: Story = {
+export const ReturnertAksjonspunkt = meta.story({
   args: {
     aksjonspunkt: {
       definisjon: '1234',
       status: 'OPPR',
     },
   },
-};
+});
 
-export const UtenAksjonspunkt: Story = {
+export const UtenAksjonspunkt = meta.story({
   args: {
     aksjonspunkt: undefined,
   },
-};
+});
 
-export const MedSidestillingIHStack: Story = {
+export const MedSidestillingIHStack = meta.story({
   args: {
     aksjonspunkt: undefined,
   },
@@ -78,4 +74,4 @@ export const MedSidestillingIHStack: Story = {
       </HStack>
     );
   },
-};
+});

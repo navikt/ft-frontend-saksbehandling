@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { alleKodeverk, getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import { arbeidsgiverOpplysningerPerId } from '../../../testdata/arbeidsgivere';
 import { arbeidstakerOgFrilansFP } from '../../../testdata/arbeidstakerOgFrilansFP';
 import { selvstendigNæringsdrivendeFPNyoppstartet } from '../../../testdata/selvstendigNæringsdrivendeFPNyoppstartet';
@@ -15,7 +14,7 @@ import '@navikt/ft-ui-komponenter/dist/style.css';
 
 const withIntl = getIntlDecorator(messages);
 
-const meta = {
+const meta = preview.meta({
   component: NæringFraSøknad,
   decorators: [withIntl],
   args: {
@@ -23,22 +22,18 @@ const meta = {
     kodeverkSamling: alleKodeverk as KodeverkForPanel,
     beregningsgrunnlag: selvstendigNæringsdrivendeFPVarigEndring.beregningsgrunnlagListe[0],
   },
-} satisfies Meta<typeof NæringFraSøknad>;
+});
 
-export default meta;
+export const VarigEndring = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const VarigEndring: Story = {};
-
-export const Nyoppstartet: Story = {
+export const Nyoppstartet = meta.story({
   args: {
     beregningsgrunnlag: selvstendigNæringsdrivendeFPNyoppstartet.beregningsgrunnlagListe[0],
   },
-};
+});
 
-export const UtenNæringsandel: Story = {
+export const UtenNæringsandel = meta.story({
   args: {
     beregningsgrunnlag: arbeidstakerOgFrilansFP.beregningsgrunnlagListe[0],
   },
-};
+});

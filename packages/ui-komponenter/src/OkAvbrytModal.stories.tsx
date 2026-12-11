@@ -1,21 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import { OkAvbrytModal } from './OkAvbrytModal';
 
-const meta = {
+const meta = preview.meta({
   component: OkAvbrytModal,
-} satisfies Meta<typeof OkAvbrytModal>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     text: 'Dette er ein test',
     showModal: true,
     submit: action('submit'),
     cancel: action('cancel'),
   },
-};
+});

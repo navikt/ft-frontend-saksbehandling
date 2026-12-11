@@ -1,15 +1,14 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { ForeldelseFormData } from './components/ForeldelseForm';
 import * as stories from './ForeldelseProsessIndex.stories';
 
-const { Default, UtenAksjonspunkt } = composeStories(stories);
+const { Default, UtenAksjonspunkt } = stories;
 
 describe('ForeldelseProsessIndex', () => {
   it('zoomer og navigerer tidslinjen uten å endre valgt foreldelsesperiode', async () => {
-    render(<Default />);
+    render(<Default.Component />);
 
     const forrige = screen.getByRole('button', { name: 'Scroll til venstre' });
     const neste = screen.getByRole('button', { name: 'Scroll til høyre' });
@@ -36,7 +35,7 @@ describe('ForeldelseProsessIndex', () => {
 
   it('skal vurdere to perioder og så bekrefte', async () => {
     const lagre = vi.fn(() => Promise.resolve());
-    render(<Default submitCallback={lagre} />);
+    render(<Default.Component submitCallback={lagre} />);
 
     expect(
       await screen.findByText(/kan være foreldet. Del opp perioden ved behov og fastsett foreldelse/),
@@ -123,7 +122,7 @@ describe('ForeldelseProsessIndex', () => {
   it('skal splitte en periode i to og så bekrefte', async () => {
     const lagre = vi.fn(() => Promise.resolve());
 
-    render(<Default submitCallback={lagre} />);
+    render(<Default.Component submitCallback={lagre} />);
 
     expect(
       await screen.findByText(/kan være foreldet. Del opp perioden ved behov og fastsett foreldelse/),
@@ -238,7 +237,7 @@ describe('ForeldelseProsessIndex', () => {
   });
 
   it('skal vise panel uten aksjonspunkt', async () => {
-    render(<UtenAksjonspunkt />);
+    render(<UtenAksjonspunkt.Component />);
     expect(await screen.findByText('Foreldelsesloven §§ 2 og 3')).toBeInTheDocument();
     expect(screen.getByText('Automatisk vurdert')).toBeInTheDocument();
   });
@@ -250,7 +249,7 @@ describe('ForeldelseProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
 
@@ -266,7 +265,7 @@ describe('ForeldelseProsessIndex', () => {
       verdier: expect.objectContaining({ begrunnelse: 'Ikke bekreftet ennå' }),
     });
 
-    render(<Default submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    render(<Default.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
     expect(screen.getByLabelText('Vurdering')).toHaveValue('Ikke bekreftet ennå');
@@ -281,13 +280,15 @@ describe('ForeldelseProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const førsteVisning = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const førsteVisning = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Vurdering'), 'Ikke bekreftet ennå');
     førsteVisning.unmount();
 
-    const andreVisning = render(<Default submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    const andreVisning = render(
+      <Default.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />,
+    );
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
     andreVisning.unmount();
 
@@ -296,7 +297,7 @@ describe('ForeldelseProsessIndex', () => {
       verdier: expect.objectContaining({ begrunnelse: 'Ikke bekreftet ennå' }),
     });
 
-    render(<Default submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    render(<Default.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
     expect(screen.getByLabelText('Vurdering')).toHaveValue('Ikke bekreftet ennå');
   });
@@ -308,7 +309,7 @@ describe('ForeldelseProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
 
@@ -334,7 +335,7 @@ describe('ForeldelseProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
 
@@ -349,7 +350,7 @@ describe('ForeldelseProsessIndex', () => {
     expect(lagretFormData?.valgtPeriodeKey).toBe('2019-02-01_2019-02-28');
     expect(lagretFormData?.kladd?.periodeKey).toBe('2019-02-01_2019-02-28');
 
-    render(<Default submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
+    render(<Default.Component submitCallback={lagre} formData={lagretFormData} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.02.2019 - 28.02.2019')).toBeInTheDocument();
     expect(screen.getByLabelText('Vurdering')).toHaveValue(
@@ -364,7 +365,7 @@ describe('ForeldelseProsessIndex', () => {
       lagretFormData = data;
     });
 
-    const { unmount } = render(<Default submitCallback={lagre} setFormData={setFormData} />);
+    const { unmount } = render(<Default.Component submitCallback={lagre} setFormData={setFormData} />);
 
     expect(await screen.findByText('01.03.2019 - 31.03.2019')).toBeInTheDocument();
 

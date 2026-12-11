@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import dayjs from 'dayjs';
 import { action } from 'storybook/actions';
 
@@ -18,6 +17,7 @@ import type {
 } from '@navikt/ft-types';
 import { ISO_DATE_FORMAT, TIDENES_ENDE } from '@navikt/ft-utils';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { arbeidsgiverOpplysningerPerId } from '../../testdata/arbeidsgivere';
 import {
   lagArbeidInntekt,
@@ -444,7 +444,7 @@ const lagBG = (
   inntektsgrunnlag,
 });
 
-const meta = {
+const meta = preview.meta({
   component: BeregningProsessIndex,
   args: {
     submitCallback: action('submit') as (data: BeregningAksjonspunktSubmitType[]) => Promise<void>,
@@ -453,13 +453,9 @@ const meta = {
     arbeidsgiverOpplysningerPerId,
     setFormData: () => undefined,
   },
-} satisfies Meta<typeof BeregningProsessIndex>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AvvikMedSammenligningsgraf5038: Story = {
+export const AvvikMedSammenligningsgraf5038 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -484,9 +480,9 @@ export const AvvikMedSammenligningsgraf5038: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const ArbeidstakerMedAvvikAp5038: Story = {
+export const ArbeidstakerMedAvvikAp5038 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -511,9 +507,9 @@ export const ArbeidstakerMedAvvikAp5038: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagAp5038: Story = {
+export const ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagAp5038 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -559,9 +555,9 @@ export const ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagAp5038: Story = {
       ],
     },
   },
-};
+});
 
-export const ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038: Story = {
+export const ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp5038 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -606,9 +602,9 @@ export const ArbeidstakerMedAvvikOgFlereBeregningsgrunnlagKunEnTilVurderingAp503
       ],
     },
   },
-};
+});
 
-export const ArbeidstakerFrilansMedAvvikAp5038: Story = {
+export const ArbeidstakerFrilansMedAvvikAp5038 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -625,9 +621,9 @@ export const ArbeidstakerFrilansMedAvvikAp5038: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const SelvstendigNæringsdrivendeMedAksjonspunktAp5039: Story = {
+export const SelvstendigNæringsdrivendeMedAksjonspunktAp5039 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -641,9 +637,9 @@ export const SelvstendigNæringsdrivendeMedAksjonspunktAp5039: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const MidlertidigInaktivOgATFLSNMedAksjonspunktAp5054Og5038Og5039: Story = {
+export const MidlertidigInaktivOgATFLSNMedAksjonspunktAp5054Og5038Og5039 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -720,9 +716,9 @@ export const MidlertidigInaktivOgATFLSNMedAksjonspunktAp5054Og5038Og5039: Story 
       ],
     },
   },
-};
+});
 
-export const MidlertidigInaktivMedAksjonspunktAp5054: Story = {
+export const MidlertidigInaktivMedAksjonspunktAp5054 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -736,9 +732,9 @@ export const MidlertidigInaktivMedAksjonspunktAp5054: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const MangeTidsbegrensetArbeidsforholdMedAvvikAp5047: Story = {
+export const MangeTidsbegrensetArbeidsforholdMedAvvikAp5047 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -790,9 +786,9 @@ export const MangeTidsbegrensetArbeidsforholdMedAvvikAp5047: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const MangeTidsbegrensetArbeidsforholdMedAvvikFastsattAp5047: Story = {
+export const MangeTidsbegrensetArbeidsforholdMedAvvikFastsattAp5047 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -849,9 +845,9 @@ export const MangeTidsbegrensetArbeidsforholdMedAvvikFastsattAp5047: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.OPPFYLT),
   },
-};
+});
 
-export const TidsbegrensetArbeidsforholdMedAvvikAp5047: Story = {
+export const TidsbegrensetArbeidsforholdMedAvvikAp5047 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -877,9 +873,9 @@ export const TidsbegrensetArbeidsforholdMedAvvikAp5047: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const ArbeidstakerFrilanserOgSelvstendigNæringsdrivendeAp5039: Story = {
+export const ArbeidstakerFrilanserOgSelvstendigNæringsdrivendeAp5039 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -897,9 +893,9 @@ export const ArbeidstakerFrilanserOgSelvstendigNæringsdrivendeAp5039: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const GraderingPåBeregningsgrunnlagUtenPenger: Story = {
+export const GraderingPåBeregningsgrunnlagUtenPenger = meta.story({
   args: {
     isReadOnly: true,
     beregningsgrunnlagListe: [
@@ -920,9 +916,9 @@ export const GraderingPåBeregningsgrunnlagUtenPenger: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.OPPFYLT),
   },
-};
+});
 
-export const ArbeidstakerMedAksjonspunktBehandlet: Story = {
+export const ArbeidstakerMedAksjonspunktBehandlet = meta.story({
   args: {
     isReadOnly: true,
     beregningsgrunnlagListe: [
@@ -936,9 +932,9 @@ export const ArbeidstakerMedAksjonspunktBehandlet: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.OPPFYLT),
   },
-};
+});
 
-export const FrilansMedAvvikAp5038: Story = {
+export const FrilansMedAvvikAp5038 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -952,9 +948,9 @@ export const FrilansMedAvvikAp5038: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const SelvstendigNæringsdrivendeNyoppstartetAksjonspunktAp5039: Story = {
+export const SelvstendigNæringsdrivendeNyoppstartetAksjonspunktAp5039 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -968,9 +964,9 @@ export const SelvstendigNæringsdrivendeNyoppstartetAksjonspunktAp5039: Story = 
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const SelvstendigNæringsdrivendNyIArbeidslivetAp5049: Story = {
+export const SelvstendigNæringsdrivendNyIArbeidslivetAp5049 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -984,9 +980,9 @@ export const SelvstendigNæringsdrivendNyIArbeidslivetAp5049: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const ArbeidstakerOgAAPMedAksjonspunktAp5038: Story = {
+export const ArbeidstakerOgAAPMedAksjonspunktAp5038 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -1005,9 +1001,9 @@ export const ArbeidstakerOgAAPMedAksjonspunktAp5038: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const FrilansDagpengerOgSelvstendigNæringsdrivendeAp5039: Story = {
+export const FrilansDagpengerOgSelvstendigNæringsdrivendeAp5039 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -1027,9 +1023,9 @@ export const FrilansDagpengerOgSelvstendigNæringsdrivendeAp5039: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});
 
-export const AvvikNæringEtterLøstAvvikArbeid5038Og5039: Story = {
+export const AvvikNæringEtterLøstAvvikArbeid5038Og5039 = meta.story({
   args: {
     isReadOnly: false,
     beregningsgrunnlagListe: [
@@ -1096,4 +1092,4 @@ export const AvvikNæringEtterLøstAvvikArbeid5038Og5039: Story = {
     ],
     beregningsgrunnlagsvilkår: vilkarMedUtfall(VilkårUtfallType.IKKE_VURDERT),
   },
-};
+});

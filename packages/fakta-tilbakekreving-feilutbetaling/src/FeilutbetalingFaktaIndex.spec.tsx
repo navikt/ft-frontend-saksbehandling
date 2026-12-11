@@ -1,16 +1,15 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './FeilutbetalingFaktaIndex.stories';
 
-const { TrePerioder } = composeStories(stories);
+const { TrePerioder } = stories;
 
 describe('FeilutbetalingFaktaIndex', () => {
   it('skal legge til hendelse og hendelse-undertype for alle perioder og så lagre', async () => {
     const lagre = vi.fn();
 
-    render(<TrePerioder submitCallback={lagre} />);
+    render(<TrePerioder.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Kontroller at korrekt hendelse er satt')).toBeInTheDocument();
     expect(screen.getByText('01.01.2019 - 02.01.2019')).toBeInTheDocument();
@@ -71,7 +70,7 @@ describe('FeilutbetalingFaktaIndex', () => {
   it('skal behandle alle perioder samlet', async () => {
     const lagre = vi.fn();
 
-    render(<TrePerioder submitCallback={lagre} />);
+    render(<TrePerioder.Component submitCallback={lagre} />);
 
     expect(await screen.findByText('Kontroller at korrekt hendelse er satt')).toBeInTheDocument();
     expect(screen.getByText('01.01.2019 - 02.01.2019')).toBeInTheDocument();

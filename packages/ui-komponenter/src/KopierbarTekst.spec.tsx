@@ -1,11 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as stories from './KopierbarTekst.stories';
 
-const { MedUlikVisningFraKopierbarTekst, MedLikVisningSomKopierbarTekst } = composeStories(stories);
+const { MedUlikVisningFraKopierbarTekst, MedLikVisningSomKopierbarTekst } = stories;
 
 describe('KopierbarTekst', () => {
   beforeEach(() => {
@@ -22,7 +21,7 @@ describe('KopierbarTekst', () => {
   });
 
   it('kopierer tekst ved klikk', async () => {
-    render(<MedUlikVisningFraKopierbarTekst />);
+    render(<MedUlikVisningFraKopierbarTekst.Component />);
 
     const element = screen.getByText('Når du klikker på denne teksten blir en tekst kopiert til utklippstavlen');
     fireEvent.click(element);
@@ -35,7 +34,7 @@ describe('KopierbarTekst', () => {
   it('viser tooltip ved hover og "Kopiert!" etter klikk', async () => {
     const tekst = 'Denne teksten kopieres når du klikker på den';
 
-    render(<MedLikVisningSomKopierbarTekst />);
+    render(<MedLikVisningSomKopierbarTekst.Component />);
     expect(screen.queryByText('Klikk for å kopiere')).not.toBeInTheDocument();
     expect(screen.queryByText('Kopiert!')).not.toBeInTheDocument();
 
@@ -58,7 +57,7 @@ describe('KopierbarTekst', () => {
   });
 
   it('kan fokuseres med tab', async () => {
-    render(<MedLikVisningSomKopierbarTekst />);
+    render(<MedLikVisningSomKopierbarTekst.Component />);
 
     expect(screen.getByRole('button')).not.toHaveFocus();
 
@@ -68,7 +67,7 @@ describe('KopierbarTekst', () => {
   });
 
   it('kopierer tekst ved Enter', async () => {
-    render(<MedLikVisningSomKopierbarTekst />);
+    render(<MedLikVisningSomKopierbarTekst.Component />);
 
     act(() => {
       screen.getByRole('button').focus();
@@ -86,7 +85,7 @@ describe('KopierbarTekst', () => {
   });
 
   it('kopierer tekst ved mellomrom', async () => {
-    render(<MedLikVisningSomKopierbarTekst />);
+    render(<MedLikVisningSomKopierbarTekst.Component />);
 
     act(() => {
       screen.getByRole('button').focus();
@@ -104,7 +103,7 @@ describe('KopierbarTekst', () => {
   });
 
   it('kopierer tekst ved tab og Enter', async () => {
-    render(<MedUlikVisningFraKopierbarTekst />);
+    render(<MedUlikVisningFraKopierbarTekst.Component />);
 
     await userEvent.tab();
 
@@ -122,13 +121,13 @@ describe('KopierbarTekst', () => {
   });
 
   it('har den synlige teksten som tilgjengelig navn', () => {
-    render(<MedLikVisningSomKopierbarTekst />);
+    render(<MedLikVisningSomKopierbarTekst.Component />);
 
     expect(screen.getByRole('button')).toHaveAccessibleName('Denne teksten kopieres når du klikker på den');
   });
 
   it('bruker synlig tekst (children) som tilgjengelig navn', () => {
-    render(<MedUlikVisningFraKopierbarTekst />);
+    render(<MedUlikVisningFraKopierbarTekst.Component />);
 
     expect(screen.getByRole('button')).toHaveAccessibleName(
       'Når du klikker på denne teksten blir en tekst kopiert til utklippstavlen',

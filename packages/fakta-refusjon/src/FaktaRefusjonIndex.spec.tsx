@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -7,14 +6,14 @@ import type { FaktaRefusjonIndexProps } from './FaktaRefusjonIndex';
 import * as stories from './FaktaRefusjonIndex.stories';
 
 const { Førstegangsoverstyring, TidligereOverstyring, TilkommetArbeidsforhold, FristAvslått, IngenRefusjonsandeler } =
-  composeStories(stories);
+  stories;
 
 const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('FaktaRefusjonIndex', () => {
   it('viser tilkommet-merknad bare for den nye andelen og hele lange arbeidsgivernavn', async () => {
-    render(<TilkommetArbeidsforhold />);
+    render(<TilkommetArbeidsforhold.Component />);
 
     expect(within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ })).getByText('Tilkommet')).toBeVisible();
     expect(
@@ -31,7 +30,7 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('viser fordelingsgrunnlagets fristavslag og innvilgede periode, og holder avslaget låst under overstyring', async () => {
-    render(<FristAvslått />);
+    render(<FristAvslått.Component />);
     const perioder = getTidslinjePerioder();
     expect(perioder).toHaveLength(2);
     expect(perioder[0]).toHaveAttribute('data-color', 'danger');
@@ -62,7 +61,7 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('beholder overskriften og viser tomtilstand uten tabell eller overstyring når det ikke finnes andeler', () => {
-    render(<IngenRefusjonsandeler />);
+    render(<IngenRefusjonsandeler.Component />);
 
     expect(screen.getByRole('heading', { level: 2, name: 'Refusjonskrav' })).toBeVisible();
     expect(screen.getAllByRole('heading')).toHaveLength(1);
@@ -76,7 +75,7 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('viser én innsendt-dato fra dokumentet per andel, uavhengig av periodene', async () => {
-    render(<Førstegangsoverstyring />);
+    render(<Førstegangsoverstyring.Component />);
 
     const tabell = within(await screen.findByRole('table'));
     expect(tabell.getAllByRole('columnheader').map(kolonne => kolonne.textContent)).toEqual([
@@ -100,7 +99,7 @@ describe('FaktaRefusjonIndex', () => {
 
   it('viser ingen innsendt-dato når dokumentet mangler tidspunkt', async () => {
     render(
-      <Førstegangsoverstyring
+      <Førstegangsoverstyring.Component
         dokumenter={[{ journalpostId: '123456789', dokumentId: '111111111', tittel: 'Inntektsmelding' }]}
       />,
     );
@@ -115,7 +114,7 @@ describe('FaktaRefusjonIndex', () => {
   it.each([undefined, ''])('lar inntektsmeldingen åpnes når dokumentet mangler tittel: %s', async tittel => {
     const åpneDokument = vi.fn<FaktaRefusjonIndexProps['åpneDokument']>();
     render(
-      <Førstegangsoverstyring
+      <Førstegangsoverstyring.Component
         dokumenter={[{ journalpostId: '123456789', dokumentId: '111111111', tittel }]}
         åpneDokument={åpneDokument}
       />,
@@ -131,7 +130,7 @@ describe('FaktaRefusjonIndex', () => {
     { index: 0, periode: '01.01.2025 - 31.03.2025', beløp: /42\s000/ },
     { index: 1, periode: '01.04.2025 -', beløp: /37\s500/ },
   ])('viser datoer og månedsbeløp ved hover på tidslinjeperiode $index', async ({ index, periode, beløp }) => {
-    render(<Førstegangsoverstyring />);
+    render(<Førstegangsoverstyring.Component />);
     await userEvent.hover(getTidslinjePerioder()[index]);
 
     const tooltip = within(await screen.findByRole('dialog', {}, { timeout: 2000 }));
@@ -143,7 +142,7 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('viser standardpanelet uten overstyringsrolle eller tidligere overstyring', async () => {
-    render(<Førstegangsoverstyring erOverstyrer={false} />);
+    render(<Førstegangsoverstyring.Component erOverstyrer={false} />);
 
     expect(await screen.findByRole('heading', { name: 'Refusjonskrav' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overstyr' })).not.toBeInTheDocument();
@@ -153,7 +152,7 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('åpner alle rader ved aktivering og lar dem lukkes enkeltvis', async () => {
-    render(<Førstegangsoverstyring />);
+    render(<Førstegangsoverstyring.Component />);
 
     expect(screen.getByRole('heading', { level: 2, name: 'Refusjonskrav' })).toBeInTheDocument();
     expect(screen.queryByText('Vurder refusjonskrav uten registrert utfall')).not.toBeInTheDocument();
@@ -195,7 +194,7 @@ describe('FaktaRefusjonIndex', () => {
   });
 
   it('lar førstegangsoverstyring aktiveres, avbrytes og aktiveres på nytt', async () => {
-    render(<Førstegangsoverstyring />);
+    render(<Førstegangsoverstyring.Component />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     expect(screen.getByRole('button', { name: 'Avbryt overstyring' })).toBeVisible();
@@ -220,11 +219,11 @@ describe('FaktaRefusjonIndex', () => {
   it('sender førstegangsoverstyring uten aksjonspunkt og mottar utført aksjonspunkt etterpå', async () => {
     const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
     const props = {
-      ...stories.default.args,
-      ...stories.Førstegangsoverstyring.args,
+      ...stories.Førstegangsoverstyring.meta.input.args,
+      ...stories.Førstegangsoverstyring.input.args,
       submitCallback,
-    } satisfies FaktaRefusjonIndexProps;
-    const { rerender } = render(<Førstegangsoverstyring {...props} />);
+    };
+    const { rerender } = render(<Førstegangsoverstyring.Component {...props} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     expect(screen.getByRole('button', { name: 'Avbryt overstyring' })).toBeInTheDocument();
@@ -256,7 +255,7 @@ describe('FaktaRefusjonIndex', () => {
     );
 
     rerender(
-      <Førstegangsoverstyring
+      <Førstegangsoverstyring.Component
         {...props}
         aksjonspunkt={[{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Første overstyring' }]}
       />,
@@ -278,11 +277,11 @@ describe('FaktaRefusjonIndex', () => {
   it('viser oppdatert refusjonsgrunnlag når panelet åpnes på nytt etter innsending', async () => {
     const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
     const props = {
-      ...stories.default.args,
-      ...stories.Førstegangsoverstyring.args,
+      ...stories.Førstegangsoverstyring.meta.input.args,
+      ...stories.Førstegangsoverstyring.input.args,
       submitCallback,
-    } satisfies FaktaRefusjonIndexProps;
-    const { unmount } = render(<Førstegangsoverstyring {...props} />);
+    };
+    const { unmount } = render(<Førstegangsoverstyring.Component {...props} />);
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     const beløp = within(
       getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'),
@@ -298,7 +297,7 @@ describe('FaktaRefusjonIndex', () => {
 
     unmount();
     render(
-      <TidligereOverstyring
+      <TidligereOverstyring.Component
         {...props}
         aksjonspunkt={[{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Vurdert av backend' }]}
         refusjonsandeler={props.refusjonsandeler.map((andel, index) =>
@@ -356,7 +355,7 @@ describe('FaktaRefusjonIndex', () => {
     'åpner riktig inntektsmelding med mus og tastatur uten redigeringstilgang: $readOnly / $erOverstyrer',
     async props => {
       const åpneDokument = vi.fn<FaktaRefusjonIndexProps['åpneDokument']>();
-      render(<TidligereOverstyring {...props} åpneDokument={åpneDokument} />);
+      render(<TidligereOverstyring.Component {...props} åpneDokument={åpneDokument} />);
 
       const brunostRad = screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
       const ostehøvelRad = screen.getByRole('row', { name: /Ostehøvel Outlet AS/ });
@@ -394,7 +393,7 @@ describe('FaktaRefusjonIndex', () => {
   it('sender ikke inn overstyringen når saksbehandler åpner en inntektsmelding', async () => {
     const åpneDokument = vi.fn<FaktaRefusjonIndexProps['åpneDokument']>();
     const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
-    render(<Førstegangsoverstyring åpneDokument={åpneDokument} submitCallback={submitCallback} />);
+    render(<Førstegangsoverstyring.Component åpneDokument={åpneDokument} submitCallback={submitCallback} />);
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Overstyrt');
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled();
@@ -419,7 +418,7 @@ describe('FaktaRefusjonIndex', () => {
     'viser ingen dokumentknapp uten samsvarende journalpost: $dokumenter',
     async ({ dokumenter }) => {
       const åpneDokument = vi.fn<FaktaRefusjonIndexProps['åpneDokument']>();
-      render(<Førstegangsoverstyring dokumenter={dokumenter} åpneDokument={åpneDokument} />);
+      render(<Førstegangsoverstyring.Component dokumenter={dokumenter} åpneDokument={åpneDokument} />);
 
       expect(
         await screen.findByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),

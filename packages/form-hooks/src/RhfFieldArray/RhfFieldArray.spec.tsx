@@ -1,15 +1,14 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect } from 'vitest';
 
 import * as stories from './RhfFieldArray.stories';
 
-const { Default, MedAnnenType } = composeStories(stories);
+const { Default, MedAnnenType } = stories;
 
 describe('RhfFieldArray', () => {
   it('skal fokusere første datofelt når en periode legges til', async () => {
-    render(<Default />);
+    render(<Default.Component />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Legg til periode' }));
     expect(screen.getAllByRole('textbox', { name: 'Fra og med' })[1]).toHaveFocus();
@@ -19,7 +18,7 @@ describe('RhfFieldArray', () => {
   });
 
   it('skal rendre field array', async () => {
-    render(<MedAnnenType />);
+    render(<MedAnnenType.Component />);
 
     expect(screen.getByText('Personer')).toBeInTheDocument();
     expect(screen.getByText('Submit')).toBeInTheDocument();
@@ -42,7 +41,7 @@ describe('RhfFieldArray', () => {
   });
 
   it('legg til rad', async () => {
-    render(<MedAnnenType />);
+    render(<MedAnnenType.Component />);
 
     await userEvent.click(screen.getByText('Legg til person'));
 
@@ -66,7 +65,7 @@ describe('RhfFieldArray', () => {
   });
 
   it('fjern rad', async () => {
-    render(<MedAnnenType />);
+    render(<MedAnnenType.Component />);
 
     expect(screen.getAllByLabelText(/Fornavn/i)).toHaveLength(2);
     await userEvent.click(screen.getByRole('button', { name: 'Fjern element' }));
@@ -74,7 +73,7 @@ describe('RhfFieldArray', () => {
   });
 
   it('skal rendre read only visning', async () => {
-    render(<MedAnnenType readOnly={true} />);
+    render(<MedAnnenType.Component readOnly={true} />);
 
     expect(screen.getAllByText('Fornavn')).toHaveLength(2);
     expect(screen.queryByText('Legg til person')).not.toBeInTheDocument();

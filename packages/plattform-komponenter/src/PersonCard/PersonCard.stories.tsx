@@ -1,12 +1,12 @@
 import { HStack, Tag } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { EmptyPersonCard } from './EmptyPersonCard';
 import { PersonCard } from './PersonCard';
 
 import '@navikt/ft-ui-komponenter/dist/style.css';
 
-const meta = {
+const meta = preview.meta({
   component: PersonCard,
   args: {
     name: 'Ekstremt Langt Navn Navnesen For Å Teste Hva Som Skjer Med Brytningen',
@@ -14,13 +14,9 @@ const meta = {
     gender: 'K',
     url: '#',
   },
-} satisfies Meta<typeof PersonCard>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const MedMenyOgAlder: Story = {
+export const MedMenyOgAlder = meta.story({
   args: {
     isActive: true,
     showPersonAge: true,
@@ -30,9 +26,9 @@ export const MedMenyOgAlder: Story = {
       </div>
     ),
   },
-};
+});
 
-export const FlereVedSiden: Story = {
+export const FlereVedSiden = meta.story({
   render: () => (
     <HStack wrap={false}>
       <PersonCard
@@ -45,21 +41,21 @@ export const FlereVedSiden: Story = {
       <PersonCard name="Voksen Mann" gender="M" fodselsnummer="12345612345" url="#" />
     </HStack>
   ),
-};
+});
 
-export const VoksenKvinne: Story = {
+export const VoksenKvinne = meta.story({
   args: { name: 'Voksen Kvinne', gender: 'K', fodselsnummer: '12345612345' },
-};
+});
 
-export const VoksenMann: Story = {
+export const VoksenMann = meta.story({
   args: { name: 'Voksen Mann', gender: 'M', fodselsnummer: '12345612345' },
-};
+});
 
-export const NøytralVoksen: Story = {
+export const NøytralVoksen = meta.story({
   args: { name: 'Nøytral Voksen', gender: '-', fodselsnummer: '12345612345' },
-};
+});
 
-export const Barn: Story = {
+export const Barn = meta.story({
   args: {
     name: 'Barn Barnesen',
     gender: '-',
@@ -68,9 +64,9 @@ export const Barn: Story = {
     fodselsnummer: '1',
     url: undefined,
   },
-};
+});
 
-export const MedLabel: Story = {
+export const MedLabel = meta.story({
   args: {
     name: 'Pest Tersonsen',
     gender: 'K',
@@ -82,8 +78,8 @@ export const MedLabel: Story = {
       </Tag>
     ),
   },
-};
+});
 
-export const Tom: Story = {
+export const Tom = meta.story({
   render: () => <EmptyPersonCard namePlaceholder="Ukjent navn, mangler norsk id-nr" />,
-};
+});

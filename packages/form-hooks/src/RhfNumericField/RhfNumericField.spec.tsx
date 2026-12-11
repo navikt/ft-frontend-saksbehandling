@@ -1,11 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, vi } from 'vitest';
 
 import * as stories from './RhfNumericField.stories';
 
-export const { Default, MedVerdi, ReadOnly, MedValidering } = composeStories(stories);
+export const { Default, MedVerdi, ReadOnly, MedValidering } = stories;
 
 describe('RhfNumericField', () => {
   it('skal begrense til to desimaler og sende verdien som tekst med punktum', async () => {
@@ -25,7 +24,7 @@ describe('RhfNumericField', () => {
 
   it('skal kalle onChange med gjeldende verdi når første tegn er ugyldig', async () => {
     const onChange = vi.fn<(verdi: string | number | null | undefined) => void>();
-    await Default.run({ args: { ...Default.args, onChange } });
+    await Default.run({ args: { ...Default.composed.args, onChange } });
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Label' }), 'a');
 
@@ -53,7 +52,7 @@ describe('RhfNumericField', () => {
   ])('skal sende %s som tallet %s når returnAsNumber er satt', async (inputValue, expectedValue) => {
     const onSubmit = vi.fn();
     await Default.run({
-      args: { ...Default.args, returnAsNumber: true },
+      args: { ...Default.composed.args, returnAsNumber: true },
       parameters: { onSubmit },
     });
 
@@ -66,8 +65,8 @@ describe('RhfNumericField', () => {
   it.each([false, true])('skal sende null ved sletting når returnAsNumber er %s', async returnAsNumber => {
     const onSubmit = vi.fn();
     await MedVerdi.run({
-      args: { ...MedVerdi.args, returnAsNumber },
-      parameters: { ...MedVerdi.parameters, onSubmit },
+      args: { ...MedVerdi.composed.args, returnAsNumber },
+      parameters: { ...MedVerdi.composed.parameters, onSubmit },
     });
 
     const input = screen.getByRole('textbox', { name: 'Label' });
@@ -84,7 +83,7 @@ describe('RhfNumericField', () => {
   ])('skal fullføre et avsluttende desimalkomma når returnAsNumber er %s', async (returnAsNumber, expectedValue) => {
     const onSubmit = vi.fn();
     await Default.run({
-      args: { ...Default.args, returnAsNumber },
+      args: { ...Default.composed.args, returnAsNumber },
       parameters: { onSubmit },
     });
 

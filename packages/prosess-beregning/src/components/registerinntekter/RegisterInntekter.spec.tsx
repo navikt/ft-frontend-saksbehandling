@@ -1,16 +1,15 @@
-import { composeStories } from '@storybook/react-vite';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getInstanceByDom } from 'echarts/core';
 
 import * as stories from './Registerinntekter.stories';
 
-const { VisningAvSammenligningsgrunnlag } = composeStories(stories);
+const { VisningAvSammenligningsgrunnlag } = stories;
 
 describe('RegisterInntekter', () => {
   it('skal åpne en større graf med større tekst og samme inntekter, og kunne åpne den igjen etter lukking', async () => {
     const user = userEvent.setup();
-    const { container } = render(<VisningAvSammenligningsgrunnlag />);
+    const { container } = render(<VisningAvSammenligningsgrunnlag.Component />);
     const vanligGraf = getChart(container);
     const vanligOption = vanligGraf.getOption();
     const vanligHøyde = vanligGraf.getDom().style.height;
@@ -44,7 +43,7 @@ describe('RegisterInntekter', () => {
 
   it('skal dele legendefiltrering mellom grafen og modalen og beholde valget etter lukking', async () => {
     const user = userEvent.setup();
-    const { container } = render(<VisningAvSammenligningsgrunnlag />);
+    const { container } = render(<VisningAvSammenligningsgrunnlag.Component />);
     const vanligGraf = getChart(container);
     const inntektskilde = (vanligGraf.getOption()['series'] as { name: string }[])[0].name;
     const filtrertOption = { legend: [{ selected: { [inntektskilde]: false } }] };
@@ -79,7 +78,7 @@ describe('RegisterInntekter', () => {
 
   it('skal beholde valget om å skjule § 8-28 når grafen åpnes i modal', async () => {
     const user = userEvent.setup();
-    const { container } = render(<VisningAvSammenligningsgrunnlag />);
+    const { container } = render(<VisningAvSammenligningsgrunnlag.Component />);
 
     await user.click(screen.getByRole('checkbox', { name: 'Vis § 8-28' }));
     expect(getChart(container).getOption()['series']).not.toEqual(
@@ -100,7 +99,7 @@ describe('RegisterInntekter', () => {
 
   it('skal åpne valgt tabell i modal og beholde visningsvalg og paragrafvalg etter lukking', async () => {
     const user = userEvent.setup();
-    render(<VisningAvSammenligningsgrunnlag />);
+    render(<VisningAvSammenligningsgrunnlag.Component />);
 
     await user.click(screen.getByRole('radio', { name: 'Tabell' }));
     const tabellinnhold = screen.getByRole('table').textContent;
@@ -140,7 +139,7 @@ describe('RegisterInntekter', () => {
     await page.viewport(1440, 1000);
     const { container } = render(
       <div style={{ width: 600 }}>
-        <VisningAvSammenligningsgrunnlag />
+        <VisningAvSammenligningsgrunnlag.Component />
       </div>,
     );
     const graf = getChart(container);
@@ -162,7 +161,7 @@ describe('RegisterInntekter', () => {
       await page.viewport(1440, 1000);
       const { container } = render(
         <div style={{ maxWidth: '40rem' }}>
-          <VisningAvSammenligningsgrunnlag />
+          <VisningAvSammenligningsgrunnlag.Component />
         </div>,
       );
       const vanligGraf = getChart(container);

@@ -1,8 +1,8 @@
 import { useFieldArray, useFormContext } from 'react-hook-form';
 
 import { HStack } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
 import { RhfDatepicker } from '../RhfDatepicker/RhfDatepicker';
 import { RhfTextField } from '../RhfTextField/RhfTextField';
@@ -16,7 +16,7 @@ type StoryFormValues = {
     adresse: string;
   }[];
 };
-const meta = {
+const meta = preview.meta({
   component: RhfFieldArray,
   decorators: [rhfDecorator],
   parameters: {
@@ -40,13 +40,9 @@ const meta = {
     remove: () => undefined,
     append: () => undefined,
   },
-} satisfies Meta<typeof RhfFieldArray<StoryFormValues>>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: ({ size, readOnly, ...rest }) => {
     const { control } = useFormContext<StoryFormValues>();
     const { fields, remove, append } = useFieldArray({
@@ -88,9 +84,9 @@ export const Default: Story = {
       </RhfFieldArray>
     );
   },
-};
+});
 
-export const MedAnnenType: Story = {
+export const MedAnnenType = meta.story({
   render: ({ size, readOnly, ...rest }) => {
     const { control } = useFormContext<StoryFormValues>();
     const { fields, remove, append } = useFieldArray({
@@ -139,4 +135,4 @@ export const MedAnnenType: Story = {
       </RhfFieldArray>
     );
   },
-};
+});

@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
 import { alleKodeverk, alleTilbakekrevingKodeverk } from '@navikt/ft-frontend-storybook-utils';
 import { BehandlingArsakType, BehandlingResultatType, FagsakYtelseType } from '@navikt/ft-kodeverk';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import { feilutbetalingÅrsak } from '../testdata/feilutbetalingÅrsak';
 import { FeilutbetalingFaktaIndex } from './FeilutbetalingFaktaIndex';
 import type { AvklartFaktaFeilutbetalingAp } from './types/AvklartFaktaFeilutbetalingAp';
@@ -13,7 +13,7 @@ import type { KodeverkTilbakeForPanel } from './types/KodeverkTilbakeForPanel';
 import '@navikt/ft-form-hooks/dist/style.css';
 import '@navikt/ft-ui-komponenter/dist/style.css';
 
-const meta = {
+const meta = preview.meta({
   component: FeilutbetalingFaktaIndex,
   args: {
     submitCallback: action('submit') as (data: AvklartFaktaFeilutbetalingAp) => Promise<void>,
@@ -26,13 +26,9 @@ const meta = {
     alleMerknaderFraBeslutter: {},
     isAksjonspunktOpen: true,
   },
-} satisfies Meta<typeof FeilutbetalingFaktaIndex>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const TrePerioder: Story = {
+export const TrePerioder = meta.story({
   args: {
     feilutbetalingFakta: {
       behandlingFakta: {
@@ -73,9 +69,9 @@ export const TrePerioder: Story = {
       },
     },
   },
-};
+});
 
-export const EnPeriodeUtfylt: Story = {
+export const EnPeriodeUtfylt = meta.story({
   args: {
     feilutbetalingFakta: {
       behandlingFakta: {
@@ -101,4 +97,4 @@ export const EnPeriodeUtfylt: Story = {
       },
     },
   },
-};
+});

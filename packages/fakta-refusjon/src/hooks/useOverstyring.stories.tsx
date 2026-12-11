@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import { BodyShort, Heading, TextField, VStack } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { useOverstyring, type UseOverstyringProps } from './useOverstyring';
 
 type Props = Pick<UseOverstyringProps, 'readOnly' | 'erOverstyrer' | 'harVærtOverstyrt'>;
@@ -55,7 +55,7 @@ const OverstyringEksempel = ({ readOnly, erOverstyrer, harVærtOverstyrt }: Prop
   );
 };
 
-const meta = {
+const meta = preview.meta({
   title: 'useOverstyring',
   component: OverstyringEksempel,
   args: {
@@ -79,38 +79,34 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof OverstyringEksempel>;
+});
 
-export default meta;
+export const OverstyrerUtenAksjonspunkt = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const OverstyrerUtenAksjonspunkt: Story = {};
-
-export const SaksbehandlerUtenAksjonspunkt: Story = {
+export const SaksbehandlerUtenAksjonspunkt = meta.story({
   args: { erOverstyrer: false },
-};
+});
 
-export const OverstyrerMedOverstyringsaksjonspunkt: Story = {
+export const OverstyrerMedOverstyringsaksjonspunkt = meta.story({
   args: { harVærtOverstyrt: true },
-};
+});
 
-export const SaksbehandlerMedOverstyringsaksjonspunkt: Story = {
+export const SaksbehandlerMedOverstyringsaksjonspunkt = meta.story({
   args: { erOverstyrer: false, harVærtOverstyrt: true },
-};
+});
 
-export const OverstyrerILesemodusUtenAksjonspunkt: Story = {
+export const OverstyrerILesemodusUtenAksjonspunkt = meta.story({
   args: { readOnly: true },
-};
+});
 
-export const SaksbehandlerILesemodusUtenAksjonspunkt: Story = {
+export const SaksbehandlerILesemodusUtenAksjonspunkt = meta.story({
   args: { readOnly: true, erOverstyrer: false },
-};
+});
 
-export const OverstyrerILesemodusMedOverstyringsaksjonspunkt: Story = {
+export const OverstyrerILesemodusMedOverstyringsaksjonspunkt = meta.story({
   args: { readOnly: true, harVærtOverstyrt: true },
-};
+});
 
-export const SaksbehandlerILesemodusMedOverstyringsaksjonspunkt: Story = {
+export const SaksbehandlerILesemodusMedOverstyringsaksjonspunkt = meta.story({
   args: { readOnly: true, erOverstyrer: false, harVærtOverstyrt: true },
-};
+});

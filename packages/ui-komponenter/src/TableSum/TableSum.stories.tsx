@@ -1,9 +1,9 @@
 import { Table } from '@navikt/ds-react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../../internal/storybook/.storybook/preview';
 import { TableSum } from './TableSum';
 
-const meta = {
+const meta = preview.meta({
   title: 'TableSum',
   component: TableSum,
   args: {
@@ -32,21 +32,17 @@ const meta = {
       </Table>
     ),
   ],
-} satisfies Meta<typeof TableSum>;
+});
 
-export default meta;
+export const Single = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Single: Story = {};
-
-export const Double: Story = {
+export const Double = meta.story({
   args: {
     bottomBorder: 'double',
   },
-};
+});
 
-export const MedSubtotaler: Story = {
+export const MedSubtotaler = meta.story({
   args: {
     bottomBorder: 'double',
     withSubtotals: true,
@@ -67,4 +63,4 @@ export const MedSubtotaler: Story = {
       </>
     ),
   },
-};
+});

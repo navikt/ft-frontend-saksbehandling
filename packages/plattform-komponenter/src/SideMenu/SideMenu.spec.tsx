@@ -1,9 +1,8 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import * as stories from './SideMenu.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('SideMenu', () => {
   it('skal vise side meny med et aktivt element', async () => {

@@ -1,8 +1,9 @@
-import type { Meta, ReactRenderer, StoryObj } from '@storybook/react-vite';
+import type { ReactRenderer } from '@storybook/react-vite';
 import type { DecoratorFunction } from 'storybook/internal/types';
 
 import { getIntlDecorator } from '@navikt/ft-frontend-storybook-utils';
 
+import preview from '../../internal/storybook/.storybook/preview';
 import { DataFetchPendingModal } from './DataFetchPendingModal';
 
 const withIntl = getIntlDecorator({
@@ -15,17 +16,13 @@ const withWidth: DecoratorFunction<ReactRenderer> = Story => (
   </div>
 );
 
-const meta = {
+const meta = preview.meta({
   component: DataFetchPendingModal,
   decorators: [withWidth, withIntl],
-} satisfies Meta<typeof DataFetchPendingModal>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     pendingMessage: 'Henting av data pågår',
   },
-};
+});

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../../../internal/storybook/.storybook/preview';
 import { Step } from './Step';
 import { StepType } from './StepType';
 
-const meta = {
+const meta = preview.meta({
   component: Step,
   args: {
     onClick: action('onClick'),
@@ -31,76 +31,72 @@ const meta = {
     );
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof Step>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const SuccessStep: Story = {
+export const SuccessStep = meta.story({
   args: {
     label: 'Inngangsvilkår',
     type: StepType.success,
   },
-};
+});
 
-export const SuccessStepWithPartialStatus: Story = {
+export const SuccessStepWithPartialStatus = meta.story({
   args: {
     label: 'Beregning',
     type: StepType.success,
     usePartialStatus: true,
   },
-};
+});
 
-export const WarningStep: Story = {
+export const WarningStep = meta.story({
   args: {
     label: 'Uttak',
     type: StepType.warning,
   },
-};
+});
 
-export const WarningStepWithPartialStatus: Story = {
+export const WarningStepWithPartialStatus = meta.story({
   args: {
     label: 'Uttak',
     type: StepType.warning,
     usePartialStatus: true,
   },
-};
+});
 
-export const DangerStep: Story = {
+export const DangerStep = meta.story({
   args: {
     label: 'Tilkjent ytelse',
     type: StepType.danger,
   },
-};
+});
 
-export const DangerStepWithPartialStatus: Story = {
+export const DangerStepWithPartialStatus = meta.story({
   args: {
     label: 'Beregning',
     type: StepType.danger,
     usePartialStatus: true,
   },
-};
+});
 
-export const LockedStep: Story = {
+export const LockedStep = meta.story({
   args: {
     label: 'Beregning',
     type: StepType.success,
     locked: true,
   },
-};
+});
 
-export const DefaultStep: Story = {
+export const DefaultStep = meta.story({
   args: {
     label: 'Simulering',
     type: StepType.default,
   },
-};
+});
 
-export const DefaultStepWithPartialStatus: Story = {
+export const DefaultStepWithPartialStatus = meta.story({
   args: {
     label: 'Vedtak',
     type: StepType.default,
     usePartialStatus: true,
   },
-};
+});
