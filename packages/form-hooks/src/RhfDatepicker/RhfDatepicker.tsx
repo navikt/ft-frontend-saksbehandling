@@ -9,6 +9,7 @@ import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/ft-utils';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
 import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
+import { getReadOnlyClassName, getReadOnlyLabel, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 dayjs.extend(customParseFormat);
 
@@ -27,7 +28,8 @@ type Props<T extends FieldValues> = {
   toDate?: Date;
   inputFormats?: string[];
   control: UseControllerProps<T>['control'];
-} & Omit<UseControllerProps<T>, 'control'>;
+} & ReadOnlyVariantProps &
+  Omit<UseControllerProps<T>, 'control'>;
 
 export const RhfDatepicker = <T extends FieldValues>({
   label,
@@ -35,6 +37,7 @@ export const RhfDatepicker = <T extends FieldValues>({
   validate = [],
   hideLabel,
   readOnly,
+  readOnlyVariant = 'legacy',
   size = 'small',
   onChange,
   disabledDays,
@@ -69,7 +72,7 @@ export const RhfDatepicker = <T extends FieldValues>({
 
   const { datepickerProps, inputProps } = useDatepicker({
     onDateChange: date => {
-      if (date !== undefined) {
+      if (!readOnly && date !== undefined) {
         const verdi = dayjs(date).format(ISO_DATE_FORMAT);
         if (onChange) {
           onChange(verdi);
@@ -85,6 +88,9 @@ export const RhfDatepicker = <T extends FieldValues>({
 
   const onChangeInput = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (readOnly) {
+        return;
+      }
       const parserFormats = inputFormats.length > 0 ? inputFormats : [DDMMYYYY_DATE_FORMAT];
       const { inputVerdi, dato } = formatDateInput({
         nyVerdi: event.target.value,
@@ -98,10 +104,10 @@ export const RhfDatepicker = <T extends FieldValues>({
       }
       field.onChange(dato);
     },
-    [setFieldValue, onChange, field, inputFormats, fieldValue],
+    [setFieldValue, onChange, field, inputFormats, fieldValue, readOnly],
   );
 
-  if (readOnly) {
+  if (readOnly && readOnlyVariant === 'legacy') {
     return (
       <ReadOnlyField
         label={label}
@@ -115,6 +121,7 @@ export const RhfDatepicker = <T extends FieldValues>({
 
   const dpProps = {
     ...datepickerProps,
+    open: readOnly ? false : datepickerProps.open,
     fromDate: fromDate,
     toDate: toDate,
     dropdownCaption: fromDate && toDate ? true : undefined,
@@ -125,14 +132,16 @@ export const RhfDatepicker = <T extends FieldValues>({
     <DatePicker {...dpProps}>
       <DatePicker.Input
         {...inputProps}
+        className={getReadOnlyClassName(undefined, readOnly, readOnlyVariant)}
         ref={ref}
         hideLabel={hideLabel}
         onChange={onChangeInput}
-        value={fieldValue}
+        value={readOnly ? visningsverdi : fieldValue}
         size={size}
-        label={label}
+        label={getReadOnlyLabel(label, readOnly && isEdited)}
         description={description}
         disabled={disabled}
+        readOnly={readOnly}
         error={getError(errors, name)}
       />
     </DatePicker>

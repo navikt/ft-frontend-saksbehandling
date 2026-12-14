@@ -11,11 +11,9 @@ import {
 import { HStack, RadioGroup, type RadioGroupProps } from '@navikt/ds-react';
 
 import { EditedIcon } from '@navikt/ft-ui-komponenter';
-import { classNames } from '@navikt/ft-utils';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
-
-import styles from '../readOnlyIcon.module.css';
+import { getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 type Props<TFieldValues extends FieldValues, TName extends FieldPath<TFieldValues>> = {
   isEdited?: boolean;
@@ -24,7 +22,8 @@ type Props<TFieldValues extends FieldValues, TName extends FieldPath<TFieldValue
   children: ReactElement | ReactElement[];
   className?: string;
   control: UseControllerProps<TFieldValues, TName>['control'];
-} & Omit<UseControllerProps<TFieldValues, TName>, 'control'> &
+} & ReadOnlyVariantProps &
+  Omit<UseControllerProps<TFieldValues, TName>, 'control'> &
   Omit<RadioGroupProps, 'defaultValue' | 'defaultChecked' | 'onChange'>;
 
 export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends FieldPath<TFieldValues>>({
@@ -34,6 +33,7 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
   children,
   className,
   readOnly,
+  readOnlyVariant = 'legacy',
   size = 'small',
   isEdited,
   name,
@@ -73,7 +73,7 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
         }
         field.onChange(value);
       }}
-      className={classNames(className, styles.noReadOnlyIcon)}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant, true)}
       {...rest}
     >
       {children}

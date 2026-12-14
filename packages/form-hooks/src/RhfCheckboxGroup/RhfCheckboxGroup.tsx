@@ -11,11 +11,9 @@ import {
 import { Checkbox, CheckboxGroup, type CheckboxGroupProps, HStack } from '@navikt/ds-react';
 
 import { EditedIcon } from '@navikt/ft-ui-komponenter';
-import { classNames } from '@navikt/ft-utils';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
-
-import styles from '../readOnlyIcon.module.css';
+import { getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 export interface CheckboxProps {
   value: string;
@@ -32,7 +30,8 @@ type Props<TFieldValues extends FieldValues, TName extends FieldPath<TFieldValue
   size?: 'medium' | 'small';
   children?: ReactElement<typeof Checkbox>[];
   control: UseControllerProps<TFieldValues, TName>['control'];
-} & Omit<UseControllerProps<TFieldValues, TName>, 'control'> &
+} & ReadOnlyVariantProps &
+  Omit<UseControllerProps<TFieldValues, TName>, 'control'> &
   Omit<CheckboxGroupProps, 'value' | 'defaultValue' | 'onChange'>;
 
 export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends FieldPath<TFieldValues>>({
@@ -40,6 +39,7 @@ export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends
   validate = [],
   onChange,
   readOnly,
+  readOnlyVariant = 'legacy',
   isEdited,
   size = 'small',
   children,
@@ -81,7 +81,7 @@ export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends
       }
       readOnly={readOnly}
       error={getError(errors, name)}
-      className={classNames(className, styles.noReadOnlyIcon)}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant, true)}
       {...rest}
     >
       {children}

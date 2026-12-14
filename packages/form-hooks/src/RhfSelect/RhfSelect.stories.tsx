@@ -1,5 +1,6 @@
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { ReadOnlyEksempler } from '../../.storybook/ReadOnlyEksempler';
 import { RhfSelect } from './RhfSelect';
 
 const meta = preview.meta({
@@ -61,6 +62,14 @@ export const ReadOnly = meta.story({
       </option>,
     ],
   },
+});
+
+export const ReadOnlyVarianter = meta.story({
+  parameters: { defaultValues: { field: 'value3', unlocked: 'value3', locked: 'value3' } },
+  args: { readOnly: true, selectValues: MedVerdi.input.args.selectValues },
+  render: args => (
+    <ReadOnlyEksempler>{(felt, label) => <RhfSelect {...args} {...felt} label={label} />}</ReadOnlyEksempler>
+  ),
 });
 
 export const Høyrestilt = meta.story({

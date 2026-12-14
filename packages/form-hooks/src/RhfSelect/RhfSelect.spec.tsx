@@ -43,6 +43,24 @@ describe('RhfSelect', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
+  it('beholder valgt alternativ og skjemaverdi i den nye lesemodusen', async () => {
+    const onSubmit = vi.fn();
+    const onChange = vi.fn();
+    await MedVerdi.run({
+      args: { ...MedVerdi.composed.args, readOnly: true, readOnlyVariant: 'locked', onChange },
+      parameters: { ...MedVerdi.composed.parameters, onSubmit },
+    });
+
+    const select = screen.getByRole('combobox', { name: /Label/ });
+    expect(select).toHaveAttribute('aria-readonly', 'true');
+    await userEvent.selectOptions(select, 'value4');
+    expect(select).toHaveValue('value3');
+    expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ field: 'value3' }));
+  });
+
   it('skal deaktivere select-feltet når disabled er satt', async () => {
     await Deaktivert.run();
 

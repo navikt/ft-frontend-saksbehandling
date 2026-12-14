@@ -3,11 +3,8 @@ import { type FieldValues, useController, type UseControllerProps, useFormContex
 
 import { Checkbox, type CheckboxProps, ErrorMessage } from '@navikt/ds-react';
 
-import { classNames } from '@navikt/ft-utils';
-
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
-
-import styles from '../readOnlyIcon.module.css';
+import { getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 type Props<T extends FieldValues> = {
   label: ReactNode;
@@ -16,7 +13,8 @@ type Props<T extends FieldValues> = {
   onClick?: () => void;
   control: UseControllerProps<T>['control'];
   size?: 'medium' | 'small';
-} & Omit<UseControllerProps<T>, 'control'> &
+} & ReadOnlyVariantProps &
+  Omit<UseControllerProps<T>, 'control'> &
   Omit<CheckboxProps, 'value' | 'defaultValue' | 'children' | 'onChange'>;
 
 export const RhfCheckbox = <T extends FieldValues>({
@@ -28,6 +26,8 @@ export const RhfCheckbox = <T extends FieldValues>({
   name,
   control,
   className,
+  readOnly,
+  readOnlyVariant = 'legacy',
   ...rest
 }: Props<T>) => {
   const {
@@ -62,7 +62,8 @@ export const RhfCheckbox = <T extends FieldValues>({
             onClick();
           }
         }}
-        className={classNames(className, styles.noReadOnlyIcon)}
+        className={getReadOnlyClassName(className, readOnly, readOnlyVariant, true)}
+        readOnly={readOnly}
         {...rest}
       >
         {label}

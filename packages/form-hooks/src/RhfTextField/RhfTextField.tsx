@@ -5,6 +5,7 @@ import { TextField, type TextFieldProps } from '@navikt/ds-react';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
 import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
+import { getReadOnlyClassName, getReadOnlyLabel, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 import styles from './rhfTextField.module.css';
 
@@ -23,7 +24,8 @@ type Props<T extends FieldValues, V extends string | number = string> = {
   normalizeOnBlur?: (value: NoInfer<V> | string) => string | number;
   control: UseControllerProps<T>['control'];
   align?: 'left' | 'right';
-} & Omit<TextFieldProps, 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'label'> &
+} & ReadOnlyVariantProps &
+  Omit<TextFieldProps, 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'label'> &
   Omit<UseControllerProps<T>, 'control'>;
 
 export const RhfTextField = <T extends FieldValues, V extends string | number = string>({
@@ -33,6 +35,7 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
   hideLabel,
   validate = [],
   readOnly,
+  readOnlyVariant = 'legacy',
   type,
   shouldValidateOnBlur = false,
   onBlur,
@@ -44,6 +47,7 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
   autoComplete = 'off',
   size = 'small',
   align,
+  className = align === 'right' ? styles.alignRight : undefined,
   ...props
 }: Props<T, V>) => {
   const tilVerdi = (tekst: string): V | string => (parse ? parse(tekst) : tekst);
@@ -61,7 +65,7 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
     },
   });
 
-  if (readOnly) {
+  if (readOnly && readOnlyVariant === 'legacy') {
     return (
       <ReadOnlyField
         label={label}
@@ -76,16 +80,20 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
 
   return (
     <TextField
-      className={align === 'right' ? styles.alignRight : undefined}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
       size={size}
       hideLabel={hideLabel}
-      label={label}
+      label={getReadOnlyLabel(label, readOnly && isEdited)}
+      readOnly={readOnly}
       error={getError(errors, name)}
       {...field}
       value={field.value || field.value === 0 ? format(field.value) : ''}
       autoComplete={autoComplete}
       type={type}
       onChange={event => {
+        if (readOnly) {
+          return;
+        }
         const verdi = event.currentTarget.value ? tilVerdi(event.currentTarget.value) : null;
         if (onChange) {
           onChange(verdi);
@@ -93,6 +101,9 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
         return field.onChange(verdi);
       }}
       onBlur={async event => {
+        if (readOnly) {
+          return;
+        }
         field.onBlur();
         if (shouldValidateOnBlur) {
           const isValidationOk = await trigger();

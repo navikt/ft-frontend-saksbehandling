@@ -1,5 +1,6 @@
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { ReadOnlyEksempler } from '../../.storybook/ReadOnlyEksempler';
 import { RhfTextField } from './RhfTextField';
 
 const meta = preview.meta({
@@ -37,6 +38,14 @@ export const ReadOnly = meta.story({
     description: 'Dette er et inputfelt som er readonly',
     readOnly: true,
   },
+});
+
+export const ReadOnlyVarianter = meta.story({
+  parameters: { defaultValues: { field: 'Hei hei', unlocked: 'Hei hei', locked: 'Hei hei' } },
+  args: { readOnly: true },
+  render: args => (
+    <ReadOnlyEksempler>{(felt, label) => <RhfTextField {...args} {...felt} label={label} />}</ReadOnlyEksempler>
+  ),
 });
 
 export const Høyrestilt = meta.story({

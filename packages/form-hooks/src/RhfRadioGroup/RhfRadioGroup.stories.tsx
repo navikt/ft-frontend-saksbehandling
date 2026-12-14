@@ -2,6 +2,7 @@ import { Radio } from '@navikt/ds-react';
 
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { ReadOnlyEksempler } from '../../.storybook/ReadOnlyEksempler';
 import { RhfRadioGroup } from './RhfRadioGroup';
 
 const meta = preview.meta({
@@ -54,4 +55,12 @@ export const ReadOnlyMedOverstyrtMarkering = meta.story({
     readOnly: true,
     isEdited: true,
   },
+});
+
+export const ReadOnlyVarianter = meta.story({
+  parameters: { defaultValues: { field: 'no', unlocked: 'no', locked: 'no' } },
+  args: { readOnly: true },
+  render: args => (
+    <ReadOnlyEksempler>{(felt, legend) => <RhfRadioGroup {...args} {...felt} legend={legend} />}</ReadOnlyEksempler>
+  ),
 });

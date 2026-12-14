@@ -1,6 +1,6 @@
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, vi } from 'vitest';
 
@@ -10,6 +10,39 @@ import * as stories from './RhfTextField.stories';
 export const { Default } = stories;
 
 describe('RhfTextField', () => {
+  it('beholder dagens tekstvisning og sender uendrede verdier fra de nye feltvariantene', async () => {
+    const onSubmit = vi.fn();
+    const onBlur = vi.fn();
+
+    await stories.ReadOnlyVarianter.run({
+      args: { ...stories.ReadOnlyVarianter.composed.args, onBlur },
+      parameters: { ...stories.ReadOnlyVarianter.composed.parameters, onSubmit },
+    });
+
+    expect(screen.getByText('Dagens visning')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Dagens visning' })).not.toBeInTheDocument();
+    for (const name of ['Midlertidig skrivebeskyttet', 'Låst for redigering']) {
+      const felt = screen.getByRole('textbox', { name });
+      expect(felt).toHaveAttribute('readonly');
+      await userEvent.tab();
+      expect(felt).toHaveFocus();
+      await userEvent.keyboard('Endret');
+      expect(felt).toHaveValue('Hei hei');
+    }
+
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({ field: 'Hei hei', unlocked: 'Hei hei', locked: 'Hei hei' }),
+    );
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it('viser etiketten til et tomt felt i den nye lesemodusen', async () => {
+    await Default.run({ args: { ...Default.composed.args, readOnly: true, readOnlyVariant: 'unlocked' } });
+
+    expect(screen.getByRole('textbox', { name: 'Label' })).toHaveValue('');
+  });
+
   it('viser numerisk null både som startverdi og etter redigering', async () => {
     const Skjema = () => {
       const formMethods = useForm({ defaultValues: { beløp: 0 } });
