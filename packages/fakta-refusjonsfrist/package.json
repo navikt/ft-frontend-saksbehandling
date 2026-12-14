@@ -1,0 +1,59 @@
+{
+  "name": "@navikt/ft-fakta-refusjonsfrist",
+  "description": "Faktapanel for refusjonsfrist",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest --project=jsdom",
+    "test:browser": "vitest --project=browser",
+    "eslint": "eslint src/**/*.ts* --color",
+    "eslint:fix": "eslint --fix src/**/*.ts* --color",
+    "prettier:fix": "prettier --write src",
+    "tsc": "tsc --pretty",
+    "dev": "vite build --watch --mode development",
+    "clean": "rm -rf ./dist ./node_modules"
+  },
+  "peerDependencies": {
+    "@navikt/ds-css": "8.x",
+    "@navikt/ds-react": "8.x",
+    "react": "19.x",
+    "react-dom": "19.x",
+    "react-intl": "12.x"
+  },
+  "devDependencies": {
+    "@navikt/ds-react": "8.24.0",
+    "@navikt/ft-config-eslint": "workspace:^",
+    "@navikt/ft-config-typescript": "workspace:^",
+    "@navikt/ft-config-vite": "workspace:^",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "eslint": "10.15.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-intl": "12.2.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/navikt/ft-frontend-saksbehandling",
+    "directory": "packages/fakta-refusjonsfrist"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.es.js",
+      "types": "./dist/index.d.ts"
+    }
+  }
+}

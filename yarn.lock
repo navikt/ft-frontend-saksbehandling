@@ -1639,6 +1639,33 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@navikt/ft-fakta-refusjonsfrist@workspace:^, @navikt/ft-fakta-refusjonsfrist@workspace:packages/fakta-refusjonsfrist":
+  version: 0.0.0-use.local
+  resolution: "@navikt/ft-fakta-refusjonsfrist@workspace:packages/fakta-refusjonsfrist"
+  dependencies:
+    "@navikt/ds-react": "npm:8.24.0"
+    "@navikt/ft-config-eslint": "workspace:^"
+    "@navikt/ft-config-typescript": "workspace:^"
+    "@navikt/ft-config-vite": "workspace:^"
+    "@testing-library/dom": "npm:10.4.2"
+    "@testing-library/react": "npm:16.3.3"
+    "@types/react": "npm:19.3.0"
+    eslint: "npm:10.15.0"
+    react: "npm:19.3.1"
+    react-dom: "npm:19.3.1"
+    react-intl: "npm:12.2.3"
+    typescript: "npm:6.0.3"
+    vite: "npm:8.4.1"
+    vitest: "npm:5.1.2"
+  peerDependencies:
+    "@navikt/ds-css": 8.x
+    "@navikt/ds-react": 8.x
+    react: 19.x
+    react-dom: 19.x
+    react-intl: 12.x
+  languageName: unknown
+  linkType: soft
+
 "@navikt/ft-fakta-tilbakekreving-feilutbetaling@workspace:^, @navikt/ft-fakta-tilbakekreving-feilutbetaling@workspace:packages/fakta-tilbakekreving-feilutbetaling":
   version: 0.0.0-use.local
   resolution: "@navikt/ft-fakta-tilbakekreving-feilutbetaling@workspace:packages/fakta-tilbakekreving-feilutbetaling"
@@ -2103,6 +2130,7 @@ __metadata:
     "@navikt/ft-fakta-beregning": "workspace:^"
     "@navikt/ft-fakta-fordel-beregningsgrunnlag": "workspace:^"
     "@navikt/ft-fakta-refusjon": "workspace:^"
+    "@navikt/ft-fakta-refusjonsfrist": "workspace:^"
     "@navikt/ft-fakta-tilbakekreving-feilutbetaling": "workspace:^"
     "@navikt/ft-form-hooks": "workspace:^"
     "@navikt/ft-plattform-komponenter": "workspace:^"

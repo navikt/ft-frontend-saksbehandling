@@ -19,6 +19,7 @@
     "@navikt/ft-fakta-beregning": "workspace:^",
     "@navikt/ft-fakta-fordel-beregningsgrunnlag": "workspace:^",
     "@navikt/ft-fakta-refusjon": "workspace:^",
+    "@navikt/ft-fakta-refusjonsfrist": "workspace:^",
     "@navikt/ft-fakta-tilbakekreving-feilutbetaling": "workspace:^",
     "@navikt/ft-form-hooks": "workspace:^",
     "@navikt/ft-plattform-komponenter": "workspace:^",
