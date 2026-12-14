@@ -71,7 +71,7 @@ export const RhfNumericField = <T extends FieldValues>({
 
   return (
     <TextField
-      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
+      className={getReadOnlyClassName(className, readOnly ? readOnlyVariant : undefined)}
       size={size}
       description={description}
       label={getReadOnlyLabel(label, readOnly && isEdited)}

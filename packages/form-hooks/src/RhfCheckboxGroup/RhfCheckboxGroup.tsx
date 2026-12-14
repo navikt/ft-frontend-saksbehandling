@@ -39,7 +39,7 @@ export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends
   validate = [],
   onChange,
   readOnly,
-  readOnlyVariant = 'legacy',
+  readOnlyVariant = 'unlocked',
   isEdited,
   size = 'small',
   children,
@@ -81,7 +81,7 @@ export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends
       }
       readOnly={readOnly}
       error={getError(errors, name)}
-      className={getReadOnlyClassName(className, readOnly, readOnlyVariant, true)}
+      className={getReadOnlyClassName(className, readOnlyVariant === 'legacy' ? 'unlocked' : readOnlyVariant)}
       {...rest}
     >
       {children}

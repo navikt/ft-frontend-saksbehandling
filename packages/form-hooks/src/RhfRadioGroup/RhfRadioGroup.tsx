@@ -33,7 +33,7 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
   children,
   className,
   readOnly,
-  readOnlyVariant = 'legacy',
+  readOnlyVariant = 'unlocked',
   size = 'small',
   isEdited,
   name,
@@ -73,7 +73,7 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
         }
         field.onChange(value);
       }}
-      className={getReadOnlyClassName(className, readOnly, readOnlyVariant, true)}
+      className={getReadOnlyClassName(className, readOnlyVariant === 'legacy' ? 'unlocked' : readOnlyVariant)}
       {...rest}
     >
       {children}

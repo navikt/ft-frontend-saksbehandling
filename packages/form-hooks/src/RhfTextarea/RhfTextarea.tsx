@@ -79,7 +79,7 @@ export const RhfTextarea = <T extends FieldValues>({
         </div>
       )}
       <Textarea
-        className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
+        className={getReadOnlyClassName(className, readOnly ? readOnlyVariant : undefined)}
         size={size}
         label={getReadOnlyLabel(label, readOnly && isEdited)}
         readOnly={readOnly}

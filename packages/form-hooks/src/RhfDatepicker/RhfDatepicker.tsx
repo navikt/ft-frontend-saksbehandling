@@ -132,7 +132,7 @@ export const RhfDatepicker = <T extends FieldValues>({
     <DatePicker {...dpProps}>
       <DatePicker.Input
         {...inputProps}
-        className={getReadOnlyClassName(undefined, readOnly, readOnlyVariant)}
+        className={getReadOnlyClassName(undefined, readOnly ? readOnlyVariant : undefined)}
         ref={ref}
         hideLabel={hideLabel}
         onChange={onChangeInput}

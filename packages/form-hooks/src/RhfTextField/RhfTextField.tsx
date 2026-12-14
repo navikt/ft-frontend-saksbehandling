@@ -80,7 +80,7 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
 
   return (
     <TextField
-      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
+      className={getReadOnlyClassName(className, readOnly ? readOnlyVariant : undefined)}
       size={size}
       hideLabel={hideLabel}
       label={getReadOnlyLabel(label, readOnly && isEdited)}
