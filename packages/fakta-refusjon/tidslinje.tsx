@@ -20,8 +20,18 @@ export type {
 
 const intl = createIntl(messages);
 
-export const RefusjonsTidslinje = (props: RefusjonsTidslinjeProps) => (
+export const RefusjonsTidslinje = ({
+  refusjonsandeler,
+  formaterArbeidsgiverNavn,
+  onSelectAndel,
+  truncate,
+}: RefusjonsTidslinjeProps) => (
   <RawIntlProvider value={intl}>
-    <RefusjonsTidslinjeInnhold {...props} />
+    <RefusjonsTidslinjeInnhold
+      refusjonsandeler={refusjonsandeler}
+      formaterArbeidsgiverNavn={formaterArbeidsgiverNavn}
+      onSelectAndel={onSelectAndel}
+      truncate={truncate}
+    />
   </RawIntlProvider>
 );

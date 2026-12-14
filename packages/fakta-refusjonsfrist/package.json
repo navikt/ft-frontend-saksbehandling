@@ -25,6 +25,7 @@
   "peerDependencies": {
     "@navikt/ds-css": "8.x",
     "@navikt/ds-react": "8.x",
+    "@navikt/ft-utils": "9.x",
     "react": "19.x",
     "react-dom": "19.x",
     "react-intl": "12.x"
@@ -36,6 +37,7 @@
     "@navikt/ft-config-typescript": "workspace:^",
     "@navikt/ft-config-vite": "workspace:^",
     "@navikt/ft-ui-komponenter": "workspace:^",
+    "@navikt/ft-utils": "workspace:^",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
