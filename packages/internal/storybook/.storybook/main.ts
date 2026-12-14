@@ -18,6 +18,7 @@ const storyPackages = {
     import.meta.url,
   ),
   '@navikt/ft-fakta-refusjon': findPackageJSON('@navikt/ft-fakta-refusjon', import.meta.url),
+  '@navikt/ft-fakta-refusjonsfrist': findPackageJSON('@navikt/ft-fakta-refusjonsfrist', import.meta.url),
   '@navikt/ft-fakta-tilbakekreving-feilutbetaling': findPackageJSON(
     '@navikt/ft-fakta-tilbakekreving-feilutbetaling',
     import.meta.url,
