@@ -19,6 +19,9 @@
     "dev": "vite build --watch --mode development",
     "clean": "rm -rf ./dist ./node_modules"
   },
+  "dependencies": {
+    "@navikt/ft-fakta-refusjon": "workspace:^"
+  },
   "peerDependencies": {
     "@navikt/ds-css": "8.x",
     "@navikt/ds-react": "8.x",
@@ -27,10 +30,12 @@
     "react-intl": "12.x"
   },
   "devDependencies": {
+    "@navikt/ds-css": "8.24.0",
     "@navikt/ds-react": "8.24.0",
     "@navikt/ft-config-eslint": "workspace:^",
     "@navikt/ft-config-typescript": "workspace:^",
     "@navikt/ft-config-vite": "workspace:^",
+    "@navikt/ft-ui-komponenter": "workspace:^",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
@@ -38,6 +43,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-intl": "12.2.3",
+    "storybook": "11.0.2",
     "typescript": "6.0.3",
     "vite": "8.4.1",
     "vitest": "5.1.2"

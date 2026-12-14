@@ -1,9 +1,9 @@
-import type nb from '../i18n/nb_NO.json';
+import type { messages } from './messages';
 
 declare global {
   namespace FormatjsIntl {
     interface Message {
-      ids: keyof typeof nb;
+      ids: keyof typeof messages;
     }
   }
 }

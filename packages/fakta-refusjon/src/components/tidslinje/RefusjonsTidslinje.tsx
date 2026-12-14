@@ -11,7 +11,7 @@ import type { RefusjonsandelDto } from '../../types/dataTypes';
 import { refusjonsandelNøkkel } from '../../utils/andelUtils';
 import { utledPeriodeIkon, utledStatusLabel, utledUtfallsFarge } from './tidslinjeUtils';
 
-interface Props {
+export interface RefusjonsTidslinjeProps {
   refusjonsandeler: RefusjonsandelDto[];
   formaterArbeidsgiverNavn: (andel: RefusjonsandelDto) => string;
   onSelectAndel: (andelIndex: number) => void;
@@ -23,7 +23,7 @@ export const RefusjonsTidslinje = ({
   formaterArbeidsgiverNavn,
   onSelectAndel,
   truncate = true,
-}: Props) => {
+}: RefusjonsTidslinjeProps) => {
   const intl = useIntl();
   const perioder = refusjonsandeler.flatMap(andel => andel.refusjonsperioder);
   const { timelineProps, controllerElement } = useTidslinje({

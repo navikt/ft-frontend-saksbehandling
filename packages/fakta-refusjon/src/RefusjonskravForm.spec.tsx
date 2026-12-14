@@ -11,12 +11,11 @@ import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysnin
 import { dokumenter } from '../testdata/dokumenter';
 import { refusjonsandelerMedFristAvslåttMedNullbeløp } from '../testdata/fristAvslåttMedNullbeløp';
 import { refusjonsandelerForTreArbeidsgivere } from '../testdata/treArbeidsgivere';
+import { messages } from './messages';
 import { RefusjonskravForm } from './RefusjonskravForm';
 import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
 import type { RefusjonKilde, RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from './types/dataTypes';
 import type { OverstyrRefusjonFormValues, RefusjonPeriode } from './types/formValues';
-
-import messages from '../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 

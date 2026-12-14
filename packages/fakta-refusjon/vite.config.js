@@ -9,6 +9,8 @@ const config = defineConfig({
   build: {
     lib: {
       name: '@navikt/ft-fakta-refusjon',
+      entry: { index: 'index.ts', tidslinje: 'tidslinje.tsx' },
+      fileName: (format, entryName) => `${entryName}.${format}.js`,
     },
     rollupOptions: {
       external: externalizePeerDependencies(packageJson.peerDependencies),

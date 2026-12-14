@@ -74,6 +74,10 @@
       "import": "./dist/index.es.js",
       "types": "./dist/index.d.ts"
     },
+    "./tidslinje": {
+      "types": "./dist/tidslinje.d.ts",
+      "import": "./dist/tidslinje.es.js"
+    },
     "./dist/style.css": "./dist/style.css"
   }
 }

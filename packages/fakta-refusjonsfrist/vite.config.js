@@ -11,7 +11,7 @@ const config = defineConfig({
       name: '@navikt/ft-fakta-refusjonsfrist',
     },
     rollupOptions: {
-      external: externalizePeerDependencies(packageJson.peerDependencies),
+      external: externalizePeerDependencies({ ...packageJson.peerDependencies, ...packageJson.dependencies }),
     },
   },
 });
