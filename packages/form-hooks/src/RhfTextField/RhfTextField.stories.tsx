@@ -33,14 +33,6 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: MedVerdi.input.parameters,
-  args: {
-    description: 'Dette er et inputfelt som er readonly',
-    readOnly: true,
-  },
-});
-
-export const ReadOnlyVarianter = meta.story({
   parameters: { defaultValues: { field: 'Hei hei', unlocked: 'Hei hei', locked: 'Hei hei' } },
   args: { readOnly: true },
   render: args => (

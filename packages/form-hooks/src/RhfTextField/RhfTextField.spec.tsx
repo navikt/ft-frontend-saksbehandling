@@ -14,9 +14,9 @@ describe('RhfTextField', () => {
     const onSubmit = vi.fn();
     const onBlur = vi.fn();
 
-    await stories.ReadOnlyVarianter.run({
-      args: { ...stories.ReadOnlyVarianter.composed.args, onBlur },
-      parameters: { ...stories.ReadOnlyVarianter.composed.parameters, onSubmit },
+    await stories.ReadOnly.run({
+      args: { ...stories.ReadOnly.composed.args, onBlur },
+      parameters: { ...stories.ReadOnly.composed.parameters, onSubmit },
     });
 
     expect(screen.getByText('Dagens visning')).toBeInTheDocument();

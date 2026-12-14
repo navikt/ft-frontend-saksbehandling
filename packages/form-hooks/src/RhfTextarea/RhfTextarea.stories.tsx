@@ -36,14 +36,6 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: MedVerdi.input.parameters,
-  args: {
-    description: 'Dette er et tekstfelt som er readonly',
-    readOnly: true,
-  },
-});
-
-export const ReadOnlyVarianter = meta.story({
   parameters: {
     defaultValues: {
       field: 'Første linje.\nAndre linje.',

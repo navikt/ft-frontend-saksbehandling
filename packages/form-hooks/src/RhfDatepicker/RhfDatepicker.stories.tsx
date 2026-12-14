@@ -49,19 +49,8 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: {
-    defaultValues: { field: '2022-10-11' },
-  },
-  args: {
-    description: 'Dette er en datepicker som er readonly',
-    readOnly: true,
-    isEdited: true,
-  },
-});
-
-export const ReadOnlyVarianter = meta.story({
   parameters: { defaultValues: { field: '2022-10-11', unlocked: '2022-10-11', locked: '2022-10-11' } },
-  args: { readOnly: true },
+  args: { readOnly: true, isEdited: true },
   render: args => (
     <ReadOnlyEksempler>{(felt, label) => <RhfDatepicker {...args} {...felt} label={label} />}</ReadOnlyEksempler>
   ),

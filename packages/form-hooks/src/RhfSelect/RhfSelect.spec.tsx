@@ -38,9 +38,9 @@ describe('RhfSelect', () => {
   it('skal vise teksten til valgt alternativ uten et select-felt i lesemodus', async () => {
     await ReadOnly.run();
 
-    expect(screen.getByText('Label')).toBeInTheDocument();
-    expect(screen.getByText('Test 3')).toBeInTheDocument();
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByText('Dagens visning')).toBeInTheDocument();
+    expect(screen.getByText('Test 3', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Dagens visning' })).not.toBeInTheDocument();
   });
 
   it('beholder valgt alternativ og skjemaverdi i den nye lesemodusen', async () => {

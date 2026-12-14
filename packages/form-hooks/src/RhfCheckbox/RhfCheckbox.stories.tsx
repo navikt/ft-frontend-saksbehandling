@@ -31,14 +31,6 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: { defaultValues: { field: true } },
-  args: {
-    description: 'Dette er en checkbox som er readonly',
-    readOnly: true,
-  },
-});
-
-export const ReadOnlyVarianter = meta.story({
   parameters: { defaultValues: { field: true, unlocked: true, locked: true } },
   args: { readOnly: true },
   render: args => (

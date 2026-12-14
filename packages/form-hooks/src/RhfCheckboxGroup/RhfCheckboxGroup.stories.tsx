@@ -53,7 +53,7 @@ export const ReadOnlyMedOverstyrtMarkering = meta.story({
   },
 });
 
-export const ReadOnlyVarianter = meta.story({
+export const ReadOnly = meta.story({
   parameters: {
     defaultValues: { field: ['verdi1', 'verdi3'], unlocked: ['verdi1', 'verdi3'], locked: ['verdi1', 'verdi3'] },
   },

@@ -49,22 +49,6 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: MedVerdi.input.parameters,
-  args: {
-    description: 'Dette er en dropdown som er readonly',
-    readOnly: true,
-    selectValues: [
-      <option value="value3" key="1">
-        Test 3
-      </option>,
-      <option value="value4" key="2">
-        Test 4
-      </option>,
-    ],
-  },
-});
-
-export const ReadOnlyVarianter = meta.story({
   parameters: { defaultValues: { field: 'value3', unlocked: 'value3', locked: 'value3' } },
   args: { readOnly: true, selectValues: MedVerdi.input.args.selectValues },
   render: args => (

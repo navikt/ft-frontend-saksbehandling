@@ -57,7 +57,7 @@ export const ReadOnlyMedOverstyrtMarkering = meta.story({
   },
 });
 
-export const ReadOnlyVarianter = meta.story({
+export const ReadOnly = meta.story({
   parameters: { defaultValues: { field: 'no', unlocked: 'no', locked: 'no' } },
   args: { readOnly: true },
   render: args => (

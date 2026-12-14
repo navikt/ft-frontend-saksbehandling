@@ -34,14 +34,6 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: { defaultValues: { field: 45.1 } },
-  args: {
-    description: 'Dette er et nummerfelt som er readonly',
-    readOnly: true,
-  },
-});
-
-export const ReadOnlyVarianter = meta.story({
   parameters: { defaultValues: { field: 45.1, unlocked: 45.1, locked: 45.1 } },
   args: { readOnly: true },
   render: args => (
