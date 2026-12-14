@@ -1,1 +1,1 @@
-export { FaktaRefusjonsfristIndex, type FaktaRefusjonsfristIndexProps } from './src/FaktaRefusjonsfristIndex';
+export { FaktaRefusjonsfristIndex } from './src/FaktaRefusjonsfristIndex';

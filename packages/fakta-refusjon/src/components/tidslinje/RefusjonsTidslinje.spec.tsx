@@ -1,11 +1,18 @@
 import type { ComponentProps } from 'react';
+import { RawIntlProvider } from 'react-intl';
 
 import { render, screen, within } from '@testing-library/react';
 import { vi } from 'vitest';
 
+import { createIntl } from '@navikt/ft-utils';
+
 import { refusjonsandelerForTreArbeidsgivere } from '../../../testdata/treArbeidsgivere';
-import { RefusjonsTidslinje } from '../../../tidslinje';
 import type { RefusjonsandelDto, RefusjonUtfall, RefusjonUtfallÅrsak } from '../../types/dataTypes';
+import { RefusjonsTidslinje } from './RefusjonsTidslinje';
+
+import messages from '../../../i18n/nb_NO.json';
+
+const intl = createIntl(messages);
 
 describe('RefusjonsTidslinje', () => {
   it('forkorter radnavn som standard og lar forkortingen slås av og på', () => {
@@ -16,7 +23,9 @@ describe('RefusjonsTidslinje', () => {
       formaterArbeidsgiverNavn: () => navn,
       onSelectAndel: vi.fn(),
     };
-    const { rerender } = render(<RefusjonsTidslinje {...props} />);
+    const { rerender } = render(<RefusjonsTidslinje {...props} />, {
+      wrapper: ({ children }) => <RawIntlProvider value={intl}>{children}</RawIntlProvider>,
+    });
 
     expect(screen.getByRole('heading', { name: navn })).toHaveClass('aksel-typo--truncate');
 
@@ -160,6 +169,7 @@ describe('RefusjonsTidslinje', () => {
           formaterArbeidsgiverNavn={andel => andel.arbeidsgiverIdent}
           onSelectAndel={vi.fn()}
         />,
+        { wrapper: ({ children }) => <RawIntlProvider value={intl}>{children}</RawIntlProvider> },
       );
 
       const periode = screen.getByRole('button', { name: new RegExp(status) });

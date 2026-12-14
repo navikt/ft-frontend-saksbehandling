@@ -1,10 +1,18 @@
+import { RawIntlProvider } from 'react-intl';
+
 import { action } from 'storybook/actions';
 
+import { createIntl } from '@navikt/ft-utils';
+
 import preview from '../../../../internal/storybook/.storybook/preview';
-import { RefusjonsTidslinje } from '../../../tidslinje';
 import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
+import { RefusjonsTidslinje } from './RefusjonsTidslinje';
+
+import messages from '../../../i18n/nb_NO.json';
 
 import '@navikt/ft-ui-komponenter/dist/style.css';
+
+const intl = createIntl(messages);
 
 const tilfeller: (Pick<RefusjonsperiodeDto, 'refusjonUtfall' | 'refusjonPrMnd' | 'overstyringÅrsak'> & {
   navn: string;
@@ -94,6 +102,13 @@ const tilfeller: (Pick<RefusjonsperiodeDto, 'refusjonUtfall' | 'refusjonPrMnd' |
 const meta = preview.meta({
   title: 'RefusjonsTidslinje',
   component: RefusjonsTidslinje,
+  decorators: [
+    Story => (
+      <RawIntlProvider value={intl}>
+        <Story />
+      </RawIntlProvider>
+    ),
+  ],
   args: {
     truncate: false,
     refusjonsandeler: tilfeller.map<RefusjonsandelDto>(({ navn, kilde = 'INNTEKTSMELDING', ...periode }) => ({
