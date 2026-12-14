@@ -6,9 +6,10 @@ import { vi } from 'vitest';
 
 import { createIntl } from '@navikt/ft-utils';
 
-import { messages } from '../../messages';
 import type { RefusjonsandelDto } from '../../types/dataTypes';
 import { RefusjonskravTabell } from './RefusjonskravTabell';
+
+import messages from '../../../i18n/nb_NO.json';
 
 const intl = createIntl(messages);
 

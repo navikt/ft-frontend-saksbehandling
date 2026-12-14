@@ -7,7 +7,7 @@ import {
   type RefusjonsTidslinjeProps,
 } from './src/components/tidslinje/RefusjonsTidslinje';
 
-import messages from './i18n/tidslinje/nb_NO.json';
+import messages from './i18n/nb_NO.json';
 
 export type { RefusjonsTidslinjeProps };
 export type {
