@@ -1,11 +1,12 @@
 import { action } from 'storybook/actions';
 
 import preview from '../../internal/storybook/.storybook/preview';
-import { refusjonsandelerMedOpphørtRefusjon } from '../testdata/alleredeOpphørtRefusjon';
 import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysningerPerId';
 import { dokumenter } from '../testdata/dokumenter';
 import { refusjonsandelerMedFørstegangsoverstyring } from '../testdata/førstegangsoverstyring';
 import { refusjonsandelerMedFristAvslått } from '../testdata/fristAvslått';
+import { refusjonsandelerMedOpphørAvRefusjon } from '../testdata/opphørAvRefusjon';
+import { refusjonsandelerMedOpphørtRefusjon } from '../testdata/tidligereOpphørtRefusjon';
 import { refusjonsandelerMedTidligereOverstyring } from '../testdata/tidligereOverstyring';
 import { refusjonsandelerMedTilkommetArbeidsforhold } from '../testdata/tilkommetArbeidsforhold';
 import { FaktaRefusjonIndex } from './FaktaRefusjonIndex';
@@ -76,7 +77,7 @@ export const TidligereOverstyring = meta.story({
 
 export const OpphørAvRefusjon = meta.story({
   args: {
-    refusjonsandeler: refusjonsandelerMedFørstegangsoverstyring,
+    refusjonsandeler: refusjonsandelerMedOpphørAvRefusjon,
     readOnly: false,
     erOverstyrer: true,
     kunOpphørAvRefusjon: true,

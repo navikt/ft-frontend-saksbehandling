@@ -17,8 +17,14 @@ export const finnRefusjonsstart = (andel: RefusjonsandelDto) =>
 export const sammenlignAndelerEtterRefusjonsstart = (a: RefusjonsandelDto, b: RefusjonsandelDto) => {
   const aStart = finnRefusjonsstart(a);
   const bStart = finnRefusjonsstart(b);
-  if (aStart === undefined || bStart === undefined) {
-    return aStart === bStart ? 0 : aStart === undefined ? 1 : -1;
+  if (aStart === bStart) {
+    return 0;
+  }
+  if (aStart === undefined) {
+    return 1;
+  }
+  if (bStart === undefined) {
+    return -1;
   }
   return aStart.localeCompare(bStart, 'nb');
 };

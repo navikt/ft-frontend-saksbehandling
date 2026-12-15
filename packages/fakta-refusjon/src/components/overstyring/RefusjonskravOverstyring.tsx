@@ -66,6 +66,7 @@ export const RefusjonskravOverstyring = ({
   const opphørsgrunnlag = utledOpphørsgrunnlag(perioder, opprinneligAndel);
   const sisteOpphørbarePeriode = finnSisteOpphørbarePeriode(opphørsgrunnlag);
   const perioderUtenOpphør = utledPerioderUtenOpphør(opprinneligAndel);
+  const fjernbarOpphørsdato = perioderUtenOpphør ? opprinneligePerioder.at(-1)?.fom : undefined;
   const opphørsgrenser = sisteOpphørbarePeriode && opphørsdatoGrenser(sisteOpphørbarePeriode);
   const kanLeggeTilPeriode = kunOpphørAvRefusjon
     ? sisteOpphørbarePeriode && perioder.length === opphørsgrunnlag.refusjonsperioder.length
@@ -135,8 +136,7 @@ export const RefusjonskravOverstyring = ({
             const erStartdatoLåst = index === 0 || låsteStartdatoer.has(opprinneligFom);
             const erNyttOpphør = kunOpphørAvRefusjon && field.opprinneligFom === '';
             const erEksisterendeOpphørsperiode = kunOpphørAvRefusjon && !erNyttOpphør;
-            const kanFjerneOpphør =
-              erNyttOpphør || (!!perioderUtenOpphør && field.fom === opprinneligePerioder.at(-1)?.fom);
+            const kanFjerneOpphør = erNyttOpphør || field.fom === fjernbarOpphørsdato;
 
             return (
               <VStack

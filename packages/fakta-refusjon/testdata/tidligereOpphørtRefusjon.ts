@@ -37,8 +37,14 @@ export const refusjonsandelerMedOpphørtRefusjon: RefusjonsandelDto[] = [
     refusjonsperioder: [
       {
         fom: '2025-01-01',
+        tom: '2025-03-31',
+        refusjonPrMnd: 25000,
+        refusjonUtfall: 'INNVILGET',
+      },
+      {
+        fom: '2025-04-01',
         tom: TIDENES_ENDE,
-        refusjonPrMnd: 28000,
+        refusjonPrMnd: 0,
         refusjonUtfall: 'INNVILGET',
       },
     ],

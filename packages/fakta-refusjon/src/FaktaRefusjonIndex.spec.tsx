@@ -445,13 +445,20 @@ describe('FaktaRefusjonIndex', () => {
     );
   });
 
-  it('fyller ut og sender inn opphør i opphørsmodus', async () => {
+  it('sender inn opphør og lar andelen med siste periode på 0 kr være låst og uendret', async () => {
     const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
     render(<OpphørAvRefusjon.Component submitCallback={submitCallback} />);
     await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
-    expect(screen.getAllByRole('button', { name: 'Opphør refusjon' })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: 'Opphør refusjon' })).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Refusjonsbeløp per måned' })).not.toBeInTheDocument();
+
+    const inntektsmeldtOpphør = within(getÅpentAndelInnhold('Nordlys Teknologi AS'));
+    expect(inntektsmeldtOpphør.getByRole('region', { name: 'Periode 2' })).toBeVisible();
+    expect(inntektsmeldtOpphør.queryByRole('button', { name: 'Opphør refusjon' })).not.toBeInTheDocument();
+    expect(inntektsmeldtOpphør.queryByRole('button', { name: /Fjern periode/ })).not.toBeInTheDocument();
+    expect(inntektsmeldtOpphør.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(inntektsmeldtOpphør.queryByRole('combobox')).not.toBeInTheDocument();
 
     const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
     await userEvent.click(innhold.getByRole('button', { name: 'Opphør refusjon' }));
@@ -461,20 +468,20 @@ describe('FaktaRefusjonIndex', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+    const [førsteAndel, annenAndel] = OpphørAvRefusjon.input.args.refusjonsandeler;
     expect(submitCallback.mock.calls[0][0]).toMatchObject({
       '@type': 'OVERSTYR_REFUSJONSKRAV',
       kode: 'OVERSTYR_REFUSJONSKRAV',
       begrunnelse: 'Opphører refusjon',
       overstyrteAndeler: [
         {
-          arbeidsgiverIdent: '999999999',
+          arbeidsgiverIdent: førsteAndel.arbeidsgiverIdent,
           kilde: 'SAKSBEHANDLER',
           refusjonsperioder: [
-            { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 42000 },
+            førsteAndel.refusjonsperioder[0],
             {
-              fom: '2025-04-01',
+              ...førsteAndel.refusjonsperioder[1],
               tom: '2025-04-30',
-              refusjonPrMnd: 37500,
               overstyringÅrsak: 'UTMELDT',
             },
             {
@@ -486,8 +493,11 @@ describe('FaktaRefusjonIndex', () => {
             },
           ],
         },
-        { arbeidsgiverIdent: '888888888', kilde: 'INNTEKTSMELDING' },
-        { arbeidsgiverIdent: '777777777', kilde: 'INNTEKTSMELDING' },
+        {
+          arbeidsgiverIdent: annenAndel.arbeidsgiverIdent,
+          kilde: annenAndel.kilde,
+          refusjonsperioder: annenAndel.refusjonsperioder,
+        },
       ],
     });
   });

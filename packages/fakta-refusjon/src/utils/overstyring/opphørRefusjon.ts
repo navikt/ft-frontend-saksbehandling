@@ -20,8 +20,7 @@ export const utledPerioderUtenOpphør = (andel: RefusjonsandelDto): Refusjonsper
   const forrige = perioder.at(-2);
   if (
     andel.kilde !== 'SAKSBEHANDLER' ||
-    !opphør ||
-    opphør.refusjonPrMnd !== 0 ||
+    opphør?.refusjonPrMnd !== 0 ||
     opphør.refusjonUtfall !== 'INNVILGET' ||
     !erGyldigÅrsak(opphør.overstyringÅrsak) ||
     (opphør.tom || TIDENES_ENDE) !== TIDENES_ENDE ||
