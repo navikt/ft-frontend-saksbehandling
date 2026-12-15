@@ -1985,10 +1985,11 @@ describe('RefusjonskravForm med bare opphør', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Åpne datovelger' }));
     expect(await screen.findByRole('dialog')).toBeVisible();
     expect(dato).not.toHaveAttribute('aria-invalid', 'true');
-    await userEvent.keyboard('{Escape}');
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'onsdag 2' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Åpne datovelger' })).toHaveFocus());
     expect(dato).not.toHaveAttribute('aria-invalid', 'true');
+    await userEvent.clear(dato);
     await userEvent.type(dato, '02.07.2025');
     expect(dato).not.toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
