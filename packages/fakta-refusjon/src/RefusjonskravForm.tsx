@@ -4,7 +4,15 @@ import { FormattedMessage } from 'react-intl';
 import { BodyShort, Box, ErrorMessage, Heading, HStack, VStack } from '@navikt/ds-react';
 
 import { RhfForm, RhfTextarea, SubmitButton } from '@navikt/ft-form-hooks';
-import { hasValidDate, hasValidInteger, maxLength, minLength, minValue, required } from '@navikt/ft-form-validators';
+import {
+  hasValidDate,
+  hasValidInteger,
+  maxLength,
+  maxValueFormatted,
+  minLength,
+  minValue,
+  required,
+} from '@navikt/ft-form-validators';
 import { AssessedBy } from '@navikt/ft-plattform-komponenter';
 import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
 import { formaterArbeidsgiver, notEmpty, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
@@ -22,6 +30,7 @@ import { erEndretRefusjonsperiode } from './utils/overstyring/erEndretRefusjonsp
 import { erGyldigeLåstePerioder } from './utils/overstyring/erGyldigeLåstePerioder';
 import { erGyldigOppdeling } from './utils/overstyring/erGyldigOppdeling';
 import { erGyldigeOpphør, erGyldigOpphør, erGyldigOpphørsutkast } from './utils/overstyring/opphørRefusjon';
+import { MAKS_REFUSJON_PR_MÅNED } from './utils/overstyring/refusjonsgrenser';
 import { utledRefusjonsperioder } from './utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
@@ -270,7 +279,12 @@ const erGyldigeAndeler = (
       perioder.every(periode => !erEndretRefusjonsperiode(periode, original) || !!periode.overstyringÅrsak) &&
       andel.refusjonsperioder.every(periode => {
         const beløp = periode.refusjonPrMnd ?? '';
-        return !required(beløp) && !hasValidInteger(beløp) && !minValue(0)(beløp);
+        return (
+          !required(beløp) &&
+          !hasValidInteger(beløp) &&
+          !minValue(0)(beløp) &&
+          !maxValueFormatted(MAKS_REFUSJON_PR_MÅNED)(beløp)
+        );
       })
     );
   }) &&

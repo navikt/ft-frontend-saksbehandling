@@ -24,6 +24,7 @@ import {
   utledOpphørsgrunnlag,
   utledPerioderUtenOpphør,
 } from '../../utils/overstyring/opphørRefusjon';
+import { MAKS_REFUSJON_PR_MÅNED } from '../../utils/overstyring/refusjonsgrenser';
 import { utledRefusjonsperioder } from '../../utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
@@ -200,7 +201,7 @@ export const RefusjonskravOverstyring = ({
                     name={`${name}.${index}.refusjonPrMnd`}
                     label={<FormattedMessage id="RefusjonskravForm.RefusjonsbeløpPrMnd" />}
                     parse={value => value.toString().replaceAll(/\s/g, '').replace(',', '.')}
-                    validate={[required, hasValidInteger, minValue(0), maxValueFormatted(178956970)]}
+                    validate={[required, hasValidInteger, minValue(0), maxValueFormatted(MAKS_REFUSJON_PR_MÅNED)]}
                     readOnly={readOnly || !!låstPeriode || kunOpphørAvRefusjon}
                   />
 

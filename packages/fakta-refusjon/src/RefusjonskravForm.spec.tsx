@@ -1412,6 +1412,53 @@ describe('RefusjonskravForm', () => {
     expect(submitCallback).not.toHaveBeenCalled();
   });
 
+  it('godtar maksbeløpet ved direkte innsending med lukket rad', async () => {
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+    const andel = refusjonsandelerForTreArbeidsgivere[0];
+    renderOverstyring({
+      submitCallback,
+      originaleRefusjonsandeler: [
+        { ...andel, refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonPrMnd: 178956970 }] },
+      ],
+    });
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Bekrefter refusjonen');
+    expect(screen.queryByRole('textbox', { name: 'Refusjonsbeløp per måned' })).not.toBeInTheDocument();
+
+    await submitForm();
+    expect(submitCallback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        overstyrteAndeler: [
+          expect.objectContaining({
+            refusjonsperioder: [expect.objectContaining({ refusjonPrMnd: 178956970 })],
+          }),
+        ],
+      }),
+    );
+  });
+
+  it.each([178956971, '178956971'])('avviser beløp over maksgrensen %s uten montert beløpsfelt', async beløp => {
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+    const andel = {
+      ...refusjonsandelerForTreArbeidsgivere[0],
+      refusjonsperioder: [
+        { ...refusjonsandelerForTreArbeidsgivere[0].refusjonsperioder[0], refusjonPrMnd: Number(beløp) },
+      ],
+    };
+    renderOverstyring({
+      submitCallback,
+      originaleRefusjonsandeler: [andel],
+      formData: {
+        erOverstyring: true,
+        begrunnelse: 'Bekrefter refusjonen',
+        refusjonsandeler: [{ ...andel, refusjonsperioder: [{ ...andel.refusjonsperioder[0], refusjonPrMnd: beløp }] }],
+      },
+    });
+    expect(screen.queryByRole('textbox', { name: 'Refusjonsbeløp per måned' })).not.toBeInTheDocument();
+
+    await submitForm();
+    expect(submitCallback).not.toHaveBeenCalled();
+  });
+
   it.each([37500.5, '37500.50'])(
     'blokkerer mellomlagrede desimalbeløp "%s" når raden er lukket',
     async refusjonPrMnd => {

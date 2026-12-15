@@ -1,0 +1,1 @@
+export const MAKS_REFUSJON_PR_MÅNED = 178_956_970;
