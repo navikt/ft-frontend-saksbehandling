@@ -2,7 +2,7 @@ import { TIDENES_ENDE } from '@navikt/ft-utils';
 
 import type { RefusjonsandelDto, RefusjonsperiodeDto } from '../../types/dataTypes';
 import type { RefusjonPeriode } from '../../types/formValues';
-import { erGyldigOpphør, finnSisteOpphørbarePeriode } from './opphørRefusjon';
+import { erGyldigOpphør, erGyldigOpphørsutkast, finnSisteOpphørbarePeriode } from './opphørRefusjon';
 import { utledRefusjonsperioder } from './utledRefusjonsperioder';
 
 const original: RefusjonsandelDto = {
@@ -15,6 +15,31 @@ const original: RefusjonsandelDto = {
 };
 
 describe('opphørRefusjon', () => {
+  it.each(['', '01.', '2025-07-02', '2025-05-01'])(
+    'godtar redigerbare felt i utkast fra %s uten å tillate innsending eller endret historikk',
+    fom => {
+      const perioder: RefusjonPeriode[] = [
+        ...original.refusjonsperioder,
+        {
+          opprinneligFom: '',
+          fom,
+          tom: TIDENES_ENDE,
+          refusjonPrMnd: 0,
+          refusjonUtfall: 'INNVILGET',
+        },
+      ];
+
+      expect(erGyldigOpphørsutkast(perioder, original)).toBe(true);
+      expect(erGyldigOpphør(perioder, original)).toBe(false);
+      expect(
+        erGyldigOpphørsutkast(
+          perioder.map((periode, index) => (index === 0 ? { ...periode, refusjonPrMnd: 1 } : periode)),
+          original,
+        ),
+      ).toBe(false);
+    },
+  );
+
   it.each([
     { fom: '2025-04-01', gyldig: false },
     { fom: '2025-04-02', gyldig: true },

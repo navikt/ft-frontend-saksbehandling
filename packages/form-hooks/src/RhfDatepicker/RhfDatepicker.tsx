@@ -122,20 +122,28 @@ export const RhfDatepicker = <T extends FieldValues>({
   };
 
   return (
-    <DatePicker {...dpProps}>
-      <DatePicker.Input
-        {...inputProps}
-        ref={ref}
-        hideLabel={hideLabel}
-        onChange={onChangeInput}
-        value={fieldValue}
-        size={size}
-        label={label}
-        description={description}
-        disabled={disabled}
-        error={getError(errors, name)}
-      />
-    </DatePicker>
+    <div
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          field.onBlur();
+        }
+      }}
+    >
+      <DatePicker {...dpProps}>
+        <DatePicker.Input
+          {...inputProps}
+          ref={ref}
+          hideLabel={hideLabel}
+          onChange={onChangeInput}
+          value={fieldValue}
+          size={size}
+          label={label}
+          description={description}
+          disabled={disabled}
+          error={getError(errors, name)}
+        />
+      </DatePicker>
+    </div>
   );
 };
 

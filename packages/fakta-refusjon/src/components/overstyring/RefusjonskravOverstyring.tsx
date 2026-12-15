@@ -11,14 +11,15 @@ import { hasValidDate, hasValidInteger, maxValueFormatted, minValue, required } 
 import { DateLabel, LabeledValue } from '@navikt/ft-ui-komponenter';
 import { ISO_DATE_FORMAT, notEmpty, periodFormat, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
 
-import type { RefusjonsandelDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
-import type { OverstyrRefusjonFormValues } from '../../types/formValues';
+import type { RefusjonsandelDto, RefusjonsperiodeDto, RefusjonUtfallÅrsak } from '../../types/dataTypes';
+import type { OverstyrRefusjonFormValues, RefusjonPeriode } from '../../types/formValues';
 import { erEndretRefusjonsperiode } from '../../utils/overstyring/erEndretRefusjonsperiode';
 import { erGyldigeLåstePerioder } from '../../utils/overstyring/erGyldigeLåstePerioder';
 import { erGyldigOppdeling } from '../../utils/overstyring/erGyldigOppdeling';
 import {
   erGyldigOpphørsdato,
   finnSisteOpphørbarePeriode,
+  finnSisteValgbareOpphørsdato,
   opphørsdatoGrenser,
 } from '../../utils/overstyring/opphørRefusjon';
 import { utledRefusjonsperioder } from '../../utils/overstyring/utledRefusjonsperioder';
@@ -277,7 +278,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
           </ErrorMessage>
         )}
 
-        {!readOnly && !harGyldigOppdeling && (
+        {!readOnly && !kunOpphørAvRefusjon && !harGyldigOppdeling && (
           <ErrorMessage role="alert" size="small">
             <FormattedMessage
               id="RefusjonskravOverstyring.UgyldigOppdeling"
@@ -304,17 +305,13 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
               size="small"
               icon={<PlusCircleIcon aria-hidden />}
               onClick={() =>
-                append({
-                  ...notEmpty(kunOpphørAvRefusjon ? sisteOpphørbarePeriode : sisteOverstyrbareOriginal),
-                  opprinneligFom: '',
-                  fom: '',
-                  tom: kunOpphørAvRefusjon
-                    ? TIDENES_ENDE
-                    : perioder.toSorted(sortPeriodsByFom).at(-1)?.tom || TIDENES_ENDE,
-                  refusjonPrMnd: kunOpphørAvRefusjon ? 0 : undefined,
-                  refusjonUtfall: 'INNVILGET',
-                  ...(kunOpphørAvRefusjon ? { overstyringÅrsak: undefined } : {}),
-                })
+                append(
+                  lagNyRefusjonsperiode(
+                    kunOpphørAvRefusjon,
+                    notEmpty(kunOpphørAvRefusjon ? sisteOpphørbarePeriode : sisteOverstyrbareOriginal),
+                    perioder,
+                  ),
+                )
               }
             >
               <FormattedMessage
@@ -337,4 +334,29 @@ const finnStandardMåned = (perioder: { fom: string }[], index: number, opprinne
     perioder.slice(0, index + 1).findLast(periode => periode.fom && !hasValidDate(periode.fom))?.fom ?? opprinneligFom,
   ).toDate();
 
-const finnSisteValgbareOpphørsdato = (tom?: string) => (tom && tom !== TIDENES_ENDE ? dayjs(tom).toDate() : undefined);
+const lagNyRefusjonsperiode = (
+  kunOpphørAvRefusjon: boolean,
+  opprinneligPeriode: RefusjonsperiodeDto,
+  perioder: RefusjonPeriode[],
+): RefusjonPeriode => {
+  if (kunOpphørAvRefusjon) {
+    return {
+      ...opprinneligPeriode,
+      opprinneligFom: '',
+      fom: '',
+      tom: TIDENES_ENDE,
+      refusjonPrMnd: 0,
+      refusjonUtfall: 'INNVILGET',
+      overstyringÅrsak: undefined,
+    };
+  }
+
+  return {
+    ...opprinneligPeriode,
+    opprinneligFom: '',
+    fom: '',
+    tom: perioder.toSorted(sortPeriodsByFom).at(-1)?.tom || TIDENES_ENDE,
+    refusjonPrMnd: undefined,
+    refusjonUtfall: 'INNVILGET',
+  };
+};

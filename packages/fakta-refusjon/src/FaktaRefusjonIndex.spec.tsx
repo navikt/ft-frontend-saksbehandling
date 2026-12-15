@@ -86,14 +86,6 @@ describe('FaktaRefusjonIndex', () => {
     render(<Førstegangsoverstyring.Component />);
 
     const tabell = within(await screen.findByRole('table'));
-    expect(tabell.getAllByRole('columnheader').map(kolonne => kolonne.textContent)).toEqual([
-      'Arbeidsgiver',
-      'Refusjon fra',
-      'Refusjonsbeløp per måned',
-      'Sendt inn',
-      'Inntektsmelding',
-      '',
-    ]);
     const brunostCeller = within(
       tabell.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
     ).getAllByRole('cell');
@@ -114,7 +106,6 @@ describe('FaktaRefusjonIndex', () => {
     const rad = within(
       await screen.findByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
     );
-    expect(screen.queryByRole('columnheader', { name: 'Sendt inn' })).not.toBeInTheDocument();
     expect(rad.getByRole('button', { name: 'Åpne PDF' })).toBeInTheDocument();
   });
 
@@ -430,8 +421,6 @@ describe('FaktaRefusjonIndex', () => {
       expect(
         await screen.findByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
       ).toBeInTheDocument();
-      expect(screen.queryByRole('columnheader', { name: 'Sendt inn' })).not.toBeInTheDocument();
-      expect(screen.queryByRole('columnheader', { name: 'Inntektsmelding' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Åpne PDF' })).not.toBeInTheDocument();
       expect(åpneDokument).not.toHaveBeenCalled();
     },

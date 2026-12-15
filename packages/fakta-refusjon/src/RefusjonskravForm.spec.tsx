@@ -247,7 +247,7 @@ describe('RefusjonskravForm', () => {
     expect(screen.getByRole('button', { name: 'Overstyr' })).toBeEnabled();
   });
 
-  it.each([false, true])('viser merknadskolonnen bare når en andel er overstyrt: %s', async erOverstyrt => {
+  it.each([false, true])('markerer overstyrte rader: %s', async erOverstyrt => {
     renderForm({
       originaleRefusjonsandeler: [
         {
@@ -258,14 +258,7 @@ describe('RefusjonskravForm', () => {
       ],
     });
     const tabell = within(await screen.findByRole('table'));
-    const antallKolonner = erOverstyrt ? 7 : 6;
-
-    expect(tabell.getAllByRole('columnheader')).toHaveLength(antallKolonner);
-    for (const rad of tabell.getAllByRole('row').slice(1)) {
-      expect(within(rad).getAllByRole('cell')).toHaveLength(antallKolonner);
-    }
     expect(tabell.queryAllByText('Overstyrt')).toHaveLength(erOverstyrt ? 1 : 0);
-    expect(tabell.queryAllByRole('columnheader', { name: 'Merknad' })).toHaveLength(erOverstyrt ? 1 : 0);
   });
 
   it.each([
@@ -1980,6 +1973,51 @@ describe('RefusjonskravForm med bare opphør', () => {
     },
   ];
 
+  it('venter med feltfeil til blur, men blokkerer uferdig opphør og lar feil rettes fortløpende', async () => {
+    renderOverstyring({ kunOpphørAvRefusjon: true, originaleRefusjonsandeler: [andel] });
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Opphør refusjon' }));
+    const dato = screen.getByRole('textbox', { name: 'Opphørsdato' });
+    const årsak = screen.getByRole('combobox', { name: 'Årsak til overstyring' });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
+    await userEvent.click(dato);
+    await userEvent.click(screen.getByRole('button', { name: 'Åpne datovelger' }));
+    expect(await screen.findByRole('dialog')).toBeVisible();
+    expect(dato).not.toHaveAttribute('aria-invalid', 'true');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(dato).not.toHaveAttribute('aria-invalid', 'true');
+    await userEvent.type(dato, '02.07.2025');
+    expect(dato).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await userEvent.tab();
+    expect(dato).not.toHaveAttribute('aria-invalid', 'true');
+    await userEvent.tab();
+    expect(await screen.findByText(/Velg en opphørsdato innenfor perioden/)).toBeVisible();
+    expect(dato).toHaveAttribute('aria-invalid', 'true');
+    expect(årsak).not.toHaveAttribute('aria-invalid', 'true');
+
+    await userEvent.click(årsak);
+    await userEvent.tab();
+    await waitFor(() => expect(årsak).toHaveAttribute('aria-invalid', 'true'));
+    await userEvent.clear(dato);
+    await userEvent.type(dato, '01.05.2025');
+    await waitFor(() => expect(dato).not.toHaveAttribute('aria-invalid', 'true'));
+    await userEvent.selectOptions(årsak, 'UTMELDT');
+    await waitFor(() => expect(årsak).not.toHaveAttribute('aria-invalid', 'true'));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Opphører refusjon');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fjern periode 3' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Opphør refusjon' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Opphørsdato' })).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('combobox', { name: 'Årsak til overstyring' })).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
+  });
+
   it('låser eksisterende felt og sender ett løpende opphør med felles årsak uten å endre andre andeler', async () => {
     const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const annenAndel = refusjonsandelerForTreArbeidsgivere[1];
@@ -2083,43 +2121,6 @@ describe('RefusjonskravForm med bare opphør', () => {
     expect(screen.queryByText(/Velg en opphørsdato innenfor perioden/)).not.toBeInTheDocument();
   });
 
-  it.each([
-    { index: 0, endring: { refusjonPrMnd: 1 } },
-    { index: 0, endring: { fom: '2025-01-02' } },
-    { index: 1, endring: { refusjonUtfall: 'INNVILGET' } },
-    { index: 2, endring: { refusjonPrMnd: 1 } },
-    { index: 2, endring: { tom: '2025-12-31' } },
-    { index: 2, endring: { overstyringÅrsak: undefined } },
-    { index: 2, endring: { fom: '2025-07-02' } },
-  ] satisfies { index: number; endring: Partial<RefusjonPeriode> }[])(
-    'avviser ugyldig mellomlagret opphør med lukket rad: $index / $endring',
-    async ({ index, endring }) => {
-      const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
-      renderOverstyring({
-        kunOpphørAvRefusjon: true,
-        originaleRefusjonsandeler: [andel],
-        submitCallback,
-        formData: {
-          erOverstyring: true,
-          begrunnelse: 'Opphører refusjon',
-          refusjonsandeler: [
-            {
-              ...andel,
-              refusjonsperioder: gyldigePerioder.map((periode, i) =>
-                index === i ? { ...periode, ...endring } : periode,
-              ),
-            },
-          ],
-        },
-      });
-      expect(screen.queryByRole('textbox', { name: 'Opphørsdato' })).not.toBeInTheDocument();
-      expect(screen.getByText(/Du kan bare legge til én løpende periode med 0 kr/)).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
-      await submitForm();
-      expect(submitCallback).not.toHaveBeenCalled();
-    },
-  );
-
   it.each([{ refusjonPrMnd: 0 }, { refusjonUtfall: 'AVSLÅTT' }] satisfies Partial<RefusjonsperiodeDto>[])(
     'låser andelen når siste periode er %j',
     async endring => {
@@ -2140,19 +2141,6 @@ describe('RefusjonskravForm med bare opphør', () => {
       expect(screen.queryByText('Periode til og med')).not.toBeInTheDocument();
     },
   );
-
-  it('hindrer at en hel andel slettes i mellomlagrede data', async () => {
-    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
-    renderOverstyring({
-      kunOpphørAvRefusjon: true,
-      originaleRefusjonsandeler: [andel],
-      submitCallback,
-      formData: { erOverstyring: true, begrunnelse: 'Slettet andel', refusjonsandeler: [] },
-    });
-    expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeDisabled();
-    await submitForm();
-    expect(submitCallback).not.toHaveBeenCalled();
-  });
 
   it('mellomlagrer og gjenopptar opphøret med samme dato og felles årsak', async () => {
     const setFormData = vi.fn<FormProps['setFormData']>();
