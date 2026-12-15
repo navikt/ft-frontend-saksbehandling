@@ -103,8 +103,8 @@ describe('RefusjonsTidslinje', () => {
       beløp: 0,
       kilde: 'SAKSBEHANDLER',
       overstyringÅrsak: 'ALLEREDE_DIREKTE_UTBETALT',
-      farge: 'info',
-      status: 'Overstyrt',
+      farge: 'neutral',
+      status: 'Ingen refusjon',
     },
     {
       refusjonUtfall: 'INNVILGET',

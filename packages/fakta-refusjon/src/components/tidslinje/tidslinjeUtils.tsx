@@ -29,11 +29,19 @@ export const utledStatusLabel = (periode: RefusjonsperiodeDto, intl: IntlShape) 
   if (periode.refusjonUtfall === 'AVSLÅTT') {
     return intl.formatMessage({ id: 'RefusjonskravOverstyring.AvslåttPeriode' });
   }
+
+  if (periode.refusjonPrMnd === 0) {
+    return intl.formatMessage({
+      id: 'RefusjonsTidslinje.IngenRefusjon',
+    });
+  }
+
   if (periode.overstyringÅrsak) {
     return intl.formatMessage({ id: 'RefusjonskravTabell.Overstyrt' });
   }
+
   return intl.formatMessage({
-    id: periode.refusjonPrMnd === 0 ? 'RefusjonsTidslinje.IngenRefusjon' : 'RefusjonsTidslinje.Refusjon',
+    id: 'RefusjonsTidslinje.Refusjon',
   });
 };
 
@@ -41,11 +49,11 @@ export const utledUtfallsFarge = (periode: RefusjonsperiodeDto) => {
   if (periode.refusjonUtfall === 'AVSLÅTT') {
     return 'danger';
   }
-  if (periode.overstyringÅrsak) {
-    return 'info';
-  }
   if (periode.refusjonUtfall === 'INNVILGET' && periode.refusjonPrMnd === 0) {
     return 'neutral';
+  }
+  if (periode.overstyringÅrsak) {
+    return 'info';
   }
   if (periode.refusjonUtfall === 'REDUSERT' && periode.refusjonPrMnd === 0) {
     return 'danger'; // finnes egentlig redusert
