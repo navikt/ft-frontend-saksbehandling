@@ -160,11 +160,7 @@ export const RefusjonskravOverstyring = ({ andelIndex, opprinneligAndel, readOnl
                     readOnly={readOnly || erStartdatoLåst || erEksisterendeOpphørsperiode}
                     defaultMonth={finnStandardMåned(perioder, index, opprinneligePerioder[0]?.fom)}
                     fromDate={erNyttOpphør && opphørsgrenser ? dayjs(opphørsgrenser.fom).toDate() : undefined}
-                    toDate={
-                      erNyttOpphør && opphørsgrenser && opphørsgrenser.tom !== TIDENES_ENDE
-                        ? dayjs(opphørsgrenser.tom).toDate()
-                        : undefined
-                    }
+                    toDate={erNyttOpphør ? finnSisteValgbareOpphørsdato(opphørsgrenser?.tom) : undefined}
                     onChange={
                       erNyttOpphør
                         ? fom => oppdaterOpphørsårsak(fom, getValues(`${name}.${index}.overstyringÅrsak`))
@@ -340,3 +336,5 @@ const finnStandardMåned = (perioder: { fom: string }[], index: number, opprinne
   dayjs(
     perioder.slice(0, index + 1).findLast(periode => periode.fom && !hasValidDate(periode.fom))?.fom ?? opprinneligFom,
   ).toDate();
+
+const finnSisteValgbareOpphørsdato = (tom?: string) => (tom && tom !== TIDENES_ENDE ? dayjs(tom).toDate() : undefined);

@@ -38,8 +38,20 @@ export const RefusjonskravTabell = ({
   });
 
   const sorterteRader = rader
-    .map((andel, andelIndex) => ({ andel, andelIndex }))
+    .map((andel, andelIndex) => ({
+      andel,
+      andelIndex,
+      dokument: dokumenter.find(d => d.journalpostId === andel.journalpostId),
+    }))
     .toSorted(sammenlignRader(sortering, formaterArbeidsgiverNavn));
+  const visSendtInn = sorterteRader.some(({ dokument }) => dokument?.tidspunkt);
+  const visMerknad = rader.some(
+    andel =>
+      andel.kilde === 'SAKSBEHANDLER' ||
+      andel.erTilkommetAndel ||
+      andel.refusjonsperioder.some(periode => periode.refusjonUtfall === 'AVSLÅTT'),
+  );
+  const visInntektsmelding = sorterteRader.some(({ dokument }) => dokument);
 
   return (
     <Table
@@ -65,23 +77,28 @@ export const RefusjonskravTabell = ({
           <Table.HeaderCell textSize="small" align="right">
             <FormattedMessage id="RefusjonskravForm.RefusjonsbeløpPrMnd" />
           </Table.HeaderCell>
-          <Table.HeaderCell textSize="small">
-            <FormattedMessage id="RefusjonskravTabell.SendtInn" />
-          </Table.HeaderCell>
-          <Table.HeaderCell textSize="small">
-            <FormattedMessage id="RefusjonskravTabell.Merknad" />
-          </Table.HeaderCell>
-          <Table.HeaderCell textSize="small">
-            <FormattedMessage id="RefusjonskravTabell.Inntektsmelding" />
-          </Table.HeaderCell>
+          {visSendtInn && (
+            <Table.HeaderCell textSize="small">
+              <FormattedMessage id="RefusjonskravTabell.SendtInn" />
+            </Table.HeaderCell>
+          )}
+          {visMerknad && (
+            <Table.HeaderCell textSize="small">
+              <FormattedMessage id="RefusjonskravTabell.Merknad" />
+            </Table.HeaderCell>
+          )}
+          {visInntektsmelding && (
+            <Table.HeaderCell textSize="small">
+              <FormattedMessage id="RefusjonskravTabell.Inntektsmelding" />
+            </Table.HeaderCell>
+          )}
           <Table.HeaderCell textSize="small" />
         </Table.Row>
       </Table.Header>
       <Table.Body>
-        {sorterteRader.map(({ andel, andelIndex }) => {
-          const { refusjonsperioder, journalpostId } = andel;
+        {sorterteRader.map(({ andel, andelIndex, dokument }) => {
+          const { refusjonsperioder } = andel;
           const content = renderRowContent(andel, andelIndex);
-          const dokument = dokumenter.find(d => d.journalpostId === journalpostId);
 
           return (
             <Table.ExpandableRow
@@ -112,50 +129,61 @@ export const RefusjonskravTabell = ({
                 ))}
               </Table.DataCell>
 
-              <Table.DataCell textSize="small">
-                {dokument?.tidspunkt && <DateLabel dateString={dokument.tidspunkt} />}
-              </Table.DataCell>
+              {visSendtInn && (
+                <Table.DataCell textSize="small">
+                  {dokument?.tidspunkt && <DateLabel dateString={dokument.tidspunkt} />}
+                </Table.DataCell>
+              )}
 
-              <Table.DataCell textSize="small">
-                <VStack gap="space-8" align="start">
-                  {andel.kilde === 'SAKSBEHANDLER' && (
-                    <Tag size="small" variant="moderate" data-color="info" icon={<PersonHeadsetIcon aria-hidden />}>
-                      <FormattedMessage id="RefusjonskravTabell.Overstyrt" />
-                    </Tag>
-                  )}
-                  {andel.erTilkommetAndel && (
-                    <Tag size="small" variant="moderate" data-color="neutral" icon={<BriefcaseClockIcon aria-hidden />}>
-                      <FormattedMessage id="RefusjonskravTabell.Tilkommet" />
-                    </Tag>
-                  )}
-                  {refusjonsperioder.some(p => p.refusjonUtfall === 'AVSLÅTT') && (
-                    <Tag
+              {visMerknad && (
+                <Table.DataCell textSize="small">
+                  <VStack gap="space-8" align="start">
+                    {andel.kilde === 'SAKSBEHANDLER' && (
+                      <Tag size="small" variant="moderate" data-color="info" icon={<PersonHeadsetIcon aria-hidden />}>
+                        <FormattedMessage id="RefusjonskravTabell.Overstyrt" />
+                      </Tag>
+                    )}
+                    {andel.erTilkommetAndel && (
+                      <Tag
+                        size="small"
+                        variant="moderate"
+                        data-color="neutral"
+                        icon={<BriefcaseClockIcon aria-hidden />}
+                      >
+                        <FormattedMessage id="RefusjonskravTabell.Tilkommet" />
+                      </Tag>
+                    )}
+                    {refusjonsperioder.some(p => p.refusjonUtfall === 'AVSLÅTT') && (
+                      <Tag
+                        size="small"
+                        variant="moderate"
+                        data-color="danger"
+                        icon={<HourglassBottomFilledIcon aria-hidden />}
+                      >
+                        <FormattedMessage id="RefusjonskravTabell.EtterFrist" />
+                      </Tag>
+                    )}
+                  </VStack>
+                </Table.DataCell>
+              )}
+
+              {visInntektsmelding && (
+                <Table.DataCell textSize="small">
+                  {dokument && (
+                    <Button
+                      type="button"
+                      variant="secondary"
                       size="small"
-                      variant="moderate"
-                      data-color="danger"
-                      icon={<HourglassBottomFilledIcon aria-hidden />}
+                      onClick={event => {
+                        event.stopPropagation();
+                        åpneDokument(dokument.journalpostId, dokument.dokumentId);
+                      }}
                     >
-                      <FormattedMessage id="RefusjonskravTabell.EtterFrist" />
-                    </Tag>
+                      <FormattedMessage id="RefusjonskravTabell.ÅpnePDF" />
+                    </Button>
                   )}
-                </VStack>
-              </Table.DataCell>
-
-              <Table.DataCell textSize="small">
-                {dokument && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    onClick={event => {
-                      event.stopPropagation();
-                      åpneDokument(dokument.journalpostId, dokument.dokumentId);
-                    }}
-                  >
-                    <FormattedMessage id="RefusjonskravTabell.ÅpnePDF" />
-                  </Button>
-                )}
-              </Table.DataCell>
+                </Table.DataCell>
+              )}
             </Table.ExpandableRow>
           );
         })}

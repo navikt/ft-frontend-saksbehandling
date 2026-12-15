@@ -91,7 +91,6 @@ describe('FaktaRefusjonIndex', () => {
       'Refusjon fra',
       'Refusjonsbeløp per måned',
       'Sendt inn',
-      'Merknad',
       'Inntektsmelding',
       '',
     ]);
@@ -115,7 +114,7 @@ describe('FaktaRefusjonIndex', () => {
     const rad = within(
       await screen.findByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
     );
-    expect(rad.getAllByRole('cell')[3]).toBeEmptyDOMElement();
+    expect(screen.queryByRole('columnheader', { name: 'Sendt inn' })).not.toBeInTheDocument();
     expect(rad.getByRole('button', { name: 'Åpne PDF' })).toBeInTheDocument();
   });
 
@@ -431,11 +430,8 @@ describe('FaktaRefusjonIndex', () => {
       expect(
         await screen.findByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
       ).toBeInTheDocument();
-      expect(
-        within(
-          screen.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
-        ).getAllByRole('cell')[3],
-      ).toBeEmptyDOMElement();
+      expect(screen.queryByRole('columnheader', { name: 'Sendt inn' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('columnheader', { name: 'Inntektsmelding' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Åpne PDF' })).not.toBeInTheDocument();
       expect(åpneDokument).not.toHaveBeenCalled();
     },
