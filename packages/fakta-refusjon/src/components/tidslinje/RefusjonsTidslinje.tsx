@@ -8,7 +8,7 @@ import { BeløpLabel, LabeledValue, PeriodLabel, useTidslinje } from '@navikt/ft
 import { ISO_DATE_FORMAT, TIDENES_ENDE } from '@navikt/ft-utils';
 
 import type { RefusjonsandelDto } from '../../types/dataTypes';
-import { refusjonsandelNøkkel } from '../../utils/andelUtils';
+import { refusjonsandelNøkkel, sammenlignAndelerEtterRefusjonsstart } from '../../utils/andelUtils';
 import { utledPeriodeIkon, utledStatusLabel, utledUtfallsFarge } from './tidslinjeUtils';
 
 interface Props {
@@ -25,6 +25,9 @@ export const RefusjonsTidslinje = ({
   truncate = true,
 }: Props) => {
   const intl = useIntl();
+  const sorterteAndeler = refusjonsandeler
+    .map((andel, andelIndex) => ({ andel, andelIndex }))
+    .toSorted((a, b) => sammenlignAndelerEtterRefusjonsstart(a.andel, b.andel));
   const perioder = refusjonsandeler.flatMap(andel => andel.refusjonsperioder);
   const { timelineProps, controllerElement } = useTidslinje({
     perioder: perioder.map(periode => ({
@@ -40,13 +43,13 @@ export const RefusjonsTidslinje = ({
         {controllerElement}
       </HStack>
       <Timeline {...timelineProps}>
-        {refusjonsandeler.map((andel, andelIndex) => (
+        {sorterteAndeler.map(({ andel, andelIndex }) => (
           <Timeline.Row
             key={refusjonsandelNøkkel(andel)}
             label={
               <HStack gap="space-8" wrap={false} maxWidth="15rem">
                 <Buildings3Icon aria-hidden style={{ flexShrink: 0 }} />
-                <Tooltip content={formaterArbeidsgiverNavn(andel)} describesChild>
+                <Tooltip content={formaterArbeidsgiverNavn(andel)} describesChild maxChar={120}>
                   <BodyShort
                     as="h3"
                     size="small"

@@ -4,7 +4,15 @@ import { FormattedMessage } from 'react-intl';
 import { BodyShort, Box, ErrorMessage, Heading, HStack, VStack } from '@navikt/ds-react';
 
 import { RhfForm, RhfTextarea, SubmitButton } from '@navikt/ft-form-hooks';
-import { hasValidDate, hasValidInteger, maxLength, minLength, minValue, required } from '@navikt/ft-form-validators';
+import {
+  hasValidDate,
+  hasValidInteger,
+  maxLength,
+  maxValueFormatted,
+  minLength,
+  minValue,
+  required,
+} from '@navikt/ft-form-validators';
 import { AssessedBy } from '@navikt/ft-plattform-komponenter';
 import type { ArbeidsgiverOpplysningerPerId } from '@navikt/ft-types';
 import { formaterArbeidsgiver, notEmpty, sortPeriodsByFom, TIDENES_ENDE } from '@navikt/ft-utils';
@@ -21,6 +29,8 @@ import { refusjonsandelNøkkel } from './utils/andelUtils';
 import { erEndretRefusjonsperiode } from './utils/overstyring/erEndretRefusjonsperiode';
 import { erGyldigeLåstePerioder } from './utils/overstyring/erGyldigeLåstePerioder';
 import { erGyldigOppdeling } from './utils/overstyring/erGyldigOppdeling';
+import { erGyldigeOpphør, erGyldigOpphør, erGyldigOpphørsutkast } from './utils/overstyring/opphørRefusjon';
+import { MAKS_REFUSJON_PR_MÅNED } from './utils/overstyring/refusjonsgrenser';
 import { utledRefusjonsperioder } from './utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
@@ -31,6 +41,7 @@ interface Props {
   åpneDokument: (journalpostId: string, dokumentId: string) => void;
   readOnly: boolean;
   erOverstyrer: boolean;
+  kunOpphørAvRefusjon?: boolean;
   submitCallback: (aksjonspunktData: OverstyrRefusjonskravSubmitType) => Promise<void>;
   formData?: OverstyrRefusjonFormValues;
   setFormData: (data: OverstyrRefusjonFormValues) => void;
@@ -44,6 +55,7 @@ export const RefusjonskravForm = ({
   åpneDokument,
   readOnly,
   erOverstyrer,
+  kunOpphørAvRefusjon = false,
   submitCallback,
   formData,
   setFormData,
@@ -57,7 +69,6 @@ export const RefusjonskravForm = ({
   );
 
   const formMethods = useForm<OverstyrRefusjonFormValues>({
-    mode: 'onChange',
     defaultValues: formData ?? initialFormData,
   });
 
@@ -66,7 +77,15 @@ export const RefusjonskravForm = ({
     name: ['refusjonsandeler', 'erOverstyring', 'begrunnelse'],
   });
 
-  const harGyldigePerioder = erGyldigeAndeler(andeler, originaleRefusjonsandeler);
+  const harGyldigeOpphørsperioder =
+    !kunOpphørAvRefusjon ||
+    erGyldigeOpphør(
+      andeler,
+      originaleRefusjonsandeler,
+      formMethods.formState.isSubmitted && !formMethods.formState.isSubmitSuccessful
+        ? erGyldigOpphør
+        : erGyldigOpphørsutkast,
+    );
   const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, originaleRefusjonsandeler));
   const andelerTilVisning = utledAndelerTilVisning(andeler, originaleRefusjonsandeler);
 
@@ -104,11 +123,18 @@ export const RefusjonskravForm = ({
     <RhfForm
       formMethods={formMethods}
       setDataOnUnmount={setFormData}
-      onSubmit={values =>
-        erOverstyringRedigerbar &&
-        erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler) &&
-        submitCallback(transformValues(values, originaleRefusjonsandeler))
-      }
+      onSubmit={values => {
+        if (!erOverstyringRedigerbar) {
+          return;
+        }
+        if (!erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler, kunOpphørAvRefusjon)) {
+          if (kunOpphørAvRefusjon) {
+            formMethods.setError('root.refusjonsperioder', { type: 'validate' });
+          }
+          return;
+        }
+        return submitCallback(transformValues(values, originaleRefusjonsandeler));
+      }}
     >
       <VStack gap="space-20">
         <HStack gap="space-16" align="center">
@@ -138,19 +164,27 @@ export const RefusjonskravForm = ({
           </ErrorMessage>
         )}
 
+        {erOverstyringRedigerbar && !harGyldigeOpphørsperioder && (
+          <ErrorMessage role="alert" size="small" showIcon>
+            <FormattedMessage id="RefusjonskravForm.UgyldigOpphør" />
+          </ErrorMessage>
+        )}
+
         <RefusjonskravTabell
           rader={andelerTilVisning}
           dokumenter={dokumenter}
-          åpneDokument={åpneDokument}
           åpneRader={openRowsIndices}
           onOpenChange={onOpenChange}
           formaterArbeidsgiverNavn={formaterAndelNavn(arbeidsgiverOpplysningerPerId)}
-          renderRowContent={(andel, andelIndex) => (
+          renderRowContent={(andel, andelIndex, dokument) => (
             <RefusjonskravOverstyring
               key={refusjonsandelNøkkel(andel)}
               andelIndex={andelIndex}
               opprinneligAndel={finnOpprinneligAndel(andel, originaleRefusjonsandeler)}
               readOnly={erOverstyringReadOnly}
+              kunOpphørAvRefusjon={kunOpphørAvRefusjon}
+              dokument={dokument}
+              åpneDokument={åpneDokument}
             />
           )}
         />
@@ -171,12 +205,7 @@ export const RefusjonskravForm = ({
 
         {erOverstyringRedigerbar && (
           <HStack gap="space-8">
-            <SubmitButton
-              isReadOnly={false}
-              isSubmitting={formMethods.formState.isSubmitting}
-              isSubmittable={formMethods.formState.isValid && harGyldigePerioder}
-              hasErrors={Object.keys(formMethods.formState.errors).length > 0}
-            />
+            <SubmitButton isReadOnly={false} isSubmitting={formMethods.formState.isSubmitting} isSubmittable />
           </HStack>
         )}
       </VStack>
@@ -235,7 +264,12 @@ const buildInitialValues = (
   })),
 });
 
-const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndeler: RefusjonsandelDto[]) =>
+const erGyldigeAndeler = (
+  andeler: RefusjonsAndelFormValues[],
+  opprinneligeAndeler: RefusjonsandelDto[],
+  kunOpphørAvRefusjon: boolean,
+) =>
+  (!kunOpphørAvRefusjon || erGyldigeOpphør(andeler, opprinneligeAndeler)) &&
   andeler.every(andel => {
     const original = finnOpprinneligAndel(andel, opprinneligeAndeler);
     const perioder = utledRefusjonsperioder(andel.refusjonsperioder, original);
@@ -245,10 +279,16 @@ const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndel
       perioder.every(periode => !erEndretRefusjonsperiode(periode, original) || !!periode.overstyringÅrsak) &&
       andel.refusjonsperioder.every(periode => {
         const beløp = periode.refusjonPrMnd ?? '';
-        return !required(beløp) && !hasValidInteger(beløp) && !minValue(0)(beløp);
+        return (
+          !required(beløp) &&
+          !hasValidInteger(beløp) &&
+          !minValue(0)(beløp) &&
+          !maxValueFormatted(MAKS_REFUSJON_PR_MÅNED)(beløp)
+        );
       })
     );
-  }) && !harOverlapp(utledRefusjonskrav(andeler, opprinneligeAndeler));
+  }) &&
+  !harOverlapp(utledRefusjonskrav(andeler, opprinneligeAndeler));
 
 const utledRefusjonskrav = (
   andeler: RefusjonsAndelFormValues[],

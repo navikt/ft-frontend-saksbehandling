@@ -30,15 +30,9 @@ export const refusjonsandelerMedTilkommetArbeidsforhold: RefusjonsandelDto[] = [
     erTilkommetAndel: true,
     refusjonsperioder: [
       {
-        fom: '2026-11-09',
-        tom: '2027-01-08',
-        refusjonPrMnd: 10000,
-        refusjonUtfall: 'INNVILGET',
-      },
-      {
-        fom: '2027-01-09',
+        fom: '2026-09-01',
         tom: TIDENES_ENDE,
-        refusjonPrMnd: 5000,
+        refusjonPrMnd: 10000,
         refusjonUtfall: 'INNVILGET',
       },
     ],

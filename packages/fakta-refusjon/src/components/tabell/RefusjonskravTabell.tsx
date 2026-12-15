@@ -2,18 +2,17 @@ import { type ReactNode, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { BriefcaseClockIcon, HourglassBottomFilledIcon, PersonHeadsetIcon } from '@navikt/aksel-icons';
-import { Button, type SortState, Table, Tag, VStack } from '@navikt/ds-react';
+import { type SortState, Table, Tag, VStack } from '@navikt/ds-react';
 
 import { BeløpLabel, DateLabel, NoWrap, PeriodLabel } from '@navikt/ft-ui-komponenter';
 
 import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
-import { refusjonsandelNøkkel } from '../../utils/andelUtils';
+import { finnRefusjonsstart, refusjonsandelNøkkel, sammenlignAndelerEtterRefusjonsstart } from '../../utils/andelUtils';
 
 interface Props {
   rader: RefusjonsandelDto[];
   dokumenter: Saksdokument[];
-  åpneDokument: (journalpostId: string, dokumentId: string) => void;
-  renderRowContent: (andel: RefusjonsandelDto, andelIndex: number) => ReactNode;
+  renderRowContent: (andel: RefusjonsandelDto, andelIndex: number, dokument?: Saksdokument) => ReactNode;
   åpneRader: Set<number>;
   onOpenChange: (index: number, open: boolean) => void;
   formaterArbeidsgiverNavn: (andel: RefusjonsandelDto) => string;
@@ -26,20 +25,23 @@ interface RefusjonSortering extends SortState {
 export const RefusjonskravTabell = ({
   rader,
   dokumenter,
-  åpneDokument,
   renderRowContent,
   formaterArbeidsgiverNavn,
   åpneRader,
   onOpenChange,
 }: Props) => {
-  const [sortering, setSortering] = useState<RefusjonSortering>({
-    orderBy: 'refusjonFra',
-    direction: 'ascending',
-  });
+  const [sortering, setSortering] = useState<RefusjonSortering>();
 
-  const sorterteRader = rader
-    .map((andel, andelIndex) => ({ andel, andelIndex }))
-    .toSorted(sammenlignRader(sortering, formaterArbeidsgiverNavn));
+  const raderMedIndeks = rader.map((andel, andelIndex) => ({
+    andel,
+    andelIndex,
+    dokument: dokumenter.find(d => d.journalpostId === andel.journalpostId),
+  }));
+  const sorterteRader = raderMedIndeks.toSorted(
+    sortering
+      ? sammenlignRader(sortering, formaterArbeidsgiverNavn)
+      : (a, b) => sammenlignAndelerEtterRefusjonsstart(a.andel, b.andel),
+  );
 
   return (
     <Table
@@ -49,7 +51,7 @@ export const RefusjonskravTabell = ({
           setSortering({
             orderBy,
             direction:
-              orderBy === sortering.orderBy && sortering.direction === 'ascending' ? 'descending' : 'ascending',
+              orderBy === sortering?.orderBy && sortering.direction === 'ascending' ? 'descending' : 'ascending',
           });
         }
       }}
@@ -71,17 +73,13 @@ export const RefusjonskravTabell = ({
           <Table.HeaderCell textSize="small">
             <FormattedMessage id="RefusjonskravTabell.Merknad" />
           </Table.HeaderCell>
-          <Table.HeaderCell textSize="small">
-            <FormattedMessage id="RefusjonskravTabell.Inntektsmelding" />
-          </Table.HeaderCell>
           <Table.HeaderCell textSize="small" />
         </Table.Row>
       </Table.Header>
       <Table.Body>
-        {sorterteRader.map(({ andel, andelIndex }) => {
-          const { refusjonsperioder, journalpostId } = andel;
-          const content = renderRowContent(andel, andelIndex);
-          const dokument = dokumenter.find(d => d.journalpostId === journalpostId);
+        {sorterteRader.map(({ andel, andelIndex, dokument }) => {
+          const { refusjonsperioder } = andel;
+          const content = renderRowContent(andel, andelIndex, dokument);
 
           return (
             <Table.ExpandableRow
@@ -140,22 +138,6 @@ export const RefusjonskravTabell = ({
                   )}
                 </VStack>
               </Table.DataCell>
-
-              <Table.DataCell textSize="small">
-                {dokument && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    onClick={event => {
-                      event.stopPropagation();
-                      åpneDokument(dokument.journalpostId, dokument.dokumentId);
-                    }}
-                  >
-                    <FormattedMessage id="RefusjonskravTabell.ÅpnePDF" />
-                  </Button>
-                )}
-              </Table.DataCell>
             </Table.ExpandableRow>
           );
         })}
@@ -183,9 +165,3 @@ const sammenlignRader =
       a.andelIndex - b.andelIndex
     );
   };
-
-const finnRefusjonsstart = (andel: RefusjonsandelDto) =>
-  andel.refusjonsperioder.reduce<string | undefined>(
-    (første, periode) => (!første || periode.fom < første ? periode.fom : første),
-    undefined,
-  );
