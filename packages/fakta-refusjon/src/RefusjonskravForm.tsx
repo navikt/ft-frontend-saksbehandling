@@ -21,6 +21,7 @@ import { refusjonsandelNøkkel } from './utils/andelUtils';
 import { erEndretRefusjonsperiode } from './utils/overstyring/erEndretRefusjonsperiode';
 import { erGyldigeLåstePerioder } from './utils/overstyring/erGyldigeLåstePerioder';
 import { erGyldigOppdeling } from './utils/overstyring/erGyldigOppdeling';
+import { erGyldigOpphør } from './utils/overstyring/opphørRefusjon';
 import { utledRefusjonsperioder } from './utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
@@ -31,6 +32,7 @@ interface Props {
   åpneDokument: (journalpostId: string, dokumentId: string) => void;
   readOnly: boolean;
   erOverstyrer: boolean;
+  kunOpphørAvRefusjon?: boolean;
   submitCallback: (aksjonspunktData: OverstyrRefusjonskravSubmitType) => Promise<void>;
   formData?: OverstyrRefusjonFormValues;
   setFormData: (data: OverstyrRefusjonFormValues) => void;
@@ -44,6 +46,7 @@ export const RefusjonskravForm = ({
   åpneDokument,
   readOnly,
   erOverstyrer,
+  kunOpphørAvRefusjon = false,
   submitCallback,
   formData,
   setFormData,
@@ -66,7 +69,8 @@ export const RefusjonskravForm = ({
     name: ['refusjonsandeler', 'erOverstyring', 'begrunnelse'],
   });
 
-  const harGyldigePerioder = erGyldigeAndeler(andeler, originaleRefusjonsandeler);
+  const harGyldigePerioder = erGyldigeAndeler(andeler, originaleRefusjonsandeler, kunOpphørAvRefusjon);
+  const harGyldigeOpphør = !kunOpphørAvRefusjon || erGyldigeOpphør(andeler, originaleRefusjonsandeler);
   const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, originaleRefusjonsandeler));
   const andelerTilVisning = utledAndelerTilVisning(andeler, originaleRefusjonsandeler);
 
@@ -106,7 +110,7 @@ export const RefusjonskravForm = ({
       setDataOnUnmount={setFormData}
       onSubmit={values =>
         erOverstyringRedigerbar &&
-        erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler) &&
+        erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler, kunOpphørAvRefusjon) &&
         submitCallback(transformValues(values, originaleRefusjonsandeler))
       }
     >
@@ -138,6 +142,12 @@ export const RefusjonskravForm = ({
           </ErrorMessage>
         )}
 
+        {erOverstyringRedigerbar && !harGyldigeOpphør && (
+          <ErrorMessage role="alert" size="small" showIcon>
+            <FormattedMessage id="RefusjonskravForm.UgyldigOpphør" />
+          </ErrorMessage>
+        )}
+
         <RefusjonskravTabell
           rader={andelerTilVisning}
           dokumenter={dokumenter}
@@ -151,6 +161,7 @@ export const RefusjonskravForm = ({
               andelIndex={andelIndex}
               opprinneligAndel={finnOpprinneligAndel(andel, originaleRefusjonsandeler)}
               readOnly={erOverstyringReadOnly}
+              kunOpphørAvRefusjon={kunOpphørAvRefusjon}
             />
           )}
         />
@@ -235,7 +246,12 @@ const buildInitialValues = (
   })),
 });
 
-const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndeler: RefusjonsandelDto[]) =>
+const erGyldigeAndeler = (
+  andeler: RefusjonsAndelFormValues[],
+  opprinneligeAndeler: RefusjonsandelDto[],
+  kunOpphørAvRefusjon: boolean,
+) =>
+  (!kunOpphørAvRefusjon || erGyldigeOpphør(andeler, opprinneligeAndeler)) &&
   andeler.every(andel => {
     const original = finnOpprinneligAndel(andel, opprinneligeAndeler);
     const perioder = utledRefusjonsperioder(andel.refusjonsperioder, original);
@@ -248,7 +264,15 @@ const erGyldigeAndeler = (andeler: RefusjonsAndelFormValues[], opprinneligeAndel
         return !required(beløp) && !hasValidInteger(beløp) && !minValue(0)(beløp);
       })
     );
-  }) && !harOverlapp(utledRefusjonskrav(andeler, opprinneligeAndeler));
+  }) &&
+  !harOverlapp(utledRefusjonskrav(andeler, opprinneligeAndeler));
+
+const erGyldigeOpphør = (andeler: RefusjonsAndelFormValues[], opprinneligeAndeler: RefusjonsandelDto[]) =>
+  andeler.length === opprinneligeAndeler.length &&
+  opprinneligeAndeler.every(original => {
+    const tilhørendeAndeler = andeler.filter(andel => refusjonsandelNøkkel(andel) === refusjonsandelNøkkel(original));
+    return tilhørendeAndeler.length === 1 && erGyldigOpphør(tilhørendeAndeler[0].refusjonsperioder, original);
+  });
 
 const utledRefusjonskrav = (
   andeler: RefusjonsAndelFormValues[],

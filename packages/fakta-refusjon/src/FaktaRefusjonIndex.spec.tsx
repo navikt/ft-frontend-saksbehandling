@@ -12,6 +12,14 @@ const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('FaktaRefusjonIndex', () => {
+  it('sender opphørsmodus fra den offentlige propen til editoren', async () => {
+    render(<stories.OpphørAvRefusjon.Component />);
+    await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
+    expect(screen.getAllByRole('button', { name: 'Opphør refusjon' })).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Refusjonsbeløp per måned' })).not.toBeInTheDocument();
+  });
+
   it('viser tilkommet-merknad bare for den nye andelen og hele lange arbeidsgivernavn', async () => {
     render(<TilkommetArbeidsforhold.Component />);
 

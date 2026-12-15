@@ -21,6 +21,7 @@ const meta = preview.meta({
     aksjonspunkt: [] as AksjonspunktRefusjon[],
     readOnly: true,
     erOverstyrer: false,
+    kunOpphørAvRefusjon: false,
     arbeidsgiverOpplysningerPerId,
     dokumenter,
     åpneDokument: action('åpneDokument'),
@@ -48,6 +49,72 @@ export const Førstegangsoverstyring = meta.story({
 
 export const IngenRefusjonsandeler = meta.story({
   args: {},
+});
+
+export const OpphørAvRefusjon = meta.story({
+  args: {
+    refusjonsandeler: refusjonsandelerMedFørstegangsoverstyring,
+    readOnly: false,
+    erOverstyrer: true,
+    kunOpphørAvRefusjon: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Med kunOpphørAvRefusjon kan overstyrer bare legge til én løpende periode med 0 kr per andel. ' +
+          'Eksisterende perioder er låst. Fjern propen eller sett den til false for å tillate fri redigering.',
+      },
+    },
+  },
+});
+
+export const OpphørEtterTidligereOverstyring = meta.story({
+  args: {
+    refusjonsandeler: refusjonsandelerMedTidligereOverstyring,
+    readOnly: false,
+    erOverstyrer: true,
+    kunOpphørAvRefusjon: true,
+    aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Tidligere overstyring' }],
+  },
+});
+
+export const AlleredeOpphørtRefusjon = meta.story({
+  args: {
+    refusjonsandeler: [
+      {
+        arbeidsgiverIdent: '999999999',
+        journalpostId: '123456789',
+        kilde: 'SAKSBEHANDLER',
+        refusjonsperioder: [
+          {
+            fom: '2025-01-01',
+            tom: '2025-03-31',
+            refusjonPrMnd: 42000,
+            refusjonUtfall: 'INNVILGET',
+            overstyringÅrsak: 'UTMELDT',
+          },
+          {
+            fom: '2025-04-01',
+            tom: '9999-12-31',
+            refusjonPrMnd: 0,
+            refusjonUtfall: 'INNVILGET',
+            overstyringÅrsak: 'UTMELDT',
+          },
+        ],
+      },
+    ],
+    readOnly: false,
+    erOverstyrer: true,
+    kunOpphørAvRefusjon: true,
+    aksjonspunkt: [
+      {
+        kode: 'OVERSTYR_REFUSJONSKRAV',
+        status: 'UTFO',
+        begrunnelse: 'Arbeidsgiver har meldt at refusjonskravet skal opphøre fra 1. april 2025.',
+      },
+    ],
+  },
 });
 
 export const TilkommetArbeidsforhold = meta.story({

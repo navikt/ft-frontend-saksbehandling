@@ -16,6 +16,7 @@
   "RefusjonskravForm.Årsak.ALLEREDE_DIREKTE_UTBETALT": "Allerede utbetalt direkte",
   "RefusjonskravForm.RefusjonsbeløpPrMnd": "Refusjonsbeløp per måned",
   "RefusjonskravForm.OverlappendeKrav": "Refusjonskrav fra ulike kilder overlapper for samme arbeidsgiver. Avklar hvilke perioder som skal gjelde før du sender inn.",
+  "RefusjonskravForm.UgyldigOpphør": "Du kan bare legge til én løpende periode med 0 kr på slutten av hver andel. Velg en gyldig opphørsdato og årsak. Eksisterende perioder kan ikke redigeres.",
 
   "RefusjonskravOverstyring.Periode": "Periode {nummer}",
   "RefusjonskravOverstyring.Fom": "Periode fra og med",
@@ -25,6 +26,10 @@
   "RefusjonskravOverstyring.AvslåttEtterFrist": "Perioden kan ikke overstyres fordi refusjonskravet ble sendt inn etter fristen.",
   "RefusjonskravOverstyring.EndretLåstPeriode": "Perioder som er avslått fordi refusjonskravet ble sendt inn etter fristen, kan ikke endres, deles opp eller slettes.",
   "RefusjonskravOverstyring.LeggTilPeriode": "Legg til periode",
+  "RefusjonskravOverstyring.OpphørRefusjon": "Opphør refusjon",
+  "RefusjonskravOverstyring.Opphørsdato": "Opphørsdato",
+  "RefusjonskravOverstyring.UgyldigOpphørsdato": "Velg en opphørsdato innenfor perioden {periode}.",
+  "RefusjonskravOverstyring.KanIkkeOpphøre": "Du kan ikke opphøre refusjonen når siste periode er avslått, har 0 kr eller mangler.",
   "RefusjonskravOverstyring.FjernPeriode": "Fjern periode {nummer}",
   "RefusjonskravOverstyring.UgyldigOppdeling": "Periodene kan ikke starte før opprinnelig fra-dato og må være uten hull eller overlapp. Opprinnelige perioder: {perioder}.",
 

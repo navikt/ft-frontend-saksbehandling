@@ -20,6 +20,7 @@ export interface FaktaRefusjonIndexProps {
   arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId;
   readOnly: boolean;
   erOverstyrer: boolean;
+  kunOpphørAvRefusjon?: boolean;
   submitCallback: (aksjonspunktData: OverstyrRefusjonskravSubmitType) => Promise<void>;
   formData?: OverstyrRefusjonFormValues;
   setFormData: (data: OverstyrRefusjonFormValues) => void;
@@ -33,6 +34,7 @@ export const FaktaRefusjonIndex = ({
   arbeidsgiverOpplysningerPerId,
   readOnly,
   erOverstyrer,
+  kunOpphørAvRefusjon = false,
   submitCallback,
   formData,
   setFormData,
@@ -45,6 +47,7 @@ export const FaktaRefusjonIndex = ({
       arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
       readOnly={readOnly}
       erOverstyrer={erOverstyrer}
+      kunOpphørAvRefusjon={kunOpphørAvRefusjon}
       submitCallback={submitCallback}
       formData={formData}
       setFormData={setFormData}
