@@ -14,6 +14,37 @@ export const finnSisteOpphørbarePeriode = (andel: RefusjonsandelDto) => {
     : undefined;
 };
 
+export const utledPerioderUtenOpphør = (andel: RefusjonsandelDto): RefusjonsperiodeDto[] | undefined => {
+  const perioder = andel.refusjonsperioder.toSorted(sortPeriodsByFom);
+  const opphør = perioder.at(-1);
+  const forrige = perioder.at(-2);
+  if (
+    andel.kilde !== 'SAKSBEHANDLER' ||
+    !opphør ||
+    opphør.refusjonPrMnd !== 0 ||
+    opphør.refusjonUtfall !== 'INNVILGET' ||
+    !erGyldigÅrsak(opphør.overstyringÅrsak) ||
+    (opphør.tom || TIDENES_ENDE) !== TIDENES_ENDE ||
+    !forrige ||
+    forrige.refusjonPrMnd <= 0 ||
+    !forrige.refusjonUtfall ||
+    forrige.refusjonUtfall === 'AVSLÅTT' ||
+    !forrige.tom ||
+    addDaysToDate(forrige.tom, 1) !== opphør.fom
+  ) {
+    return undefined;
+  }
+  return perioder.slice(0, -1).map(periode =>
+    periode === forrige
+      ? {
+          ...periode,
+          tom: TIDENES_ENDE,
+          overstyringÅrsak: periode.overstyringÅrsak ?? opphør.overstyringÅrsak,
+        }
+      : periode,
+  );
+};
+
 export const opphørsdatoGrenser = (sistePeriode: RefusjonsperiodeDto) => ({
   fom: addDaysToDate(sistePeriode.fom, 1),
   tom: !sistePeriode.tom || sistePeriode.tom === TIDENES_ENDE ? TIDENES_ENDE : addDaysToDate(sistePeriode.tom, 1),
@@ -31,7 +62,7 @@ export const erGyldigOpphør = (perioder: RefusjonPeriode[], original: Refusjons
   if (!erGyldigOpphørsutkast(perioder, original)) {
     return false;
   }
-  if (perioder.length === original.refusjonsperioder.length) {
+  if (perioder.length <= original.refusjonsperioder.length) {
     return true;
   }
   const siste = finnSisteOpphørbarePeriode(original);
@@ -45,6 +76,13 @@ export const erGyldigOpphørsutkast = (perioder: RefusjonPeriode[], original: Re
 
   if (sorterte.length === opprinnelige.length) {
     return sorterte.every((periode, index) => erSammePeriode(periode, opprinnelige[index]));
+  }
+
+  if (sorterte.length === opprinnelige.length - 1) {
+    const reversertePerioder = utledPerioderUtenOpphør(original);
+    return (
+      !!reversertePerioder && sorterte.every((periode, index) => erSammePeriode(periode, reversertePerioder[index]))
+    );
   }
 
   const siste = finnSisteOpphørbarePeriode(original);

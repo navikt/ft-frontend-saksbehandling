@@ -60,7 +60,6 @@ export const RefusjonskravForm = ({
   );
 
   const formMethods = useForm<OverstyrRefusjonFormValues>({
-    mode: kunOpphørAvRefusjon ? 'onTouched' : 'onChange',
     defaultValues: formData ?? initialFormData,
   });
 
@@ -69,7 +68,6 @@ export const RefusjonskravForm = ({
     name: ['refusjonsandeler', 'erOverstyring', 'begrunnelse'],
   });
 
-  const harGyldigePerioder = erGyldigeAndeler(andeler, originaleRefusjonsandeler, kunOpphørAvRefusjon);
   const harGyldigeOpphørsutkast =
     !kunOpphørAvRefusjon || erGyldigeOpphør(andeler, originaleRefusjonsandeler, erGyldigOpphørsutkast);
   const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, originaleRefusjonsandeler));
@@ -152,17 +150,18 @@ export const RefusjonskravForm = ({
         <RefusjonskravTabell
           rader={andelerTilVisning}
           dokumenter={dokumenter}
-          åpneDokument={åpneDokument}
           åpneRader={openRowsIndices}
           onOpenChange={onOpenChange}
           formaterArbeidsgiverNavn={formaterAndelNavn(arbeidsgiverOpplysningerPerId)}
-          renderRowContent={(andel, andelIndex) => (
+          renderRowContent={(andel, andelIndex, dokument) => (
             <RefusjonskravOverstyring
               key={refusjonsandelNøkkel(andel)}
               andelIndex={andelIndex}
               opprinneligAndel={finnOpprinneligAndel(andel, originaleRefusjonsandeler)}
               readOnly={erOverstyringReadOnly}
               kunOpphørAvRefusjon={kunOpphørAvRefusjon}
+              dokument={dokument}
+              åpneDokument={åpneDokument}
             />
           )}
         />
@@ -183,12 +182,7 @@ export const RefusjonskravForm = ({
 
         {erOverstyringRedigerbar && (
           <HStack gap="space-8">
-            <SubmitButton
-              isReadOnly={false}
-              isSubmitting={formMethods.formState.isSubmitting}
-              isSubmittable={formMethods.formState.isValid && harGyldigePerioder}
-              hasErrors={Object.keys(formMethods.formState.errors).length > 0}
-            />
+            <SubmitButton isReadOnly={false} isSubmitting={formMethods.formState.isSubmitting} isSubmittable />
           </HStack>
         )}
       </VStack>

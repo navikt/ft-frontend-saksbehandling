@@ -63,7 +63,6 @@ const renderTabell = (raderTilVisning: RefusjonsandelDto[]) =>
     <RefusjonskravTabell
       rader={raderTilVisning}
       dokumenter={[]}
-      åpneDokument={vi.fn()}
       renderRowContent={() => null}
       åpneRader={new Set()}
       onOpenChange={vi.fn()}

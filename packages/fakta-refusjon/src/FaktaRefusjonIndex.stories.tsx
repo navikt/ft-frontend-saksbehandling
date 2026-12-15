@@ -1,6 +1,7 @@
 import { action } from 'storybook/actions';
 
 import preview from '../../internal/storybook/.storybook/preview';
+import { refusjonsandelerMedOpphørtRefusjon } from '../testdata/alleredeOpphørtRefusjon';
 import { arbeidsgiverOpplysningerPerId } from '../testdata/arbeidsgiverOpplysningerPerId';
 import { dokumenter } from '../testdata/dokumenter';
 import { refusjonsandelerMedFørstegangsoverstyring } from '../testdata/førstegangsoverstyring';
@@ -9,16 +10,22 @@ import { refusjonsandelerMedTidligereOverstyring } from '../testdata/tidligereOv
 import { refusjonsandelerMedTilkommetArbeidsforhold } from '../testdata/tilkommetArbeidsforhold';
 import { FaktaRefusjonIndex } from './FaktaRefusjonIndex';
 import type { AksjonspunktRefusjon, OverstyrRefusjonskravSubmitType } from './types/aksjonspunkt';
-import type { RefusjonsandelDto } from './types/dataTypes';
 
 import '@navikt/ft-plattform-komponenter/dist/style.css';
 import '@navikt/ft-ui-komponenter/dist/style.css';
 
+const utførtOverstyring: AksjonspunktRefusjon = {
+  kode: 'OVERSTYR_REFUSJONSKRAV',
+  status: 'UTFO',
+  begrunnelse: 'Arbeidsgiver har meldt at refusjonskravet skal opphøre fra 1. april 2025.',
+  vurdertAv: 'S123456',
+  vurdertTidspunkt: '2026-10-23T16:01:39.853',
+};
+
 const meta = preview.meta({
   component: FaktaRefusjonIndex,
   args: {
-    refusjonsandeler: [] as RefusjonsandelDto[],
-    aksjonspunkt: [] as AksjonspunktRefusjon[],
+    aksjonspunkt: [],
     readOnly: true,
     erOverstyrer: false,
     kunOpphørAvRefusjon: false,
@@ -30,90 +37,17 @@ const meta = preview.meta({
   },
 });
 
+export const IngenRefusjonsandeler = meta.story({
+  args: {
+    refusjonsandeler: [],
+  },
+});
+
 export const Førstegangsoverstyring = meta.story({
   args: {
     refusjonsandeler: refusjonsandelerMedFørstegangsoverstyring,
     readOnly: false,
     erOverstyrer: true,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Klikk Overstyr for å starte førstegangsoverstyring. Avbryt overstyring viser Overstyr-knappen igjen. ' +
-          'Overstyringsaksjonspunktet opprettes først ved innsending og får status UTFO.',
-      },
-    },
-  },
-});
-
-export const IngenRefusjonsandeler = meta.story({
-  args: {},
-});
-
-export const OpphørAvRefusjon = meta.story({
-  args: {
-    refusjonsandeler: refusjonsandelerMedFørstegangsoverstyring,
-    readOnly: false,
-    erOverstyrer: true,
-    kunOpphørAvRefusjon: true,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Med kunOpphørAvRefusjon kan overstyrer bare legge til én løpende periode med 0 kr per andel. ' +
-          'Eksisterende perioder er låst. Fjern propen eller sett den til false for å tillate fri redigering.',
-      },
-    },
-  },
-});
-
-export const OpphørEtterTidligereOverstyring = meta.story({
-  args: {
-    refusjonsandeler: refusjonsandelerMedTidligereOverstyring,
-    readOnly: false,
-    erOverstyrer: true,
-    kunOpphørAvRefusjon: true,
-    aksjonspunkt: [{ kode: 'OVERSTYR_REFUSJONSKRAV', status: 'UTFO', begrunnelse: 'Tidligere overstyring' }],
-  },
-});
-
-export const AlleredeOpphørtRefusjon = meta.story({
-  args: {
-    refusjonsandeler: [
-      {
-        arbeidsgiverIdent: '999999999',
-        journalpostId: '123456789',
-        kilde: 'SAKSBEHANDLER',
-        refusjonsperioder: [
-          {
-            fom: '2025-01-01',
-            tom: '2025-03-31',
-            refusjonPrMnd: 42000,
-            refusjonUtfall: 'INNVILGET',
-            overstyringÅrsak: 'UTMELDT',
-          },
-          {
-            fom: '2025-04-01',
-            tom: '9999-12-31',
-            refusjonPrMnd: 0,
-            refusjonUtfall: 'INNVILGET',
-            overstyringÅrsak: 'UTMELDT',
-          },
-        ],
-      },
-    ],
-    readOnly: false,
-    erOverstyrer: true,
-    kunOpphørAvRefusjon: true,
-    aksjonspunkt: [
-      {
-        kode: 'OVERSTYR_REFUSJONSKRAV',
-        status: 'UTFO',
-        begrunnelse: 'Arbeidsgiver har meldt at refusjonskravet skal opphøre fra 1. april 2025.',
-      },
-    ],
   },
 });
 
@@ -136,14 +70,25 @@ export const TidligereOverstyring = meta.story({
     refusjonsandeler: refusjonsandelerMedTidligereOverstyring,
     readOnly: false,
     erOverstyrer: true,
-    aksjonspunkt: [
-      {
-        kode: 'OVERSTYR_REFUSJONSKRAV',
-        status: 'UTFO',
-        begrunnelse: 'Tidligere overstyring',
-        vurdertAv: 'S123456',
-        vurdertTidspunkt: '2026-10-23T16:01:39.853',
-      },
-    ],
+    aksjonspunkt: [utførtOverstyring],
+  },
+});
+
+export const OpphørAvRefusjon = meta.story({
+  args: {
+    refusjonsandeler: refusjonsandelerMedFørstegangsoverstyring,
+    readOnly: false,
+    erOverstyrer: true,
+    kunOpphørAvRefusjon: true,
+  },
+});
+
+export const TidligereOpphørtRefusjon = meta.story({
+  args: {
+    refusjonsandeler: refusjonsandelerMedOpphørtRefusjon,
+    readOnly: false,
+    erOverstyrer: true,
+    kunOpphørAvRefusjon: true,
+    aksjonspunkt: [utførtOverstyring],
   },
 });

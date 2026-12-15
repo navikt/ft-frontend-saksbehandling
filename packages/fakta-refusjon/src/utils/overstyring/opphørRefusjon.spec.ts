@@ -15,6 +15,40 @@ const original: RefusjonsandelDto = {
 };
 
 describe('opphørRefusjon', () => {
+  it.each([undefined, 'UTMELDT'] as const)(
+    'godtar reversering av tidligere opphør med opprinnelig årsak %s uten andre endringer',
+    overstyringÅrsak => {
+      const andel: RefusjonsandelDto = {
+        ...original,
+        kilde: 'SAKSBEHANDLER',
+        refusjonsperioder: [
+          original.refusjonsperioder[0],
+          { ...original.refusjonsperioder[1], overstyringÅrsak },
+          {
+            fom: '2025-07-01',
+            tom: TIDENES_ENDE,
+            refusjonPrMnd: 0,
+            refusjonUtfall: 'INNVILGET',
+            overstyringÅrsak: 'UTMELDT',
+          },
+        ],
+      };
+      const reversertePerioder: RefusjonPeriode[] = [
+        original.refusjonsperioder[0],
+        { ...original.refusjonsperioder[1], tom: TIDENES_ENDE, overstyringÅrsak: 'UTMELDT' },
+      ];
+
+      expect(erGyldigOpphørsutkast(reversertePerioder, andel)).toBe(true);
+      expect(erGyldigOpphør(reversertePerioder, andel)).toBe(true);
+      expect(
+        erGyldigOpphør(
+          reversertePerioder.map((periode, index) => (index === 0 ? { ...periode, refusjonPrMnd: 1 } : periode)),
+          andel,
+        ),
+      ).toBe(false);
+    },
+  );
+
   it.each(['', '01.', '2025-07-02', '2025-05-01'])(
     'godtar redigerbare felt i utkast fra %s uten å tillate innsending eller endret historikk',
     fom => {
