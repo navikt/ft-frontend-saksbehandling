@@ -16,9 +16,4 @@ export const arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId = {
     identifikator: '777777777',
     navn: 'Nordlys Teknologi AS',
   },
-  '666666666': {
-    erPrivatPerson: false,
-    identifikator: '666666666',
-    navn: 'Fjordglimt AS',
-  },
 };
