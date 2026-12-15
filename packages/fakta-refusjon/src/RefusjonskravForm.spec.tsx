@@ -94,6 +94,7 @@ describe('RefusjonskravForm', () => {
     });
     const rader = () =>
       screen.getAllByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
     expect(within(rader()[0]).getAllByRole('cell')[1]).toHaveTextContent('01.01.2025');
     await userEvent.click(within(rader()[0]).getByRole('button', { name: 'Vis mer' }));
     const beløp = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS')).getByRole(
@@ -1086,7 +1087,7 @@ describe('RefusjonskravForm', () => {
         originaleRefusjonsandeler: refusjonsandelerForTreArbeidsgivere.toReversed(),
       });
       await userEvent.click(screen.getByRole('button', { name: 'Arbeidsgiver' }));
-      await userEvent.click(getTidslinjePerioder()[0]);
+      await userEvent.click(getTidslinjePerioder()[3]);
 
       const innhold = within(getÅpentAndelInnhold('Nordlys Teknologi AS'));
       expect(innhold.getByText('28000')).toBeVisible();
@@ -1140,7 +1141,7 @@ describe('RefusjonskravForm', () => {
       },
     });
 
-    await userEvent.click(getTidslinjePerioder()[0]);
+    await userEvent.click(getTidslinjePerioder()[3]);
     expect(
       within(getÅpentAndelInnhold('Nordlys Teknologi AS')).getByRole('textbox', {
         name: 'Refusjonsbeløp per måned',
@@ -2023,6 +2024,28 @@ describe('RefusjonskravForm med bare opphør', () => {
     expect(screen.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled();
   });
 
+  it('viser opphørsfeil etter innsending med lukket rad og lar feltene rettes før ny innsending', async () => {
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+    renderOverstyring({ kunOpphørAvRefusjon: true, originaleRefusjonsandeler: [andel], submitCallback });
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Opphører refusjon');
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Opphør refusjon' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+    expect(submitCallback).not.toHaveBeenCalled();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Velg en gyldig opphørsdato og årsak.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Opphørsdato' }), '01.05.2025');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Årsak til overstyring' }), 'UTMELDT');
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mindre' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+  });
+
   it('låser eksisterende felt og sender ett løpende opphør med felles årsak uten å endre andre andeler', async () => {
     const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
     const annenAndel = refusjonsandelerForTreArbeidsgivere[1];
@@ -2076,6 +2099,52 @@ describe('RefusjonskravForm med bare opphør', () => {
         },
       ],
     });
+  });
+
+  it('legger til nytt opphør etter sletting av et tidligere opphør og sender inn ny dato og årsak', async () => {
+    const submitCallback = vi.fn<FormProps['submitCallback']>().mockResolvedValue(undefined);
+    const original: RefusjonsandelDto = {
+      ...andel,
+      kilde: 'SAKSBEHANDLER',
+      refusjonsperioder: [
+        andel.refusjonsperioder[0],
+        { ...andel.refusjonsperioder[1], overstyringÅrsak: 'UTMELDT' },
+        {
+          fom: '2025-07-01',
+          tom: TIDENES_ENDE,
+          refusjonPrMnd: 0,
+          refusjonUtfall: 'INNVILGET',
+          overstyringÅrsak: 'UTMELDT',
+        },
+      ],
+    };
+    renderOverstyring({ kunOpphørAvRefusjon: true, originaleRefusjonsandeler: [original], submitCallback });
+    await userEvent.click(screen.getByRole('button', { name: 'Vis mer' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fjern periode 3' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Opphør refusjon' }));
+    expect(screen.queryByRole('button', { name: 'Opphør refusjon' })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Flytter opphøret');
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+    expect(submitCallback).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Opphørsdato' }), '01.08.2025');
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Årsak til overstyring' }),
+      'ALLEREDE_DIREKTE_UTBETALT',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+    expect(submitCallback.mock.calls[0][0].overstyrteAndeler[0].refusjonsperioder).toEqual([
+      andel.refusjonsperioder[0],
+      { ...andel.refusjonsperioder[1], tom: '2025-07-31', overstyringÅrsak: 'ALLEREDE_DIREKTE_UTBETALT' },
+      {
+        fom: '2025-08-01',
+        tom: TIDENES_ENDE,
+        refusjonPrMnd: 0,
+        refusjonUtfall: 'INNVILGET',
+        overstyringÅrsak: 'ALLEREDE_DIREKTE_UTBETALT',
+      },
+    ]);
   });
 
   it('beholder opprinnelig årsak ved opphør etter siste sluttdato og gjenoppretter den når opphøret fjernes', async () => {

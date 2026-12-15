@@ -29,7 +29,6 @@ export const RhfSelect = <T extends FieldValues>({
   readOnly = false,
   hideValueOnDisable = false,
   onChange,
-  onBlur,
   hideLabel,
   isEdited,
   size = 'small',
@@ -81,10 +80,6 @@ export const RhfSelect = <T extends FieldValues>({
           onChange(evt);
         }
         field.onChange(evt);
-      }}
-      onBlur={event => {
-        onBlur?.(event);
-        field.onBlur();
       }}
       hideLabel={hideLabel}
       disabled={disabled}

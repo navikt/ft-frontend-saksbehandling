@@ -46,6 +46,22 @@ describe('opphørRefusjon', () => {
           andel,
         ),
       ).toBe(false);
+
+      const nyePerioder: RefusjonPeriode[] = [
+        ...reversertePerioder,
+        { ...andel.refusjonsperioder[2], opprinneligFom: '', fom: '2025-08-01' },
+      ];
+      expect(erGyldigOpphørsutkast(nyePerioder, andel)).toBe(true);
+      expect(erGyldigOpphør(nyePerioder, andel)).toBe(true);
+      const utenDato = nyePerioder.map(periode => (periode.opprinneligFom === '' ? { ...periode, fom: '' } : periode));
+      expect(erGyldigOpphørsutkast(utenDato, andel)).toBe(true);
+      expect(erGyldigOpphør(utenDato, andel)).toBe(false);
+      const utenÅrsak = nyePerioder.map((periode, index) =>
+        index === 0 ? periode : { ...periode, overstyringÅrsak: undefined },
+      );
+      expect(erGyldigOpphørsutkast(utenÅrsak, andel)).toBe(true);
+      expect(erGyldigOpphør(utenÅrsak, andel)).toBe(false);
+      expect(erGyldigOpphør([{ ...nyePerioder[0], refusjonPrMnd: 1 }, ...nyePerioder.slice(1)], andel)).toBe(false);
     },
   );
 

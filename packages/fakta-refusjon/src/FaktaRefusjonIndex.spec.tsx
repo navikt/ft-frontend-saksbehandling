@@ -21,108 +21,18 @@ const getTidslinjePerioder = () =>
   screen.getAllByRole('listitem').map(periode => within(periode).getAllByRole('button')[0]);
 
 describe('FaktaRefusjonIndex', () => {
-  it('fyller ut og sender inn opphør i opphørsmodus', async () => {
-    const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
-    render(<OpphørAvRefusjon.Component submitCallback={submitCallback} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
-    expect(screen.getAllByRole('button', { name: 'Opphør refusjon' })).toHaveLength(3);
-    expect(screen.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'Refusjonsbeløp per måned' })).not.toBeInTheDocument();
+  it('beholder overskriften og viser tomtilstand uten tabell eller overstyring når det ikke finnes andeler', () => {
+    render(<IngenRefusjonsandeler.Component />);
 
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
-    await userEvent.click(innhold.getByRole('button', { name: 'Opphør refusjon' }));
-    await userEvent.type(innhold.getByRole('textbox', { name: 'Opphørsdato' }), '01.05.2025');
-    await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), 'UTMELDT');
-    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Opphører refusjon');
-    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
-
-    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    expect(submitCallback.mock.calls[0][0]).toMatchObject({
-      '@type': 'OVERSTYR_REFUSJONSKRAV',
-      kode: 'OVERSTYR_REFUSJONSKRAV',
-      begrunnelse: 'Opphører refusjon',
-      overstyrteAndeler: [
-        {
-          arbeidsgiverIdent: '999999999',
-          kilde: 'SAKSBEHANDLER',
-          refusjonsperioder: [
-            { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 42000 },
-            {
-              fom: '2025-04-01',
-              tom: '2025-04-30',
-              refusjonPrMnd: 37500,
-              overstyringÅrsak: 'UTMELDT',
-            },
-            {
-              fom: '2025-05-01',
-              tom: TIDENES_ENDE,
-              refusjonPrMnd: 0,
-              refusjonUtfall: 'INNVILGET',
-              overstyringÅrsak: 'UTMELDT',
-            },
-          ],
-        },
-        { arbeidsgiverIdent: '888888888', kilde: 'INNTEKTSMELDING' },
-        { arbeidsgiverIdent: '777777777', kilde: 'INNTEKTSMELDING' },
-      ],
-    });
-  });
-
-  it('fjerner et tidligere innsendt opphør og sender inn fortsatt refusjon uten å endre historikken', async () => {
-    const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
-    render(<TidligereOpphørtRefusjon.Component submitCallback={submitCallback} />);
-    await userEvent.click(
-      within(screen.getByRole('row', { name: /Brunostfabrikken/ })).getByRole('button', { name: 'Vis mer' }),
-    );
-    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
-    expect(innhold.getAllByRole('button', { name: /Fjern periode/ })).toHaveLength(1);
-    expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
-    await userEvent.click(innhold.getByRole('button', { name: 'Fjern periode 3' }));
-    expect(innhold.queryByRole('region', { name: 'Periode 3' })).not.toBeInTheDocument();
-    expect(innhold.queryByRole('button', { name: /Fjern periode/ })).not.toBeInTheDocument();
-    await userEvent.clear(screen.getByRole('textbox', { name: 'Begrunnelse' }));
-    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Refusjonen skal likevel fortsette');
-    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
-
-    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
-    const [førsteAndel, annenAndel] = TidligereOpphørtRefusjon.input.args.refusjonsandeler;
-    expect(submitCallback.mock.calls[0][0]).toEqual({
-      '@type': 'OVERSTYR_REFUSJONSKRAV',
-      kode: 'OVERSTYR_REFUSJONSKRAV',
-      begrunnelse: 'Refusjonen skal likevel fortsette',
-      overstyrteAndeler: [
-        {
-          arbeidsgiverIdent: førsteAndel.arbeidsgiverIdent,
-          kilde: 'SAKSBEHANDLER',
-          refusjonsperioder: [
-            førsteAndel.refusjonsperioder[0],
-            { ...førsteAndel.refusjonsperioder[1], tom: TIDENES_ENDE },
-          ],
-        },
-        {
-          arbeidsgiverIdent: annenAndel.arbeidsgiverIdent,
-          kilde: annenAndel.kilde,
-          refusjonsperioder: annenAndel.refusjonsperioder,
-        },
-      ],
-    });
-  });
-
-  it('viser tilkommet-merknad bare for den nye andelen og hele lange arbeidsgivernavn', async () => {
-    render(<TilkommetArbeidsforhold.Component />);
-
-    expect(within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ })).getByText('Tilkommet')).toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Refusjonskrav' })).toBeVisible();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect(
-      within(screen.getByRole('row', { name: /Brunostfabrikken og/ })).queryByText('Tilkommet'),
-    ).not.toBeInTheDocument();
-    expect(getTidslinjePerioder()).toHaveLength(4);
-
-    const navn = screen.getByRole('heading', { level: 3, name: /Brunostfabrikken og ostehøvelproduksjonen/ });
-    await userEvent.hover(navn);
-
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS',
-    );
+      screen.getByText('Arbeidsgiver har ikke krevd refusjon. Pengene utbetales direkte til bruker.'),
+    ).toBeVisible();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
   it('viser fordelingsgrunnlagets fristavslag og innvilgede periode, og holder avslaget låst under overstyring', async () => {
@@ -156,20 +66,6 @@ describe('FaktaRefusjonIndex', () => {
     ).toHaveValue('10000');
   });
 
-  it('beholder overskriften og viser tomtilstand uten tabell eller overstyring når det ikke finnes andeler', () => {
-    render(<IngenRefusjonsandeler.Component />);
-
-    expect(screen.getByRole('heading', { level: 2, name: 'Refusjonskrav' })).toBeVisible();
-    expect(screen.getAllByRole('heading')).toHaveLength(1);
-    expect(
-      screen.getByText('Arbeidsgiver har ikke krevd refusjon. Pengene utbetales direkte til bruker.'),
-    ).toBeVisible();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-  });
-
   it('viser én innsendt-dato fra dokumentet per andel, uavhengig av periodene', async () => {
     render(<Førstegangsoverstyring.Component />);
 
@@ -177,9 +73,9 @@ describe('FaktaRefusjonIndex', () => {
     const brunostCeller = within(
       tabell.getByRole('row', { name: /Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS/ }),
     ).getAllByRole('cell');
-    expect(brunostCeller[3].textContent).toBe('20.12.2024');
+    expect(brunostCeller[3]).toHaveTextContent('20.12.2024');
     const ostehøvelCeller = within(tabell.getByRole('row', { name: /Ostehøvel Outlet AS/ })).getAllByRole('cell');
-    expect(ostehøvelCeller[3].textContent).toBe('10.04.2025');
+    expect(ostehøvelCeller[3]).toHaveTextContent('10.04.2025');
     const nordlysCeller = within(tabell.getByRole('row', { name: /Nordlys Teknologi AS/ })).getAllByRole('cell');
     expect(nordlysCeller[3]).toBeEmptyDOMElement();
   });
@@ -530,4 +426,109 @@ describe('FaktaRefusjonIndex', () => {
       expect(åpneDokument).not.toHaveBeenCalled();
     },
   );
+  it('viser tilkommet-merknad i tabell bare for den nye andelen', async () => {
+    render(<TilkommetArbeidsforhold.Component />);
+
+    expect(within(screen.getByRole('row', { name: /Ostehøvel Outlet AS/ })).getByText('Tilkommet')).toBeVisible();
+    expect(
+      within(screen.getByRole('row', { name: /Brunostfabrikken og/ })).queryByText('Tilkommet'),
+    ).not.toBeInTheDocument();
+    expect(getTidslinjePerioder()).toHaveLength(3);
+  });
+
+  it('viser hele lange arbeidsgivernavn', async () => {
+    render(<TilkommetArbeidsforhold.Component />);
+    await userEvent.hover(screen.getByRole('heading', { level: 3, name: /Brunostfabrikken og ostehøvelproduksjonen/ }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS (999999999)',
+    );
+  });
+
+  it('fyller ut og sender inn opphør i opphørsmodus', async () => {
+    const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
+    render(<OpphørAvRefusjon.Component submitCallback={submitCallback} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Overstyr' }));
+    expect(screen.getAllByRole('button', { name: 'Opphør refusjon' })).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Legg til periode' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Refusjonsbeløp per måned' })).not.toBeInTheDocument();
+
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
+    await userEvent.click(innhold.getByRole('button', { name: 'Opphør refusjon' }));
+    await userEvent.type(innhold.getByRole('textbox', { name: 'Opphørsdato' }), '01.05.2025');
+    await userEvent.selectOptions(innhold.getByRole('combobox', { name: 'Årsak til overstyring' }), 'UTMELDT');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Opphører refusjon');
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+    expect(submitCallback.mock.calls[0][0]).toMatchObject({
+      '@type': 'OVERSTYR_REFUSJONSKRAV',
+      kode: 'OVERSTYR_REFUSJONSKRAV',
+      begrunnelse: 'Opphører refusjon',
+      overstyrteAndeler: [
+        {
+          arbeidsgiverIdent: '999999999',
+          kilde: 'SAKSBEHANDLER',
+          refusjonsperioder: [
+            { fom: '2025-01-01', tom: '2025-03-31', refusjonPrMnd: 42000 },
+            {
+              fom: '2025-04-01',
+              tom: '2025-04-30',
+              refusjonPrMnd: 37500,
+              overstyringÅrsak: 'UTMELDT',
+            },
+            {
+              fom: '2025-05-01',
+              tom: TIDENES_ENDE,
+              refusjonPrMnd: 0,
+              refusjonUtfall: 'INNVILGET',
+              overstyringÅrsak: 'UTMELDT',
+            },
+          ],
+        },
+        { arbeidsgiverIdent: '888888888', kilde: 'INNTEKTSMELDING' },
+        { arbeidsgiverIdent: '777777777', kilde: 'INNTEKTSMELDING' },
+      ],
+    });
+  });
+
+  it('fjerner et tidligere innsendt opphør og sender inn fortsatt refusjon uten å endre historikken', async () => {
+    const submitCallback = vi.fn<FaktaRefusjonIndexProps['submitCallback']>().mockResolvedValue(undefined);
+    render(<TidligereOpphørtRefusjon.Component submitCallback={submitCallback} />);
+    await userEvent.click(
+      within(screen.getByRole('row', { name: /Brunostfabrikken/ })).getByRole('button', { name: 'Vis mer' }),
+    );
+    const innhold = within(getÅpentAndelInnhold('Brunostfabrikken og ostehøvelproduksjonen i Nord-Norge AS'));
+    expect(innhold.getAllByRole('button', { name: /Fjern periode/ })).toHaveLength(1);
+    expect(innhold.queryByRole('textbox')).not.toBeInTheDocument();
+    await userEvent.click(innhold.getByRole('button', { name: 'Fjern periode 3' }));
+    expect(innhold.queryByRole('region', { name: 'Periode 3' })).not.toBeInTheDocument();
+    expect(innhold.queryByRole('button', { name: /Fjern periode/ })).not.toBeInTheDocument();
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Begrunnelse' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Refusjonen skal likevel fortsette');
+    await userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledTimes(1));
+    const [førsteAndel, annenAndel] = TidligereOpphørtRefusjon.input.args.refusjonsandeler;
+    expect(submitCallback.mock.calls[0][0]).toEqual({
+      '@type': 'OVERSTYR_REFUSJONSKRAV',
+      kode: 'OVERSTYR_REFUSJONSKRAV',
+      begrunnelse: 'Refusjonen skal likevel fortsette',
+      overstyrteAndeler: [
+        {
+          arbeidsgiverIdent: førsteAndel.arbeidsgiverIdent,
+          kilde: 'SAKSBEHANDLER',
+          refusjonsperioder: [
+            førsteAndel.refusjonsperioder[0],
+            { ...førsteAndel.refusjonsperioder[1], tom: TIDENES_ENDE },
+          ],
+        },
+        {
+          arbeidsgiverIdent: annenAndel.arbeidsgiverIdent,
+          kilde: annenAndel.kilde,
+          refusjonsperioder: annenAndel.refusjonsperioder,
+        },
+      ],
+    });
+  });
 });

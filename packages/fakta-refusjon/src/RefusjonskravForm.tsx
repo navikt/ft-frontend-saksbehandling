@@ -21,7 +21,7 @@ import { refusjonsandelNøkkel } from './utils/andelUtils';
 import { erEndretRefusjonsperiode } from './utils/overstyring/erEndretRefusjonsperiode';
 import { erGyldigeLåstePerioder } from './utils/overstyring/erGyldigeLåstePerioder';
 import { erGyldigOppdeling } from './utils/overstyring/erGyldigOppdeling';
-import { erGyldigeOpphør, erGyldigOpphørsutkast } from './utils/overstyring/opphørRefusjon';
+import { erGyldigeOpphør, erGyldigOpphør, erGyldigOpphørsutkast } from './utils/overstyring/opphørRefusjon';
 import { utledRefusjonsperioder } from './utils/overstyring/utledRefusjonsperioder';
 
 interface Props {
@@ -68,8 +68,15 @@ export const RefusjonskravForm = ({
     name: ['refusjonsandeler', 'erOverstyring', 'begrunnelse'],
   });
 
-  const harGyldigeOpphørsutkast =
-    !kunOpphørAvRefusjon || erGyldigeOpphør(andeler, originaleRefusjonsandeler, erGyldigOpphørsutkast);
+  const harGyldigeOpphørsperioder =
+    !kunOpphørAvRefusjon ||
+    erGyldigeOpphør(
+      andeler,
+      originaleRefusjonsandeler,
+      formMethods.formState.isSubmitted && !formMethods.formState.isSubmitSuccessful
+        ? erGyldigOpphør
+        : erGyldigOpphørsutkast,
+    );
   const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, originaleRefusjonsandeler));
   const andelerTilVisning = utledAndelerTilVisning(andeler, originaleRefusjonsandeler);
 
@@ -107,11 +114,18 @@ export const RefusjonskravForm = ({
     <RhfForm
       formMethods={formMethods}
       setDataOnUnmount={setFormData}
-      onSubmit={values =>
-        erOverstyringRedigerbar &&
-        erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler, kunOpphørAvRefusjon) &&
-        submitCallback(transformValues(values, originaleRefusjonsandeler))
-      }
+      onSubmit={values => {
+        if (!erOverstyringRedigerbar) {
+          return;
+        }
+        if (!erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler, kunOpphørAvRefusjon)) {
+          if (kunOpphørAvRefusjon) {
+            formMethods.setError('root.refusjonsperioder', { type: 'validate' });
+          }
+          return;
+        }
+        return submitCallback(transformValues(values, originaleRefusjonsandeler));
+      }}
     >
       <VStack gap="space-20">
         <HStack gap="space-16" align="center">
@@ -141,7 +155,7 @@ export const RefusjonskravForm = ({
           </ErrorMessage>
         )}
 
-        {erOverstyringRedigerbar && !harGyldigeOpphørsutkast && (
+        {erOverstyringRedigerbar && !harGyldigeOpphørsperioder && (
           <ErrorMessage role="alert" size="small" showIcon>
             <FormattedMessage id="RefusjonskravForm.UgyldigOpphør" />
           </ErrorMessage>

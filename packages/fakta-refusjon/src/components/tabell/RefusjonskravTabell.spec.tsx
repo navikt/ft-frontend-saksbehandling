@@ -14,7 +14,7 @@ import messages from '../../../i18n/nb_NO.json';
 const intl = createIntl(messages);
 
 describe('RefusjonskravTabell', () => {
-  it('sorterer begge kolonner i begge retninger uten å endre innkommende rekkefølge', async () => {
+  it('sorterer først kronologisk uten valgt kolonne og lar brukeren sortere begge kolonner', async () => {
     const innkommendeRader = [
       lagRad('Bravo AS', '2025-03-01'),
       lagRad('Charlie AS', '2025-01-01'),
@@ -25,6 +25,10 @@ describe('RefusjonskravTabell', () => {
     const fraKolonne = screen.getByRole('columnheader', { name: 'Refusjon fra' });
     const arbeidsgiverKolonne = screen.getByRole('columnheader', { name: 'Arbeidsgiver' });
 
+    expect(radnavn()).toEqual(['Charlie AS', 'Alfa AS', 'Bravo AS']);
+    expect(fraKolonne).toHaveAttribute('aria-sort', 'none');
+    expect(arbeidsgiverKolonne).toHaveAttribute('aria-sort', 'none');
+    await userEvent.click(within(fraKolonne).getByRole('button'));
     expect(radnavn()).toEqual(['Charlie AS', 'Alfa AS', 'Bravo AS']);
     expect(fraKolonne).toHaveAttribute('aria-sort', 'ascending');
     await userEvent.click(within(fraKolonne).getByRole('button'));
@@ -44,7 +48,7 @@ describe('RefusjonskravTabell', () => {
     renderTabell([lagRad('Charlie AS'), lagRad('Bravo AS', '2025-01-01'), lagRad('Alfa AS', '2025-01-01')]);
 
     const forventetRekkefølge = ['Alfa AS', 'Bravo AS', 'Charlie AS'];
-    expect(radnavn()).toEqual(forventetRekkefølge);
+    expect(radnavn()).toEqual(['Bravo AS', 'Alfa AS', 'Charlie AS']);
     await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));
     expect(radnavn()).toEqual(forventetRekkefølge);
     await userEvent.click(screen.getByRole('button', { name: 'Refusjon fra' }));

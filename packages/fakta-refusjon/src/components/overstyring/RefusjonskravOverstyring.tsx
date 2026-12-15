@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -21,6 +21,7 @@ import {
   finnSisteOpphørbarePeriode,
   finnSisteValgbareOpphørsdato,
   opphørsdatoGrenser,
+  utledOpphørsgrunnlag,
   utledPerioderUtenOpphør,
 } from '../../utils/overstyring/opphørRefusjon';
 import { utledRefusjonsperioder } from '../../utils/overstyring/utledRefusjonsperioder';
@@ -43,7 +44,7 @@ export const RefusjonskravOverstyring = ({
   åpneDokument,
 }: Props) => {
   const intl = useIntl();
-  const { control, setValue, getValues, clearErrors, trigger } = useFormContext<OverstyrRefusjonFormValues>();
+  const { control, setValue, getValues } = useFormContext<OverstyrRefusjonFormValues>();
   const name = `refusjonsandeler.${andelIndex}.refusjonsperioder` as const;
   const { fields, append, remove, replace } = useFieldArray({
     control,
@@ -62,32 +63,23 @@ export const RefusjonskravOverstyring = ({
     ]),
   ]);
   const sisteOverstyrbareOriginal = opprinneligePerioder.findLast(periode => periode.refusjonUtfall !== 'AVSLÅTT');
-  const sisteOpphørbarePeriode = finnSisteOpphørbarePeriode(opprinneligAndel);
+  const opphørsgrunnlag = utledOpphørsgrunnlag(perioder, opprinneligAndel);
+  const sisteOpphørbarePeriode = finnSisteOpphørbarePeriode(opphørsgrunnlag);
   const perioderUtenOpphør = utledPerioderUtenOpphør(opprinneligAndel);
   const opphørsgrenser = sisteOpphørbarePeriode && opphørsdatoGrenser(sisteOpphørbarePeriode);
   const kanLeggeTilPeriode = kunOpphørAvRefusjon
-    ? sisteOpphørbarePeriode && perioder.length === opprinneligePerioder.length
+    ? sisteOpphørbarePeriode && perioder.length === opphørsgrunnlag.refusjonsperioder.length
     : sisteOverstyrbareOriginal;
-  const { utlededePerioder, endredePerioder, uendredeÅrsaksfelt } = useMemo(() => {
+  const { utlededePerioder, endredePerioder } = useMemo(() => {
     const utledede = utledRefusjonsperioder(perioder, opprinneligAndel);
     const endrede = utledede.filter(periode => erEndretRefusjonsperiode(periode, opprinneligAndel));
     return {
       utlededePerioder: utledede,
       endredePerioder: endrede,
-      uendredeÅrsaksfelt: perioder.flatMap((periode, index) =>
-        endrede.some(p => p.fom === periode.fom) ? [] : [`${name}.${index}.overstyringÅrsak` as const],
-      ),
     };
-  }, [perioder, opprinneligAndel, name]);
+  }, [perioder, opprinneligAndel]);
   const harGyldigOppdeling = erGyldigOppdeling(utlededePerioder, opprinneligAndel.refusjonsperioder);
   const harGyldigeLåstePerioder = erGyldigeLåstePerioder(perioder, opprinneligAndel);
-
-  useEffect(() => {
-    if (uendredeÅrsaksfelt.length > 0) {
-      clearErrors(uendredeÅrsaksfelt);
-      void trigger(uendredeÅrsaksfelt);
-    }
-  }, [uendredeÅrsaksfelt, clearErrors, trigger]);
 
   const oppdaterOpphørsårsak = (fom: string, årsak: RefusjonUtfallÅrsak | undefined) => {
     if (!sisteOpphørbarePeriode) {
@@ -153,7 +145,7 @@ export const RefusjonskravOverstyring = ({
                 aria-label={intl.formatMessage({ id: 'RefusjonskravOverstyring.Periode' }, { nummer: index + 1 })}
               >
                 <HStack gap="space-16" align="start">
-                  <Box width="138px">
+                  <Box width="144px">
                     <RhfDatepicker
                       control={control}
                       name={`${name}.${index}.fom`}
@@ -343,6 +335,7 @@ export const RefusjonskravOverstyring = ({
             </div>
           )}
         </VStack>
+
         {dokument && (
           <Button
             type="button"

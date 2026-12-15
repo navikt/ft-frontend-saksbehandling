@@ -7,7 +7,7 @@ import { type SortState, Table, Tag, VStack } from '@navikt/ds-react';
 import { BeløpLabel, DateLabel, NoWrap, PeriodLabel } from '@navikt/ft-ui-komponenter';
 
 import type { RefusjonsandelDto, Saksdokument } from '../../types/dataTypes';
-import { refusjonsandelNøkkel } from '../../utils/andelUtils';
+import { finnRefusjonsstart, refusjonsandelNøkkel, sammenlignAndelerEtterRefusjonsstart } from '../../utils/andelUtils';
 
 interface Props {
   rader: RefusjonsandelDto[];
@@ -30,18 +30,18 @@ export const RefusjonskravTabell = ({
   åpneRader,
   onOpenChange,
 }: Props) => {
-  const [sortering, setSortering] = useState<RefusjonSortering>({
-    orderBy: 'refusjonFra',
-    direction: 'ascending',
-  });
+  const [sortering, setSortering] = useState<RefusjonSortering>();
 
-  const sorterteRader = rader
-    .map((andel, andelIndex) => ({
-      andel,
-      andelIndex,
-      dokument: dokumenter.find(d => d.journalpostId === andel.journalpostId),
-    }))
-    .toSorted(sammenlignRader(sortering, formaterArbeidsgiverNavn));
+  const raderMedIndeks = rader.map((andel, andelIndex) => ({
+    andel,
+    andelIndex,
+    dokument: dokumenter.find(d => d.journalpostId === andel.journalpostId),
+  }));
+  const sorterteRader = raderMedIndeks.toSorted(
+    sortering
+      ? sammenlignRader(sortering, formaterArbeidsgiverNavn)
+      : (a, b) => sammenlignAndelerEtterRefusjonsstart(a.andel, b.andel),
+  );
 
   return (
     <Table
@@ -51,7 +51,7 @@ export const RefusjonskravTabell = ({
           setSortering({
             orderBy,
             direction:
-              orderBy === sortering.orderBy && sortering.direction === 'ascending' ? 'descending' : 'ascending',
+              orderBy === sortering?.orderBy && sortering.direction === 'ascending' ? 'descending' : 'ascending',
           });
         }
       }}
@@ -165,9 +165,3 @@ const sammenlignRader =
       a.andelIndex - b.andelIndex
     );
   };
-
-const finnRefusjonsstart = (andel: RefusjonsandelDto) =>
-  andel.refusjonsperioder.reduce<string | undefined>(
-    (første, periode) => (!første || periode.fom < første ? periode.fom : første),
-    undefined,
-  );

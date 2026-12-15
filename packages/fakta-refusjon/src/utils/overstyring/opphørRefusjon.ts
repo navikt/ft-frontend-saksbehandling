@@ -45,6 +45,16 @@ export const utledPerioderUtenOpphør = (andel: RefusjonsandelDto): Refusjonsper
   );
 };
 
+export const utledOpphørsgrunnlag = (perioder: RefusjonPeriode[], original: RefusjonsandelDto): RefusjonsandelDto => {
+  const opprinnelige = original.refusjonsperioder.toSorted(sortPeriodsByFom);
+  const sorterte = perioder.toSorted(sortPeriodsByFom);
+  const erUendret =
+    sorterte.length === opprinnelige.length &&
+    sorterte.every((periode, index) => erSammePeriode(periode, opprinnelige[index]));
+  const perioderUtenOpphør = erUendret ? undefined : utledPerioderUtenOpphør(original);
+  return perioderUtenOpphør ? { ...original, refusjonsperioder: perioderUtenOpphør } : original;
+};
+
 export const opphørsdatoGrenser = (sistePeriode: RefusjonsperiodeDto) => ({
   fom: addDaysToDate(sistePeriode.fom, 1),
   tom: !sistePeriode.tom || sistePeriode.tom === TIDENES_ENDE ? TIDENES_ENDE : addDaysToDate(sistePeriode.tom, 1),
@@ -59,33 +69,28 @@ export const erGyldigOpphørsdato = (fom: string, sistePeriode: Refusjonsperiode
 };
 
 export const erGyldigOpphør = (perioder: RefusjonPeriode[], original: RefusjonsandelDto) => {
-  if (!erGyldigOpphørsutkast(perioder, original)) {
+  const grunnlag = utledOpphørsgrunnlag(perioder, original);
+  if (!erGyldigOpphørsutkast(perioder, grunnlag)) {
     return false;
   }
-  if (perioder.length <= original.refusjonsperioder.length) {
+  if (perioder.length <= grunnlag.refusjonsperioder.length) {
     return true;
   }
-  const siste = finnSisteOpphørbarePeriode(original);
+  const siste = finnSisteOpphørbarePeriode(grunnlag);
   const opphør = finnNyttOpphør(perioder);
   return !!siste && !!opphør && erGyldigOpphørsdato(opphør.fom, siste) && erGyldigÅrsak(opphør.overstyringÅrsak);
 };
 
 export const erGyldigOpphørsutkast = (perioder: RefusjonPeriode[], original: RefusjonsandelDto) => {
-  const opprinnelige = original.refusjonsperioder.toSorted(sortPeriodsByFom);
+  const grunnlag = utledOpphørsgrunnlag(perioder, original);
+  const opprinnelige = grunnlag.refusjonsperioder.toSorted(sortPeriodsByFom);
   const sorterte = perioder.toSorted(sortPeriodsByFom);
 
   if (sorterte.length === opprinnelige.length) {
     return sorterte.every((periode, index) => erSammePeriode(periode, opprinnelige[index]));
   }
 
-  if (sorterte.length === opprinnelige.length - 1) {
-    const reversertePerioder = utledPerioderUtenOpphør(original);
-    return (
-      !!reversertePerioder && sorterte.every((periode, index) => erSammePeriode(periode, reversertePerioder[index]))
-    );
-  }
-
-  const siste = finnSisteOpphørbarePeriode(original);
+  const siste = finnSisteOpphørbarePeriode(grunnlag);
   const opphør = finnNyttOpphør(sorterte);
   if (!siste || !opphør) {
     return false;
