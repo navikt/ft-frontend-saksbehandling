@@ -1,9 +1,16 @@
 import { type ReactNode, useEffect } from 'react';
-import { type FieldValues, FormProvider, type SubmitHandler, type UseFormReturn } from 'react-hook-form';
+import {
+  type FieldValues,
+  FormProvider,
+  type SubmitErrorHandler,
+  type SubmitHandler,
+  type UseFormReturn,
+} from 'react-hook-form';
 
 interface Props<FormValues extends FieldValues> {
   formMethods: UseFormReturn<FormValues>;
   onSubmit?: SubmitHandler<FormValues>;
+  onInvalid?: SubmitErrorHandler<FormValues>;
   children: ReactNode;
   className?: string;
   setDataOnUnmount?: (data: FormValues) => void;
@@ -12,6 +19,7 @@ interface Props<FormValues extends FieldValues> {
 export const RhfForm = <FormValues extends FieldValues>({
   formMethods,
   onSubmit,
+  onInvalid,
   children,
   className,
   setDataOnUnmount,
@@ -31,7 +39,7 @@ export const RhfForm = <FormValues extends FieldValues>({
 
   return (
     <FormProvider {...formMethods}>
-      <form className={className} onSubmit={onSubmit ? handleSubmit(values => onSubmit(values)) : undefined}>
+      <form className={className} onSubmit={onSubmit ? handleSubmit(values => onSubmit(values), onInvalid) : undefined}>
         {children}
       </form>
     </FormProvider>

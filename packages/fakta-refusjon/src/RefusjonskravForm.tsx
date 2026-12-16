@@ -1,4 +1,6 @@
-import { useForm, useWatch } from 'react-hook-form';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { type FieldErrors, useForm, useWatch } from 'react-hook-form';
 import { FormattedMessage } from 'react-intl';
 
 import { BodyShort, Box, ErrorMessage, Heading, HStack, VStack } from '@navikt/ds-react';
@@ -70,6 +72,7 @@ export const RefusjonskravForm = ({
 
   const formMethods = useForm<OverstyrRefusjonFormValues>({
     defaultValues: formData ?? initialFormData,
+    shouldFocusError: false,
   });
 
   const [andeler, erOverstyring, begrunnelse] = useWatch({
@@ -86,10 +89,11 @@ export const RefusjonskravForm = ({
         ? erGyldigOpphør
         : erGyldigOpphørsutkast,
     );
-  const harOverlappendeKrav = harOverlapp(utledRefusjonskrav(andeler, originaleRefusjonsandeler));
+  const harOverlappendeKrav = finnOverlappendeRader(andeler, originaleRefusjonsandeler).size > 0;
   const andelerTilVisning = utledAndelerTilVisning(andeler, originaleRefusjonsandeler);
 
   const { openRowsIndices, onOpenChange } = useOpenRows();
+  const [raderMedFeil, setRaderMedFeil] = useState<number[]>([]);
 
   const { erOverstyringRedigerbar, erOverstyringReadOnly, visOverstyring, overstyringKnapp } = useOverstyring({
     readOnly,
@@ -105,6 +109,33 @@ export const RefusjonskravForm = ({
     },
     isSubmitting: formMethods.formState.isSubmitting,
   });
+
+  const finnUgyldigeRader = (
+    verdier: RefusjonsAndelFormValues[],
+    feil?: FieldErrors<OverstyrRefusjonFormValues>['refusjonsandeler'],
+  ) => {
+    const overlappendeRader = finnOverlappendeRader(verdier, originaleRefusjonsandeler);
+    return verdier.flatMap((andel, index) => {
+      const original = finnOpprinneligAndel(andel, originaleRefusjonsandeler);
+      return overlappendeRader.has(index) ||
+        feil?.[index] ||
+        !erGyldigAndel(andel, original) ||
+        (kunOpphørAvRefusjon && !erGyldigOpphør(andel.refusjonsperioder, original))
+        ? [index]
+        : [];
+    });
+  };
+
+  const visFeilIRader = async (ugyldigeRader: number[]) => {
+    const lukkedeRader = ugyldigeRader.filter(index => !openRowsIndices.has(index));
+    if (lukkedeRader.length) {
+      // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- Feltene må monteres før de kan valideres.
+      flushSync(() => lukkedeRader.forEach(index => onOpenChange(index, true)));
+      await formMethods.trigger(lukkedeRader.map(index => `refusjonsandeler.${index}` as const));
+    }
+
+    setRaderMedFeil(ugyldigeRader);
+  };
 
   if (originaleRefusjonsandeler.length === 0) {
     return (
@@ -123,14 +154,27 @@ export const RefusjonskravForm = ({
     <RhfForm
       formMethods={formMethods}
       setDataOnUnmount={setFormData}
-      onSubmit={values => {
+      onInvalid={async feil => {
+        const ugyldigeRader = finnUgyldigeRader(formMethods.getValues('refusjonsandeler'), feil.refusjonsandeler);
+        if (ugyldigeRader.length) {
+          await visFeilIRader(ugyldigeRader);
+        } else if (feil.begrunnelse) {
+          formMethods.setFocus('begrunnelse');
+        }
+      }}
+      onSubmit={async values => {
         if (!erOverstyringRedigerbar) {
           return;
         }
-        if (!erGyldigeAndeler(values.refusjonsandeler, originaleRefusjonsandeler, kunOpphørAvRefusjon)) {
+        const ugyldigeRader = finnUgyldigeRader(values.refusjonsandeler);
+        if (
+          ugyldigeRader.length ||
+          (kunOpphørAvRefusjon && !erGyldigeOpphør(values.refusjonsandeler, originaleRefusjonsandeler))
+        ) {
           if (kunOpphørAvRefusjon) {
             formMethods.setError('root.refusjonsperioder', { type: 'validate' });
           }
+          await visFeilIRader(ugyldigeRader);
           return;
         }
         return submitCallback(transformValues(values, originaleRefusjonsandeler));
@@ -172,6 +216,7 @@ export const RefusjonskravForm = ({
 
         <RefusjonskravTabell
           rader={andelerTilVisning}
+          raderMedFeil={raderMedFeil}
           dokumenter={dokumenter}
           åpneRader={openRowsIndices}
           onOpenChange={onOpenChange}
@@ -264,31 +309,23 @@ const buildInitialValues = (
   })),
 });
 
-const erGyldigeAndeler = (
-  andeler: RefusjonsAndelFormValues[],
-  opprinneligeAndeler: RefusjonsandelDto[],
-  kunOpphørAvRefusjon: boolean,
-) =>
-  (!kunOpphørAvRefusjon || erGyldigeOpphør(andeler, opprinneligeAndeler)) &&
-  andeler.every(andel => {
-    const original = finnOpprinneligAndel(andel, opprinneligeAndeler);
-    const perioder = utledRefusjonsperioder(andel.refusjonsperioder, original);
-    return (
-      erGyldigOppdeling(perioder, original.refusjonsperioder) &&
-      erGyldigeLåstePerioder(andel.refusjonsperioder, original) &&
-      perioder.every(periode => !erEndretRefusjonsperiode(periode, original) || !!periode.overstyringÅrsak) &&
-      andel.refusjonsperioder.every(periode => {
-        const beløp = periode.refusjonPrMnd ?? '';
-        return (
-          !required(beløp) &&
-          !hasValidInteger(beløp) &&
-          !minValue(0)(beløp) &&
-          !maxValueFormatted(MAKS_REFUSJON_PR_MÅNED)(beløp)
-        );
-      })
-    );
-  }) &&
-  !harOverlapp(utledRefusjonskrav(andeler, opprinneligeAndeler));
+const erGyldigAndel = (andel: RefusjonsAndelFormValues, original: RefusjonsandelDto) => {
+  const perioder = utledRefusjonsperioder(andel.refusjonsperioder, original);
+  return (
+    erGyldigOppdeling(perioder, original.refusjonsperioder) &&
+    erGyldigeLåstePerioder(andel.refusjonsperioder, original) &&
+    perioder.every(periode => !erEndretRefusjonsperiode(periode, original) || !!periode.overstyringÅrsak) &&
+    andel.refusjonsperioder.every(periode => {
+      const beløp = periode.refusjonPrMnd ?? '';
+      return (
+        !required(beløp) &&
+        !hasValidInteger(beløp) &&
+        !minValue(0)(beløp) &&
+        !maxValueFormatted(MAKS_REFUSJON_PR_MÅNED)(beløp)
+      );
+    })
+  );
+};
 
 const utledRefusjonskrav = (
   andeler: RefusjonsAndelFormValues[],
@@ -323,31 +360,38 @@ const utledRefusjonskrav = (
   }));
 };
 
-const harOverlapp = (krav: OverstyrRefusjonskravSubmitType['overstyrteAndeler']) => {
-  const perioderPerArbeidsforhold = new Map<
-    string,
-    OverstyrRefusjonskravSubmitType['overstyrteAndeler'][number]['refusjonsperioder']
-  >();
-  for (const andel of krav) {
+const finnOverlappendeRader = (andeler: RefusjonsAndelFormValues[], opprinneligeAndeler: RefusjonsandelDto[]) => {
+  const perioderPerArbeidsforhold = new Map<string, { fom: string; tom: string; radIndex: number }[]>();
+  andeler.forEach((andel, radIndex) => {
     const nøkkel = JSON.stringify([andel.arbeidsgiverIdent, andel.arbeidsforholdId || undefined]);
-    perioderPerArbeidsforhold.set(nøkkel, [
-      ...(perioderPerArbeidsforhold.get(nøkkel) ?? []),
-      ...andel.refusjonsperioder,
-    ]);
-  }
-  return Array.from(perioderPerArbeidsforhold.values()).some(perioder => {
-    const gyldigePerioder = perioder
+    const original = finnOpprinneligAndel(andel, opprinneligeAndeler);
+    const perioder = utledRefusjonsperioder(andel.refusjonsperioder, original)
       .filter(
-        periode =>
-          !required(periode.fom) &&
-          !hasValidDate(periode.fom) &&
-          !required(periode.tom) &&
-          (periode.tom === TIDENES_ENDE || !hasValidDate(periode.tom)) &&
-          periode.fom <= periode.tom,
+        ({ fom, tom }) =>
+          !required(fom) &&
+          !hasValidDate(fom) &&
+          !required(tom) &&
+          (tom === TIDENES_ENDE || !hasValidDate(tom)) &&
+          fom <= tom,
       )
-      .toSorted(sortPeriodsByFom);
-    return gyldigePerioder.some((periode, index) => index > 0 && periode.fom <= gyldigePerioder[index - 1].tom);
+      .map(({ fom, tom }) => ({ fom, tom, radIndex }));
+    perioderPerArbeidsforhold.set(nøkkel, [...(perioderPerArbeidsforhold.get(nøkkel) ?? []), ...perioder]);
   });
+
+  const overlappendeRader = new Set<number>();
+  for (const perioder of perioderPerArbeidsforhold.values()) {
+    let periodeMedSenesteSluttdato: (typeof perioder)[number] | undefined;
+    for (const periode of perioder.toSorted(sortPeriodsByFom)) {
+      if (periodeMedSenesteSluttdato && periode.fom <= periodeMedSenesteSluttdato.tom) {
+        overlappendeRader.add(periodeMedSenesteSluttdato.radIndex);
+        overlappendeRader.add(periode.radIndex);
+      }
+      if (!periodeMedSenesteSluttdato || periode.tom > periodeMedSenesteSluttdato.tom) {
+        periodeMedSenesteSluttdato = periode;
+      }
+    }
+  }
+  return overlappendeRader;
 };
 
 const transformValues = (
