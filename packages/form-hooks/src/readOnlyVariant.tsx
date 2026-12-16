@@ -59,9 +59,8 @@ const getSelectedLabels = (
     return [];
   }
   const { value, children: label } = children.props;
-  return value === undefined
-    ? getSelectedLabels(label, isSelected, parentKey)
-    : isSelected(value) && label != null
-      ? [{ key: parentKey, label }]
-      : [];
+  if (value === undefined) {
+    return getSelectedLabels(label, isSelected, parentKey);
+  }
+  return isSelected(value) && label != null ? [{ key: parentKey, label }] : [];
 };
