@@ -30,7 +30,7 @@ export const InntektInput = ({ name, readOnly, isAksjonspunktClosed, ...textfiel
     <RhfTextField
       name={name}
       control={control}
-      align="right"
+      align={readOnly ? 'left' : 'right'}
       htmlSize={10}
       parse={parseCurrencyInput}
       readOnly={readOnly}
