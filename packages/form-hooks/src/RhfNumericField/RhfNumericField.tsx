@@ -28,7 +28,6 @@ export const RhfNumericField = <T extends FieldValues>({
   validate = [],
   readOnly,
   readOnlyVariant = 'text',
-  showLockIcon,
   description,
   isEdited,
   forceTwoDecimalDigits = false,
@@ -72,7 +71,7 @@ export const RhfNumericField = <T extends FieldValues>({
 
   return (
     <TextField
-      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
       size={size}
       description={description}
       label={getReadOnlyLabel(label, readOnly && isEdited)}

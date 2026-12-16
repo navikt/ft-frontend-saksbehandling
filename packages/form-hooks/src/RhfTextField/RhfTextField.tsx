@@ -36,7 +36,6 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
   validate = [],
   readOnly,
   readOnlyVariant = 'text',
-  showLockIcon,
   type,
   shouldValidateOnBlur = false,
   onBlur,
@@ -81,7 +80,7 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
 
   return (
     <TextField
-      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
       size={size}
       hideLabel={hideLabel}
       label={getReadOnlyLabel(label, readOnly && isEdited)}

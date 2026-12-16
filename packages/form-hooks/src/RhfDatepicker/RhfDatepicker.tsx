@@ -38,7 +38,6 @@ export const RhfDatepicker = <T extends FieldValues>({
   hideLabel,
   readOnly,
   readOnlyVariant = 'text',
-  showLockIcon,
   size = 'small',
   onChange,
   disabledDays,
@@ -133,7 +132,7 @@ export const RhfDatepicker = <T extends FieldValues>({
     <DatePicker {...dpProps}>
       <DatePicker.Input
         {...inputProps}
-        className={getReadOnlyClassName(undefined, readOnly, showLockIcon)}
+        className={getReadOnlyClassName(undefined, readOnly, readOnlyVariant)}
         ref={ref}
         hideLabel={hideLabel}
         onChange={onChangeInput}

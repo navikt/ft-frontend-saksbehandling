@@ -27,7 +27,7 @@ describe('RhfTextField', () => {
     expect(screen.getByRole('textbox', { name: 'Redigerbart' })).not.toHaveAttribute('readonly');
     await userEvent.tab();
     onBlur.mockClear();
-    for (const name of ['Readonly som input uten lås', 'Readonly som input med lås']) {
+    for (const name of ['Readonly som input uten lås (ny)', 'Readonly som input med lås (ny)']) {
       const felt = screen.getByRole('textbox', { name });
       expect(felt).toHaveAttribute('readonly');
       expect(felt).toHaveFocus();

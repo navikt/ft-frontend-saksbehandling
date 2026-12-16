@@ -30,7 +30,6 @@ export const RhfSelect = <T extends FieldValues>({
   validate = [],
   readOnly = false,
   readOnlyVariant = 'text',
-  showLockIcon,
   hideValueOnDisable = false,
   onChange,
   hideLabel,
@@ -78,7 +77,7 @@ export const RhfSelect = <T extends FieldValues>({
       size={size}
       error={getError(errors, name)}
       label={getReadOnlyLabel(label, readOnly && isEdited)}
-      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
       readOnly={readOnly}
       aria-readonly={readOnly && !disabled ? true : undefined}
       value={(hideValueOnDisable && disabled) || noCorrespondingOptionFound ? '' : field.value}

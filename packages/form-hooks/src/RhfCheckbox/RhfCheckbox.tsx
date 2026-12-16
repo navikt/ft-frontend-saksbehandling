@@ -29,7 +29,6 @@ export const RhfCheckbox = <T extends FieldValues>({
   className,
   readOnly,
   readOnlyVariant = 'input',
-  showLockIcon,
   hideLabel,
   ...rest
 }: Props<T>) => {
@@ -71,7 +70,7 @@ export const RhfCheckbox = <T extends FieldValues>({
             onClick();
           }
         }}
-        className={getReadOnlyClassName(className, readOnly, showLockIcon)}
+        className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
         hideLabel={hideLabel}
         readOnly={readOnly}
         {...rest}

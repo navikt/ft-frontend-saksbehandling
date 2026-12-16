@@ -35,7 +35,6 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
   className,
   readOnly,
   readOnlyVariant = 'input',
-  showLockIcon,
   hideLegend,
   size = 'small',
   isEdited,
@@ -82,7 +81,7 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
         }
         field.onChange(value);
       }}
-      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
       {...rest}
     >
       {children}

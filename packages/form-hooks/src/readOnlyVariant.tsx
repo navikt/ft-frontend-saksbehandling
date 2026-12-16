@@ -7,13 +7,14 @@ import { classNames } from '@navikt/ft-utils';
 
 import styles from './readOnlyIcon.module.css';
 
-export type ReadOnlyVariant = 'text' | 'input';
+export type ReadOnlyVariant = 'text' | 'input' | 'input-locked';
 
 export type ReadOnlyVariantProps = {
-  /** Visning når readOnly er satt. Standard er tekst for innskrivingsfelt og input for avkrysningsbokser og radioknapper. */
+  /**
+   * Visning når readOnly er satt. Bare input-locked viser låsikonet.
+   * Standard er text for innskrivingsfelt og input for avkrysningsbokser og radioknapper.
+   */
   readOnlyVariant?: ReadOnlyVariant;
-  /** Vis låsikonet i skrivebeskyttet inputvisning. Standard er false. */
-  showLockIcon?: boolean;
 };
 
 export const getReadOnlyLabel = (label: ReactNode, showEditedIcon?: boolean): ReactNode =>
@@ -26,8 +27,11 @@ export const getReadOnlyLabel = (label: ReactNode, showEditedIcon?: boolean): Re
     label
   );
 
-export const getReadOnlyClassName = (className: string | undefined, readOnly?: boolean, showLockIcon = false) =>
-  readOnly && !showLockIcon ? classNames(className, styles.unlocked) : className;
+export const getReadOnlyClassName = (
+  className: string | undefined,
+  readOnly: boolean | undefined,
+  variant: ReadOnlyVariant,
+) => (readOnly && variant === 'input' ? classNames(className, styles.unlocked) : className);
 
 export const getReadOnlyChoiceValue = (children: ReactNode, isSelected: (value: unknown) => boolean): ReactNode => {
   const labels = getSelectedLabels(children, isSelected);

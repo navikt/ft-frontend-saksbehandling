@@ -47,7 +47,7 @@ describe('RhfSelect', () => {
     const onSubmit = vi.fn();
     const onChange = vi.fn();
     await MedVerdi.run({
-      args: { ...MedVerdi.composed.args, readOnly: true, readOnlyVariant: 'input', showLockIcon: true, onChange },
+      args: { ...MedVerdi.composed.args, readOnly: true, readOnlyVariant: 'input-locked', onChange },
       parameters: { ...MedVerdi.composed.parameters, onSubmit },
     });
 
