@@ -40,9 +40,9 @@ describe('RhfNumericField', () => {
   it('skal vise startverdien uten et redigerbart felt i lesemodus', async () => {
     await ReadOnly.run();
 
-    expect(screen.getByText('Dagens visning')).toBeInTheDocument();
+    expect(screen.getByText('Readonly som tekst')).toBeInTheDocument();
     expect(screen.getByText('45.1')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'Dagens visning' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Readonly som tekst' })).not.toBeInTheDocument();
   });
 
   it.each([

@@ -32,7 +32,8 @@ export const RhfTextarea = <T extends FieldValues>({
   label,
   hideLabel,
   readOnly,
-  readOnlyVariant = 'legacy',
+  readOnlyVariant = 'text',
+  showLockIcon,
   badges,
   validate = [],
   parse = value => value,
@@ -54,7 +55,7 @@ export const RhfTextarea = <T extends FieldValues>({
     },
   });
 
-  if (readOnly && readOnlyVariant === 'legacy') {
+  if (readOnly && readOnlyVariant === 'text') {
     return (
       <ReadOnlyField
         size={size}
@@ -79,7 +80,7 @@ export const RhfTextarea = <T extends FieldValues>({
         </div>
       )}
       <Textarea
-        className={getReadOnlyClassName(className, readOnly ? readOnlyVariant : undefined)}
+        className={getReadOnlyClassName(className, readOnly, showLockIcon)}
         size={size}
         label={getReadOnlyLabel(label, readOnly && isEdited)}
         readOnly={readOnly}

@@ -44,12 +44,25 @@ describe('RhfRadioGroup', () => {
 
   it('viser låsen og endringsmarkeringen uten å tillate et nytt valg', async () => {
     await ReadOnlyMedOverstyrtMarkering.run({
-      args: { ...ReadOnlyMedOverstyrtMarkering.composed.args, readOnlyVariant: 'locked' },
+      args: { ...ReadOnlyMedOverstyrtMarkering.composed.args, showLockIcon: true },
     });
 
     expect(screen.getByRole('radiogroup', { name: /skrivebeskyttet/i })).toBeInTheDocument();
     expect(screen.getByTestId('editedIcon')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: 'Oppfylt' }));
     expect(screen.getByRole('radio', { name: 'Ikke oppfylt' })).toBeChecked();
+  });
+
+  it('viser bare valgt alternativ som tekst, også når alternativene ligger i et fragment', async () => {
+    await ReadOnlyMedOverstyrtMarkering.run({
+      args: { ...ReadOnlyMedOverstyrtMarkering.composed.args, readOnlyVariant: 'text', showLockIcon: true },
+    });
+
+    expect(screen.getByText('Legend')).toBeInTheDocument();
+    expect(screen.getByText('Ikke oppfylt')).toBeInTheDocument();
+    expect(screen.queryByText('Oppfylt')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByTitle(/skrivebeskyttet/i)).not.toBeInTheDocument();
+    expect(screen.getByTestId('editedIcon')).toBeInTheDocument();
   });
 });

@@ -13,7 +13,8 @@ import { HStack, RadioGroup, type RadioGroupProps } from '@navikt/ds-react';
 import { EditedIcon } from '@navikt/ft-ui-komponenter';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
-import { getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
+import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
+import { getReadOnlyChoiceValue, getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 type Props<TFieldValues extends FieldValues, TName extends FieldPath<TFieldValues>> = {
   isEdited?: boolean;
@@ -33,7 +34,9 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
   children,
   className,
   readOnly,
-  readOnlyVariant = 'unlocked',
+  readOnlyVariant = 'input',
+  showLockIcon,
+  hideLegend,
   size = 'small',
   isEdited,
   name,
@@ -51,6 +54,11 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
     },
   });
 
+  if (readOnly && readOnlyVariant === 'text') {
+    const value = getReadOnlyChoiceValue(children, option => option === field.value);
+    return <ReadOnlyField label={legend} value={value} hideLabel={hideLegend} isEdited={isEdited} size={size} />;
+  }
+
   return (
     <RadioGroup
       // RHF må få et fokusbart input, ikke gruppens fieldset.
@@ -65,6 +73,7 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
       }
       aria-readonly={readOnly}
       readOnly={readOnly}
+      hideLegend={hideLegend}
       size={size}
       error={getError(errors, name)}
       onChange={value => {
@@ -73,7 +82,7 @@ export const RhfRadioGroup = <TFieldValues extends FieldValues, TName extends Fi
         }
         field.onChange(value);
       }}
-      className={getReadOnlyClassName(className, readOnlyVariant === 'legacy' ? 'unlocked' : readOnlyVariant)}
+      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
       {...rest}
     >
       {children}

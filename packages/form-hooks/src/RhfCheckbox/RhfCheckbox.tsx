@@ -4,6 +4,7 @@ import { type FieldValues, useController, type UseControllerProps, useFormContex
 import { Checkbox, type CheckboxProps, ErrorMessage } from '@navikt/ds-react';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
+import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
 import { getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 type Props<T extends FieldValues> = {
@@ -27,7 +28,9 @@ export const RhfCheckbox = <T extends FieldValues>({
   control,
   className,
   readOnly,
-  readOnlyVariant = 'unlocked',
+  readOnlyVariant = 'input',
+  showLockIcon,
+  hideLabel,
   ...rest
 }: Props<T>) => {
   const {
@@ -43,6 +46,12 @@ export const RhfCheckbox = <T extends FieldValues>({
   });
 
   const error = getError(errors, name);
+
+  if (readOnly && readOnlyVariant === 'text') {
+    return (
+      <ReadOnlyField label={label} value={field.value === true ? 'Ja' : 'Nei'} hideLabel={hideLabel} size={size} />
+    );
+  }
 
   return (
     <>
@@ -62,7 +71,8 @@ export const RhfCheckbox = <T extends FieldValues>({
             onClick();
           }
         }}
-        className={getReadOnlyClassName(className, readOnlyVariant === 'legacy' ? 'unlocked' : readOnlyVariant)}
+        className={getReadOnlyClassName(className, readOnly, showLockIcon)}
+        hideLabel={hideLabel}
         readOnly={readOnly}
         {...rest}
       >

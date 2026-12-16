@@ -37,7 +37,8 @@ export const RhfDatepicker = <T extends FieldValues>({
   validate = [],
   hideLabel,
   readOnly,
-  readOnlyVariant = 'legacy',
+  readOnlyVariant = 'text',
+  showLockIcon,
   size = 'small',
   onChange,
   disabledDays,
@@ -107,7 +108,7 @@ export const RhfDatepicker = <T extends FieldValues>({
     [setFieldValue, onChange, field, inputFormats, fieldValue, readOnly],
   );
 
-  if (readOnly && readOnlyVariant === 'legacy') {
+  if (readOnly && readOnlyVariant === 'text') {
     return (
       <ReadOnlyField
         label={label}
@@ -132,7 +133,7 @@ export const RhfDatepicker = <T extends FieldValues>({
     <DatePicker {...dpProps}>
       <DatePicker.Input
         {...inputProps}
-        className={getReadOnlyClassName(undefined, readOnly ? readOnlyVariant : undefined)}
+        className={getReadOnlyClassName(undefined, readOnly, showLockIcon)}
         ref={ref}
         hideLabel={hideLabel}
         onChange={onChangeInput}

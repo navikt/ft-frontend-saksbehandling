@@ -77,7 +77,7 @@ describe('RhfDatepicker', () => {
   });
 
   it('viser datoen i et skrivebeskyttet felt uten aktiv kalenderknapp', async () => {
-    await MedVerdi.run({ args: { ...MedVerdi.composed.args, readOnly: true, readOnlyVariant: 'unlocked' } });
+    await MedVerdi.run({ args: { ...MedVerdi.composed.args, readOnly: true, readOnlyVariant: 'input' } });
 
     const felt = screen.getByRole('textbox', { name: 'Label' });
     expect(felt).toHaveAttribute('readonly');

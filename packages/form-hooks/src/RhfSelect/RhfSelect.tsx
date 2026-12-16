@@ -29,7 +29,8 @@ export const RhfSelect = <T extends FieldValues>({
   selectValues,
   validate = [],
   readOnly = false,
-  readOnlyVariant = 'legacy',
+  readOnlyVariant = 'text',
+  showLockIcon,
   hideValueOnDisable = false,
   onChange,
   hideLabel,
@@ -56,7 +57,7 @@ export const RhfSelect = <T extends FieldValues>({
     },
   });
 
-  if (readOnly && readOnlyVariant === 'legacy') {
+  if (readOnly && readOnlyVariant === 'text') {
     const option = selectValues.map(getOptionProps).find(o => o.value === field.value);
     const value = option ? option.children : undefined;
     return (
@@ -77,7 +78,7 @@ export const RhfSelect = <T extends FieldValues>({
       size={size}
       error={getError(errors, name)}
       label={getReadOnlyLabel(label, readOnly && isEdited)}
-      className={getReadOnlyClassName(className, readOnly ? readOnlyVariant : undefined)}
+      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
       readOnly={readOnly}
       aria-readonly={readOnly && !disabled ? true : undefined}
       value={(hideValueOnDisable && disabled) || noCorrespondingOptionFound ? '' : field.value}

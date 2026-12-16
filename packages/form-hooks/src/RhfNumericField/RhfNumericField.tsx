@@ -27,7 +27,8 @@ export const RhfNumericField = <T extends FieldValues>({
   hideLabel,
   validate = [],
   readOnly,
-  readOnlyVariant = 'legacy',
+  readOnlyVariant = 'text',
+  showLockIcon,
   description,
   isEdited,
   forceTwoDecimalDigits = false,
@@ -55,7 +56,7 @@ export const RhfNumericField = <T extends FieldValues>({
     },
   });
 
-  if (readOnly && readOnlyVariant === 'legacy') {
+  if (readOnly && readOnlyVariant === 'text') {
     return <ReadOnlyField label={label} value={field.value} isEdited={isEdited} hideLabel={hideLabel} size={size} />;
   }
 
@@ -71,7 +72,7 @@ export const RhfNumericField = <T extends FieldValues>({
 
   return (
     <TextField
-      className={getReadOnlyClassName(className, readOnly ? readOnlyVariant : undefined)}
+      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
       size={size}
       description={description}
       label={getReadOnlyLabel(label, readOnly && isEdited)}

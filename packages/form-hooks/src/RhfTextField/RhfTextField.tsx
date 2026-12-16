@@ -35,7 +35,8 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
   hideLabel,
   validate = [],
   readOnly,
-  readOnlyVariant = 'legacy',
+  readOnlyVariant = 'text',
+  showLockIcon,
   type,
   shouldValidateOnBlur = false,
   onBlur,
@@ -65,7 +66,7 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
     },
   });
 
-  if (readOnly && readOnlyVariant === 'legacy') {
+  if (readOnly && readOnlyVariant === 'text') {
     return (
       <ReadOnlyField
         label={label}
@@ -80,7 +81,7 @@ export const RhfTextField = <T extends FieldValues, V extends string | number = 
 
   return (
     <TextField
-      className={getReadOnlyClassName(className, readOnly ? readOnlyVariant : undefined)}
+      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
       size={size}
       hideLabel={hideLabel}
       label={getReadOnlyLabel(label, readOnly && isEdited)}

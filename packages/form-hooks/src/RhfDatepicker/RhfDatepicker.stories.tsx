@@ -4,7 +4,7 @@ import { ISO_DATE_FORMAT } from '@navikt/ft-utils';
 
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
-import { ReadOnlyEksempler } from '../../.storybook/ReadOnlyEksempler';
+import { Feltvarianter } from '../../.storybook/Feltvarianter';
 import { RhfDatepicker } from './RhfDatepicker';
 
 const meta = preview.meta({
@@ -49,11 +49,18 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: { defaultValues: { field: '2022-10-11', unlocked: '2022-10-11', locked: '2022-10-11' } },
-  args: { readOnly: true, isEdited: true },
-  render: args => (
-    <ReadOnlyEksempler>{(felt, label) => <RhfDatepicker {...args} {...felt} label={label} />}</ReadOnlyEksempler>
-  ),
+  name: 'Feltvarianter',
+  parameters: {
+    defaultValues: {
+      editable: '2022-10-11',
+      field: '2022-10-11',
+      unlocked: '2022-10-11',
+      locked: '2022-10-11',
+      disabled: '2022-10-11',
+    },
+  },
+  args: { isEdited: true },
+  render: args => <Feltvarianter>{(felt, label) => <RhfDatepicker {...args} {...felt} label={label} />}</Feltvarianter>,
 });
 
 export const MedUgyldigDato = meta.story({

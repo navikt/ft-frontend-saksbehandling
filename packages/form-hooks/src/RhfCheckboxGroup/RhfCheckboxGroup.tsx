@@ -13,7 +13,8 @@ import { Checkbox, CheckboxGroup, type CheckboxGroupProps, HStack } from '@navik
 import { EditedIcon } from '@navikt/ft-ui-komponenter';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
-import { getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
+import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
+import { getReadOnlyChoiceValue, getReadOnlyClassName, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 export interface CheckboxProps {
   value: string;
@@ -39,7 +40,9 @@ export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends
   validate = [],
   onChange,
   readOnly,
-  readOnlyVariant = 'unlocked',
+  readOnlyVariant = 'input',
+  showLockIcon,
+  hideLegend,
   isEdited,
   size = 'small',
   children,
@@ -59,6 +62,12 @@ export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends
       validate: useMemo(() => getValidationRules(validate), [validate]),
     },
   });
+
+  if (readOnly && readOnlyVariant === 'text') {
+    const selected: unknown[] = Array.isArray(field.value) ? field.value : [];
+    const value = getReadOnlyChoiceValue(children, option => selected.includes(option));
+    return <ReadOnlyField label={legend} value={value} hideLabel={hideLegend} isEdited={isEdited} size={size} />;
+  }
 
   return (
     <CheckboxGroup
@@ -80,8 +89,9 @@ export const RhfCheckboxGroup = <TFieldValues extends FieldValues, TName extends
         </HStack>
       }
       readOnly={readOnly}
+      hideLegend={hideLegend}
       error={getError(errors, name)}
-      className={getReadOnlyClassName(className, readOnlyVariant === 'legacy' ? 'unlocked' : readOnlyVariant)}
+      className={getReadOnlyClassName(className, readOnly, showLockIcon)}
       {...rest}
     >
       {children}
