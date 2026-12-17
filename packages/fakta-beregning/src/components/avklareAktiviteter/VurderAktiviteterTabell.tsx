@@ -64,43 +64,45 @@ export const VurderAktiviteterTabell = ({
   return (
     <VStack gap="space-8">
       {finnHeading(aktiviteter, tomDatoForAktivitetGruppe, headingId)}
-      <Table size="small" className={styles.table} aria-labelledby={headingId}>
-        <Table.Header>
-          <Table.Row>
-            <Table.HeaderCell textSize="small">
-              <FormattedMessage id="VurderAktiviteterTabell.Header.Aktivitet" />
-            </Table.HeaderCell>
-            <Table.HeaderCell textSize="small">
-              <FormattedMessage id="VurderAktiviteterTabell.Header.Periode" />
-            </Table.HeaderCell>
-            <Table.HeaderCell textSize="small">
-              <FormattedMessage id="VurderAktiviteterTabell.Header.Benytt" />
-            </Table.HeaderCell>
-            <Table.HeaderCell textSize="small">
-              <FormattedMessage id="VurderAktiviteterTabell.Header.IkkeBenytt" />
-            </Table.HeaderCell>
-            {isAvklaringsbehovClosed && readOnly && <Table.HeaderCell />}
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {aktiviteter.map(aktivitet => (
-            <VurderAktiviteterTabellRad
-              key={lagAktivitetFieldId(aktivitet)}
-              aktivitet={aktivitet}
-              readOnly={readOnly}
-              isAvklaringsbehovClosed={isAvklaringsbehovClosed}
-              kodeverkSamling={kodeverkSamling}
-              erOverstyrt={erOverstyrt}
-              harAvklaringsbehov={harAvklaringsbehov}
-              tomDatoForAktivitetGruppe={tomDatoForAktivitetGruppe}
-              valgtSkjæringstidspunkt={valgtSkjæringstidspunkt}
-              ingenAktiviterErBrukt={ingenAktiviterErBrukt}
-              arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
-              fieldId={fieldId}
-            />
-          ))}
-        </Table.Body>
-      </Table>
+      <div className={styles.tableScroll}>
+        <Table size="small" className={styles.table} aria-labelledby={headingId}>
+          <Table.Header>
+            <Table.Row>
+              <Table.HeaderCell textSize="small">
+                <FormattedMessage id="VurderAktiviteterTabell.Header.Aktivitet" />
+              </Table.HeaderCell>
+              <Table.HeaderCell textSize="small">
+                <FormattedMessage id="VurderAktiviteterTabell.Header.Periode" />
+              </Table.HeaderCell>
+              <Table.HeaderCell textSize="small">
+                <FormattedMessage id="VurderAktiviteterTabell.Header.Benytt" />
+              </Table.HeaderCell>
+              <Table.HeaderCell textSize="small">
+                <FormattedMessage id="VurderAktiviteterTabell.Header.IkkeBenytt" />
+              </Table.HeaderCell>
+              {isAvklaringsbehovClosed && readOnly && <Table.HeaderCell />}
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {aktiviteter.map(aktivitet => (
+              <VurderAktiviteterTabellRad
+                key={lagAktivitetFieldId(aktivitet)}
+                aktivitet={aktivitet}
+                readOnly={readOnly}
+                isAvklaringsbehovClosed={isAvklaringsbehovClosed}
+                kodeverkSamling={kodeverkSamling}
+                erOverstyrt={erOverstyrt}
+                harAvklaringsbehov={harAvklaringsbehov}
+                tomDatoForAktivitetGruppe={tomDatoForAktivitetGruppe}
+                valgtSkjæringstidspunkt={valgtSkjæringstidspunkt}
+                ingenAktiviterErBrukt={ingenAktiviterErBrukt}
+                arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
+                fieldId={fieldId}
+              />
+            ))}
+          </Table.Body>
+        </Table>
+      </div>
     </VStack>
   );
 };

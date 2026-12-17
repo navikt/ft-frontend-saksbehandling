@@ -7,8 +7,20 @@
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   width: stretch;
 
+  th:first-child {
+    width: 12rem;
+  }
+
+  td:first-child {
+    overflow-wrap: anywhere;
+  }
+
   th:nth-child(2) {
     width: 16rem;
+  }
+
+  .tableScroll {
+    overflow-x: auto;
   }
 
   th:nth-last-child(2),
