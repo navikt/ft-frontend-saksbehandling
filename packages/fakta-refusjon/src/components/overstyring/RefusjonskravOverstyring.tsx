@@ -128,216 +128,216 @@ export const RefusjonskravOverstyring = ({
   };
 
   return (
-    <Box asChild background="neutral-soft" borderRadius="8" padding="space-16">
-      <HStack justify="space-between" align="start" gap="space-16" wrap={false}>
-        <VStack gap="space-16">
-          {fields.map((field, index) => {
-            const opprinneligFom = field.opprinneligFom ?? field.fom;
-            const låstPeriode = låstePerioder.find(periode => periode.fom === opprinneligFom);
-            const erStartdatoLåst = index === 0 || låsteStartdatoer.has(opprinneligFom);
-            const erNyttOpphør = kunOpphørAvRefusjon && field.opprinneligFom === '';
-            const erEksisterendeOpphørsperiode = kunOpphørAvRefusjon && !erNyttOpphør;
-            const kanFjerneOpphør = erNyttOpphør || field.fom === fjernbarOpphørsdato;
+    <Box background="neutral-soft" borderRadius="8" padding="space-16" position="relative">
+      <VStack gap="space-16">
+        {fields.map((field, index) => {
+          const opprinneligFom = field.opprinneligFom ?? field.fom;
+          const låstPeriode = låstePerioder.find(periode => periode.fom === opprinneligFom);
+          const erStartdatoLåst = index === 0 || låsteStartdatoer.has(opprinneligFom);
+          const erNyttOpphør = kunOpphørAvRefusjon && field.opprinneligFom === '';
+          const erEksisterendeOpphørsperiode = kunOpphørAvRefusjon && !erNyttOpphør;
+          const kanFjerneOpphør = erNyttOpphør || field.fom === fjernbarOpphørsdato;
 
-            return (
-              <VStack
-                as="section"
-                key={field.id}
-                aria-label={intl.formatMessage({ id: 'RefusjonskravOverstyring.Periode' }, { nummer: index + 1 })}
-              >
-                <HStack gap="space-16" align="start">
-                  <Box width="144px">
-                    <RhfDatepicker
-                      control={control}
-                      name={`${name}.${index}.fom`}
-                      label={
-                        <FormattedMessage
-                          id={erNyttOpphør ? 'RefusjonskravOverstyring.Opphørsdato' : 'RefusjonskravOverstyring.Fom'}
-                        />
-                      }
-                      validate={[
-                        required,
-                        hasValidDate,
-                        value =>
-                          erNyttOpphør &&
-                          sisteOpphørbarePeriode &&
-                          opphørsgrenser &&
-                          !erGyldigOpphørsdato(value, sisteOpphørbarePeriode)
-                            ? intl.formatMessage(
-                                { id: 'RefusjonskravOverstyring.UgyldigOpphørsdato' },
-                                { periode: periodFormat(opphørsgrenser.fom, opphørsgrenser.tom) },
-                              )
-                            : undefined,
-                      ]}
-                      readOnly={readOnly || erStartdatoLåst || erEksisterendeOpphørsperiode}
-                      defaultMonth={finnStandardMåned(perioder, index, opprinneligePerioder[0]?.fom)}
-                      fromDate={erNyttOpphør && opphørsgrenser ? dayjs(opphørsgrenser.fom).toDate() : undefined}
-                      toDate={erNyttOpphør ? finnSisteValgbareOpphørsdato(opphørsgrenser?.tom) : undefined}
-                      onChange={
-                        erNyttOpphør
-                          ? fom => oppdaterOpphørsårsak(fom, getValues(`${name}.${index}.overstyringÅrsak`))
-                          : undefined
+          return (
+            <VStack
+              as="section"
+              key={field.id}
+              gap="space-4"
+              aria-label={intl.formatMessage({ id: 'RefusjonskravOverstyring.Periode' }, { nummer: index + 1 })}
+            >
+              <HStack gap="space-6 space-16" align="start">
+                <Box width="144px">
+                  <RhfDatepicker
+                    control={control}
+                    name={`${name}.${index}.fom`}
+                    label={
+                      <FormattedMessage
+                        id={erNyttOpphør ? 'RefusjonskravOverstyring.Opphørsdato' : 'RefusjonskravOverstyring.Fom'}
+                      />
+                    }
+                    validate={[
+                      required,
+                      hasValidDate,
+                      value =>
+                        erNyttOpphør &&
+                        sisteOpphørbarePeriode &&
+                        opphørsgrenser &&
+                        !erGyldigOpphørsdato(value, sisteOpphørbarePeriode)
+                          ? intl.formatMessage(
+                              { id: 'RefusjonskravOverstyring.UgyldigOpphørsdato' },
+                              { periode: periodFormat(opphørsgrenser.fom, opphørsgrenser.tom) },
+                            )
+                          : undefined,
+                    ]}
+                    readOnly={readOnly || erStartdatoLåst || erEksisterendeOpphørsperiode}
+                    defaultMonth={finnStandardMåned(perioder, index, opprinneligePerioder[0]?.fom)}
+                    fromDate={erNyttOpphør && opphørsgrenser ? dayjs(opphørsgrenser.fom).toDate() : undefined}
+                    toDate={erNyttOpphør ? finnSisteValgbareOpphørsdato(opphørsgrenser?.tom) : undefined}
+                    onChange={
+                      erNyttOpphør
+                        ? fom => oppdaterOpphørsårsak(fom, getValues(`${name}.${index}.overstyringÅrsak`))
+                        : undefined
+                    }
+                  />
+                </Box>
+
+                {!kunOpphørAvRefusjon && låstPeriode && (
+                  <Box width="138px">
+                    <LabeledValue
+                      label={<FormattedMessage id="RefusjonskravOverstyring.Tom" />}
+                      value={
+                        låstPeriode.tom && låstPeriode.tom !== TIDENES_ENDE ? (
+                          <DateLabel dateString={låstPeriode.tom} />
+                        ) : (
+                          <FormattedMessage id="RefusjonskravOverstyring.Løpende" />
+                        )
                       }
                     />
                   </Box>
-
-                  {!kunOpphørAvRefusjon && låstPeriode && (
-                    <Box width="138px">
-                      <LabeledValue
-                        label={<FormattedMessage id="RefusjonskravOverstyring.Tom" />}
-                        value={
-                          låstPeriode.tom && låstPeriode.tom !== TIDENES_ENDE ? (
-                            <DateLabel dateString={låstPeriode.tom} />
-                          ) : (
-                            <FormattedMessage id="RefusjonskravOverstyring.Løpende" />
-                          )
-                        }
-                      />
-                    </Box>
-                  )}
-
-                  <RhfTextField
-                    control={control}
-                    name={`${name}.${index}.refusjonPrMnd`}
-                    label={<FormattedMessage id="RefusjonskravForm.RefusjonsbeløpPrMnd" />}
-                    parse={value => value.toString().replaceAll(/\s/g, '').replace(',', '.')}
-                    validate={[required, hasValidInteger, minValue(0), maxValueFormatted(MAKS_REFUSJON_PR_MÅNED)]}
-                    readOnly={readOnly || !!låstPeriode || kunOpphørAvRefusjon}
-                  />
-
-                  {perioder[index]?.refusjonUtfall === 'AVSLÅTT' ? (
-                    <Box asChild marginBlock="space-28 space-0">
-                      <Tag size="small" variant="moderate" data-color="danger">
-                        <FormattedMessage id="RefusjonskravOverstyring.AvslåttPeriode" />
-                      </Tag>
-                    </Box>
-                  ) : (
-                    (erNyttOpphør ||
-                      perioder[index]?.overstyringÅrsak ||
-                      (!kunOpphørAvRefusjon && endredePerioder.some(p => p.fom === perioder[index]?.fom))) && (
-                      <RhfSelect
-                        control={control}
-                        name={`${name}.${index}.overstyringÅrsak`}
-                        label={<FormattedMessage id="RefusjonskravForm.Årsak" />}
-                        validate={[
-                          value => {
-                            const gjeldendePerioder = getValues(name);
-                            const periode = utledRefusjonsperioder(gjeldendePerioder, opprinneligAndel).find(
-                              p => p.fom === gjeldendePerioder[index]?.fom,
-                            );
-                            return periode && erEndretRefusjonsperiode(periode, opprinneligAndel)
-                              ? required(value)
-                              : undefined;
-                          },
-                        ]}
-                        readOnly={readOnly || erEksisterendeOpphørsperiode}
-                        onChange={
-                          erNyttOpphør
-                            ? event =>
-                                oppdaterOpphørsårsak(
-                                  getValues(`${name}.${index}.fom`),
-                                  event.target.value as RefusjonUtfallÅrsak,
-                                )
-                            : undefined
-                        }
-                        selectValues={[
-                          <option key="IKKE_INNENFOR_FRIST" value={'IKKE_INNENFOR_FRIST' satisfies RefusjonUtfallÅrsak}>
-                            <FormattedMessage id="RefusjonskravForm.Årsak.IKKE_INNENFOR_FRIST" />
-                          </option>,
-                          <option key="UTMELDT" value={'UTMELDT' satisfies RefusjonUtfallÅrsak}>
-                            <FormattedMessage id="RefusjonskravForm.Årsak.UTMELDT" />
-                          </option>,
-                          <option
-                            key="ALLEREDE_DIREKTE_UTBETALT"
-                            value={'ALLEREDE_DIREKTE_UTBETALT' satisfies RefusjonUtfallÅrsak}
-                          >
-                            <FormattedMessage id="RefusjonskravForm.Årsak.ALLEREDE_DIREKTE_UTBETALT" />
-                          </option>,
-                        ]}
-                      />
-                    )
-                  )}
-                  {!readOnly && (kunOpphørAvRefusjon ? kanFjerneOpphør : !erStartdatoLåst) && (
-                    <Box asChild marginBlock="space-28 space-0">
-                      <Button
-                        type="button"
-                        variant="tertiary"
-                        data-color="neutral"
-                        size="small"
-                        icon={<TrashIcon aria-hidden />}
-                        onClick={() => fjernPeriode(index)}
-                        aria-label={intl.formatMessage(
-                          { id: 'RefusjonskravOverstyring.FjernPeriode' },
-                          { nummer: index + 1 },
-                        )}
-                      />
-                    </Box>
-                  )}
-                </HStack>
-                {låstPeriode && (
-                  <Detail>
-                    <FormattedMessage id="RefusjonskravOverstyring.AvslåttEtterFrist" />
-                  </Detail>
                 )}
-              </VStack>
-            );
-          })}
 
-          {!readOnly && !harGyldigeLåstePerioder && (
-            <ErrorMessage role="alert" size="small">
-              <FormattedMessage id="RefusjonskravOverstyring.EndretLåstPeriode" />
-            </ErrorMessage>
-          )}
-
-          {!readOnly && !kunOpphørAvRefusjon && !harGyldigOppdeling && (
-            <ErrorMessage role="alert" size="small">
-              <FormattedMessage
-                id="RefusjonskravOverstyring.UgyldigOppdeling"
-                values={{
-                  perioder: intl.formatList(
-                    opprinneligAndel.refusjonsperioder.map(({ fom, tom }) => periodFormat(fom, tom)),
-                  ),
-                }}
-              />
-            </ErrorMessage>
-          )}
-
-          {!readOnly && kunOpphørAvRefusjon && !sisteOpphørbarePeriode && !perioderUtenOpphør && (
-            <Detail>
-              <FormattedMessage id="RefusjonskravOverstyring.KanIkkeOpphøre" />
-            </Detail>
-          )}
-
-          {!readOnly && kanLeggeTilPeriode && (
-            <div>
-              <Button
-                type="button"
-                variant="tertiary"
-                size="small"
-                icon={<PlusCircleIcon aria-hidden />}
-                onClick={() =>
-                  append(
-                    lagNyRefusjonsperiode(
-                      kunOpphørAvRefusjon,
-                      notEmpty(kunOpphørAvRefusjon ? sisteOpphørbarePeriode : sisteOverstyrbareOriginal),
-                      perioder,
-                    ),
-                  )
-                }
-              >
-                <FormattedMessage
-                  id={
-                    kunOpphørAvRefusjon
-                      ? 'RefusjonskravOverstyring.OpphørRefusjon'
-                      : 'RefusjonskravOverstyring.LeggTilPeriode'
-                  }
+                <RhfTextField
+                  control={control}
+                  name={`${name}.${index}.refusjonPrMnd`}
+                  label={<FormattedMessage id="RefusjonskravForm.RefusjonsbeløpPrMnd" />}
+                  parse={value => value.toString().replaceAll(/\s/g, '').replace(',', '.')}
+                  validate={[required, hasValidInteger, minValue(0), maxValueFormatted(MAKS_REFUSJON_PR_MÅNED)]}
+                  readOnly={readOnly || !!låstPeriode || kunOpphørAvRefusjon}
                 />
-              </Button>
-            </div>
-          )}
-        </VStack>
 
-        {dokument && (
+                {perioder[index]?.refusjonUtfall === 'AVSLÅTT' ? (
+                  <Box asChild marginBlock="space-28 space-0">
+                    <Tag size="small" variant="moderate" data-color="danger">
+                      <FormattedMessage id="RefusjonskravOverstyring.AvslåttPeriode" />
+                    </Tag>
+                  </Box>
+                ) : (
+                  (erNyttOpphør ||
+                    perioder[index]?.overstyringÅrsak ||
+                    (!kunOpphørAvRefusjon && endredePerioder.some(p => p.fom === perioder[index]?.fom))) && (
+                    <RhfSelect
+                      control={control}
+                      name={`${name}.${index}.overstyringÅrsak`}
+                      label={<FormattedMessage id="RefusjonskravForm.Årsak" />}
+                      validate={[
+                        value => {
+                          const gjeldendePerioder = getValues(name);
+                          const periode = utledRefusjonsperioder(gjeldendePerioder, opprinneligAndel).find(
+                            p => p.fom === gjeldendePerioder[index]?.fom,
+                          );
+                          return periode && erEndretRefusjonsperiode(periode, opprinneligAndel)
+                            ? required(value)
+                            : undefined;
+                        },
+                      ]}
+                      readOnly={readOnly || erEksisterendeOpphørsperiode}
+                      onChange={
+                        erNyttOpphør
+                          ? event =>
+                              oppdaterOpphørsårsak(
+                                getValues(`${name}.${index}.fom`),
+                                event.target.value as RefusjonUtfallÅrsak,
+                              )
+                          : undefined
+                      }
+                      selectValues={[
+                        <option key="IKKE_INNENFOR_FRIST" value={'IKKE_INNENFOR_FRIST' satisfies RefusjonUtfallÅrsak}>
+                          <FormattedMessage id="RefusjonskravForm.Årsak.IKKE_INNENFOR_FRIST" />
+                        </option>,
+                        <option key="UTMELDT" value={'UTMELDT' satisfies RefusjonUtfallÅrsak}>
+                          <FormattedMessage id="RefusjonskravForm.Årsak.UTMELDT" />
+                        </option>,
+                        <option
+                          key="ALLEREDE_DIREKTE_UTBETALT"
+                          value={'ALLEREDE_DIREKTE_UTBETALT' satisfies RefusjonUtfallÅrsak}
+                        >
+                          <FormattedMessage id="RefusjonskravForm.Årsak.ALLEREDE_DIREKTE_UTBETALT" />
+                        </option>,
+                      ]}
+                    />
+                  )
+                )}
+                {!readOnly && (kunOpphørAvRefusjon ? kanFjerneOpphør : !erStartdatoLåst) && (
+                  <Box asChild marginBlock="space-28 space-0">
+                    <Button
+                      type="button"
+                      variant="tertiary"
+                      data-color="neutral"
+                      size="small"
+                      icon={<TrashIcon aria-hidden />}
+                      onClick={() => fjernPeriode(index)}
+                      aria-label={intl.formatMessage(
+                        { id: 'RefusjonskravOverstyring.FjernPeriode' },
+                        { nummer: index + 1 },
+                      )}
+                    />
+                  </Box>
+                )}
+              </HStack>
+              {låstPeriode && (
+                <Detail>
+                  <FormattedMessage id="RefusjonskravOverstyring.AvslåttEtterFrist" />
+                </Detail>
+              )}
+            </VStack>
+          );
+        })}
+
+        {!readOnly && !harGyldigeLåstePerioder && (
+          <ErrorMessage role="alert" size="small">
+            <FormattedMessage id="RefusjonskravOverstyring.EndretLåstPeriode" />
+          </ErrorMessage>
+        )}
+
+        {!readOnly && !kunOpphørAvRefusjon && !harGyldigOppdeling && (
+          <ErrorMessage role="alert" size="small">
+            <FormattedMessage
+              id="RefusjonskravOverstyring.UgyldigOppdeling"
+              values={{
+                perioder: intl.formatList(
+                  opprinneligAndel.refusjonsperioder.map(({ fom, tom }) => periodFormat(fom, tom)),
+                ),
+              }}
+            />
+          </ErrorMessage>
+        )}
+
+        {!readOnly && kunOpphørAvRefusjon && !sisteOpphørbarePeriode && !perioderUtenOpphør && (
+          <Detail>
+            <FormattedMessage id="RefusjonskravOverstyring.KanIkkeOpphøre" />
+          </Detail>
+        )}
+
+        {!readOnly && kanLeggeTilPeriode && (
+          <div>
+            <Button
+              type="button"
+              variant="tertiary"
+              size="small"
+              icon={<PlusCircleIcon aria-hidden />}
+              onClick={() =>
+                append(
+                  lagNyRefusjonsperiode(
+                    kunOpphørAvRefusjon,
+                    notEmpty(kunOpphørAvRefusjon ? sisteOpphørbarePeriode : sisteOverstyrbareOriginal),
+                    perioder,
+                  ),
+                )
+              }
+            >
+              <FormattedMessage
+                id={
+                  kunOpphørAvRefusjon
+                    ? 'RefusjonskravOverstyring.OpphørRefusjon'
+                    : 'RefusjonskravOverstyring.LeggTilPeriode'
+                }
+              />
+            </Button>
+          </div>
+        )}
+      </VStack>
+      {dokument && (
+        <Box asChild position="absolute" top="space-16" right="space-16">
           <Button
             type="button"
             variant="secondary"
@@ -346,8 +346,8 @@ export const RefusjonskravOverstyring = ({
           >
             <FormattedMessage id="RefusjonskravOverstyring.ÅpneInntektsmelding" />
           </Button>
-        )}
-      </HStack>
+        </Box>
+      )}
     </Box>
   );
 };
