@@ -11,7 +11,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "dayjs": "1.11.23",
     "playwright": "1.65.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   }
 }
