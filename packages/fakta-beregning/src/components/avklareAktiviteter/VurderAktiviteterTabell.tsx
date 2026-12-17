@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { Label, Table, VStack } from '@navikt/ds-react';
+import { Box, Label, Table, VStack } from '@navikt/ds-react';
 
 import type { ArbeidsgiverOpplysningerPerId, BeregningAktivitet } from '@navikt/ft-types';
 import { dateFormat } from '@navikt/ft-utils';
@@ -11,8 +11,6 @@ import type { BeregningAktivitetTransformedValues } from '../../typer/interface/
 import type { KodeverkForPanel } from '../../typer/KodeverkForPanel';
 import { VurderAktiviteterTabellRad } from './VurderAktiviteterRow';
 import { isSameOrBefore, lagAktivitetFieldId, mapToInitialValues } from './vurderAktiviteterTabellUtils';
-
-import styles from './vurderAktiviteterTabell.module.css';
 
 const finnHeading = (aktiviteter: BeregningAktivitet[], skjaeringstidspunkt: string, headingId: string) => {
   const harVentelonnVartpenger = aktiviteter.some(
@@ -64,13 +62,15 @@ export const VurderAktiviteterTabell = ({
   return (
     <VStack gap="space-8">
       {finnHeading(aktiviteter, tomDatoForAktivitetGruppe, headingId)}
-      <div className={styles.tableScroll}>
-        <Table size="small" className={styles.table} aria-labelledby={headingId}>
+      <Box overflowX="auto">
+        <Table size="small" aria-labelledby={headingId}>
           <Table.Header>
             <Table.Row>
-              <Table.HeaderCell textSize="small">
-                <FormattedMessage id="VurderAktiviteterTabell.Header.Aktivitet" />
-              </Table.HeaderCell>
+              <Box asChild minWidth="14rem">
+                <Table.HeaderCell textSize="small">
+                  <FormattedMessage id="VurderAktiviteterTabell.Header.Aktivitet" />
+                </Table.HeaderCell>
+              </Box>
               <Table.HeaderCell textSize="small">
                 <FormattedMessage id="VurderAktiviteterTabell.Header.Periode" />
               </Table.HeaderCell>
@@ -102,7 +102,7 @@ export const VurderAktiviteterTabell = ({
             ))}
           </Table.Body>
         </Table>
-      </div>
+      </Box>
     </VStack>
   );
 };
