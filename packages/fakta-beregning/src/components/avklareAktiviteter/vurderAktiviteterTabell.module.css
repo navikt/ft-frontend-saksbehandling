@@ -1,3 +1,7 @@
+.tableScroll {
+  overflow-x: auto;
+}
+
 .table {
   table-layout: fixed;
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
@@ -8,7 +12,7 @@
   width: stretch;
 
   th:first-child {
-    width: 12rem;
+    width: 14rem;
   }
 
   td:first-child {
@@ -17,10 +21,6 @@
 
   th:nth-child(2) {
     width: 16rem;
-  }
-
-  .tableScroll {
-    overflow-x: auto;
   }
 
   th:nth-last-child(2),
