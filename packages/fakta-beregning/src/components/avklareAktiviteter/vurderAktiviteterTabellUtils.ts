@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 
 import type { ArbeidsgiverOpplysningerPerId, BeregningAktivitet } from '@navikt/ft-types';
-import { formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
+import { formaterArbeidsgiver } from '@navikt/ft-utils';
 
 import type { AktivitetValues } from '../../typer/AvklarAktivitetTypes';
 import type { KodeverkForPanel } from '../../typer/KodeverkForPanel';
@@ -132,9 +132,6 @@ export const mapToInitialValues = (
 ): AktivitetValues => ({
   beregningAktivitetNavn: lagVisningsnavn(aktivitet, arbeidsgiverOpplysningerPerId, kodeverkSamling),
   fom: aktivitet.fom,
-  tom: aktivitet.tom === TIDENES_ENDE ? '' : aktivitet.tom,
+  tom: aktivitet.tom,
   skalBrukes: skalBrukesPretufylling(aktivitet, erOverstyrt, harAksjonspunkt, erTomLikEllerFørSkjæringstidpunkt),
 });
-
-export const finnEffektivTomDato = (aktivitet: BeregningAktivitet, tom: string | undefined): string | undefined =>
-  tom === '' && aktivitet.tom === TIDENES_ENDE ? TIDENES_ENDE : tom;
