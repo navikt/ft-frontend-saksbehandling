@@ -3,7 +3,7 @@
 }
 
 .container {
-  width: 100%;
+  width: fit-content;
 }
 
 @media (width >= 1336px) {

@@ -1,5 +1,4 @@
 .table {
-  min-width: 32rem;
   table-layout: fixed;
   /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
   width: auto;
