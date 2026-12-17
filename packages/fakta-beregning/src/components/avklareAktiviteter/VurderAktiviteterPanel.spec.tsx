@@ -185,8 +185,8 @@ describe('VurderAktiviteterPanel', () => {
         },
       }) as AvklarAktiviteterValues;
 
-    it('skal gruppere aktivitetene på nytt når de redigerte datoene er gyldige', () => {
-      const values = lagValues(TIDENES_ENDE, '2018-05-01');
+    it('skal gruppere en endret sluttdato på nytt selv om en annen aktivitet har åpen slutt', () => {
+      const values = lagValues('', '2018-05-01');
       const harIngenAktiviteter = VurderAktiviteterPanel.harIngenAktiviteter(values, aktiviteterTomDatoMapping, false);
       expect(harIngenAktiviteter).toBe(true);
     });

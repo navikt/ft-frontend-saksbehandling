@@ -102,7 +102,7 @@ describe('vurderAktiviteterTabellUtils', () => {
     );
     expect(initialValues[id1].beregningAktivitetNavn).toBe('Arbeidsgiveren (384723894723)');
     expect(initialValues[id1].fom).toBe('2019-01-01');
-    expect(initialValues[id1].tom).toBe(TIDENES_ENDE);
+    expect(initialValues[id1].tom).toBe('');
     expect(initialValues[id1].skalBrukes).toBe(undefined);
 
     expect(initialValues[id2].beregningAktivitetNavn).toBe('Arbeidsgiveren2 (998877665)...3456');
@@ -132,7 +132,7 @@ describe('vurderAktiviteterTabellUtils', () => {
     );
     expect(initialValues[id1].beregningAktivitetNavn).toBe('Arbeidsgiveren (384723894723)');
     expect(initialValues[id1].fom).toBe('2019-01-01');
-    expect(initialValues[id1].tom).toBe(TIDENES_ENDE);
+    expect(initialValues[id1].tom).toBe('');
     expect(initialValues[id1].skalBrukes).toBe('true');
 
     expect(initialValues[id2].beregningAktivitetNavn).toBe('Arbeidsgiveren2 (998877665)...3456');

@@ -10,7 +10,12 @@ import type { AktiviteterValues, AvklarAktiviteterValues } from '../../typer/Avk
 import type { BeregningAktivitetTransformedValues } from '../../typer/interface/BeregningFaktaAP';
 import type { KodeverkForPanel } from '../../typer/KodeverkForPanel';
 import { VurderAktiviteterTabellRad } from './VurderAktiviteterRow';
-import { isSameOrBefore, lagAktivitetFieldId, mapToInitialValues } from './vurderAktiviteterTabellUtils';
+import {
+  finnEffektivTomDato,
+  isSameOrBefore,
+  lagAktivitetFieldId,
+  mapToInitialValues,
+} from './vurderAktiviteterTabellUtils';
 
 import styles from './vurderAktiviteterTabell.module.css';
 
@@ -120,26 +125,23 @@ VurderAktiviteterTabell.transformValues = (
     tomDatoForAktivitetGruppe,
   );
   return aktiviteter
-    .filter(
-      aktivitet =>
-        values.aktiviteterValues &&
-        (values.aktiviteterValues[lagAktivitetFieldId(aktivitet)].skalBrukes === 'false' ||
-          values.aktiviteterValues[lagAktivitetFieldId(aktivitet)].tom != null),
-    )
-    .map(aktivitet => ({
+    .map(aktivitet => {
+      const feltverdi = values.aktiviteterValues?.[lagAktivitetFieldId(aktivitet)];
+      const tom = finnEffektivTomDato(aktivitet, feltverdi?.tom);
+      return { aktivitet, feltverdi, tom };
+    })
+    .filter(({ feltverdi, tom }) => feltverdi?.skalBrukes === 'false' || !!tom)
+    .map(({ aktivitet, feltverdi, tom }) => ({
       // Sjekker om ident har 9 tegn, antar da at det er et orgnr
       oppdragsgiverOrg: aktivitet.arbeidsgiverIdent?.length === 9 ? aktivitet.arbeidsgiverIdent : undefined,
       arbeidsforholdRef: aktivitet.arbeidsforholdId,
       fom: aktivitet.fom,
-      tom:
-        values.aktiviteterValues?.[lagAktivitetFieldId(aktivitet)].tom != null
-          ? values.aktiviteterValues[lagAktivitetFieldId(aktivitet)].tom
-          : aktivitet.tom,
+      tom: tom || aktivitet.tom,
       opptjeningAktivitetType: aktivitet.arbeidsforholdType,
       arbeidsgiverIdentifikator: aktivitet.arbeidsgiverIdent,
       skalBrukes:
         erValgtSkjæringstidspunktLikEllerFørTomDato && values.aktiviteterValues
-          ? values.aktiviteterValues[lagAktivitetFieldId(aktivitet)].skalBrukes === 'true'
+          ? feltverdi?.skalBrukes === 'true'
           : true,
     }));
 };

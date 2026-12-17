@@ -532,35 +532,42 @@ describe('BeregningFaktaIndex', () => {
   });
 
   it.each([
-    ['ingen ny dato', '', TIDENES_ENDE],
-    ['ny sluttdato', '31.01.2022', '2022-01-31'],
-  ])('viser tomt til-datofelt for åpen aktivitet og lagrer med %s', async (_tilfelle, nyDato, forventetTom) => {
-    const lagre = vi.fn();
-    render(<KanOverstyreBGUtenAvklaringsbehov.Component submitCallback={lagre} />);
+    ['ingen ny dato', '', TIDENES_ENDE, false],
+    ['ny sluttdato', '31.01.2022', '2022-01-31', false],
+    ['slettet sluttdato', '31.01.2022', TIDENES_ENDE, true],
+  ])(
+    'viser tomt til-datofelt for åpen aktivitet og lagrer med %s',
+    async (_tilfelle, nyDato, forventetTom, slettDato) => {
+      const lagre = vi.fn();
+      render(<KanOverstyreBGUtenAvklaringsbehov.Component submitCallback={lagre} />);
 
-    await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
-    const tabell = screen.getByRole('table', { name: /Aktiviteter som gir skjæringstidspunkt/ });
-    const tilDato = within(tabell).getByRole('textbox');
-    expect(tilDato).toHaveValue('');
+      await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
+      const tabell = screen.getByRole('table', { name: /Aktiviteter som gir skjæringstidspunkt/ });
+      const tilDato = within(tabell).getByRole('textbox');
+      expect(tilDato).toHaveValue('');
 
-    if (nyDato) {
-      await userEvent.type(tilDato, nyDato);
-    }
-    await userEvent.type(screen.getByLabelText('Begrunnelse'), 'Overstyrer aktiviteten');
-    await userEvent.click(finnOverstyrSubmitknapp());
+      if (nyDato) {
+        await userEvent.type(tilDato, nyDato);
+      }
+      if (slettDato) {
+        await userEvent.clear(tilDato);
+      }
+      await userEvent.type(screen.getByLabelText('Begrunnelse'), 'Overstyrer aktiviteten');
+      await userEvent.click(finnOverstyrSubmitknapp());
 
-    await waitFor(() =>
-      expect(lagre).toHaveBeenCalledWith([
-        expect.objectContaining({
-          grunnlag: [
-            expect.objectContaining({
-              beregningsaktivitetLagreDtoList: [expect.objectContaining({ tom: forventetTom })],
-            }),
-          ],
-        }),
-      ]),
-    );
-  });
+      await waitFor(() =>
+        expect(lagre).toHaveBeenCalledWith([
+          expect.objectContaining({
+            grunnlag: [
+              expect.objectContaining({
+                beregningsaktivitetLagreDtoList: [expect.objectContaining({ tom: forventetTom })],
+              }),
+            ],
+          }),
+        ]),
+      );
+    },
+  );
 
   it('skal kunne overstyre når det ikke finnes avklaringsbehov', async () => {
     const lagre = vi.fn();

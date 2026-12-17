@@ -68,28 +68,25 @@ export const VurderAktiviteterTabellRad = ({
   const { control } = useFormContext<AvklarAktiviteterFormValues>();
 
   const visningsnavn = lagVisningsnavn(aktivitet, arbeidsgiverOpplysningerPerId, kodeverkSamling);
+  const harÅpenSlutt = aktivitet.tom === TIDENES_ENDE;
 
   return (
     <Table.Row key={lagAktivitetFieldId(aktivitet)}>
       <Table.DataCell textSize="small">{visningsnavn}</Table.DataCell>
       <Table.DataCell textSize="small">
-        {!erOverstyrt && <PeriodLabel dateStringFom={aktivitet.fom} dateStringTom={aktivitet.tom} />}
-        {erOverstyrt && (
+        {!erOverstyrt || (readOnly && harÅpenSlutt) ? (
+          <PeriodLabel dateStringFom={aktivitet.fom} dateStringTom={aktivitet.tom} />
+        ) : (
           <HStack gap="space-8" align="center" wrap={readOnly}>
             <DateLabel dateString={aktivitet.fom} />
             <span>-</span>
             <RhfDatepicker
               name={`avklarAktiviteterForm.${fieldId}.aktiviteterValues.${lagAktivitetFieldId(aktivitet)}.tom`}
               control={control}
-              validate={[
-                required,
-                dato => (aktivitet.tom === TIDENES_ENDE && dato === TIDENES_ENDE ? null : hasValidDate(dato)),
-                dateAfterOrEqual(aktivitet.fom),
-              ]}
+              validate={[...(harÅpenSlutt ? [] : [required]), hasValidDate, dateAfterOrEqual(aktivitet.fom)]}
               readOnly={readOnly}
               size="small"
               hideLabel
-              hideTidenesEnde={!readOnly}
             />
           </HStack>
         )}

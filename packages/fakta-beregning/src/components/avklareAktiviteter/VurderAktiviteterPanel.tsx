@@ -14,7 +14,7 @@ import type { BeregningAktivitetTransformedValues } from '../../typer/interface/
 import type { KodeverkForPanel } from '../../typer/KodeverkForPanel';
 import { leggTilAktivitet } from './vurderAktiviteterPanelUtils';
 import { VurderAktiviteterTabell } from './VurderAktiviteterTabell';
-import { lagAktivitetFieldId } from './vurderAktiviteterTabellUtils';
+import { finnEffektivTomDato, lagAktivitetFieldId } from './vurderAktiviteterTabellUtils';
 
 dayjs.extend(customParseFormat);
 
@@ -34,7 +34,7 @@ const finnesUgyldigeDatoer = (values: AvklarAktiviteterValues): boolean =>
   !!values.avklarAktiviteter?.aktiviteterTomDatoMapping &&
   values.avklarAktiviteter.aktiviteterTomDatoMapping.some(aktMap =>
     aktMap.aktiviteter?.some(akt => {
-      const tom = values.aktiviteterValues?.[lagAktivitetFieldId(akt)]?.tom;
+      const tom = finnEffektivTomDato(akt, values.aktiviteterValues?.[lagAktivitetFieldId(akt)]?.tom);
       return !tom || !dayjs(tom, ISO_DATE_FORMAT, true).isValid();
     }),
   );
@@ -56,20 +56,14 @@ const lagTomDatoMapping = (values: AvklarAktiviteterValues): AvklarBeregningAkti
       if (!aktivitet) {
         throw new Error('Må ha aktivitet i form values her!');
       }
-      const nyAktivitet = { ...aktivitet };
-      const tomDato = values.aktiviteterValues
-        ? values.aktiviteterValues[lagAktivitetFieldId(aktivitet)].tom
-        : undefined;
-      if (!!tomDato && tomDato !== nyAktivitet.tom) {
-        nyAktivitet.tom = tomDato;
-      }
+      const tomDato = finnEffektivTomDato(aktivitet, values.aktiviteterValues?.[lagAktivitetFieldId(aktivitet)]?.tom);
       if (
         dayjs(tomDato).isSame(dayjs(stpOpptjening).subtract(1, 'days')) ||
         dayjs(tomDato).isAfter(dayjs(stpOpptjening).subtract(1, 'days'))
       ) {
-        leggTilAktivitet(gjeldendeTomDatoMapping, nyAktivitet, stpOpptjening);
+        leggTilAktivitet(gjeldendeTomDatoMapping, aktivitet, stpOpptjening);
       } else {
-        leggTilAktivitet(gjeldendeTomDatoMapping, nyAktivitet, dayjs(tomDato).add(1, 'days').format(ISO_DATE_FORMAT));
+        leggTilAktivitet(gjeldendeTomDatoMapping, aktivitet, dayjs(tomDato).add(1, 'days').format(ISO_DATE_FORMAT));
       }
     });
   return gjeldendeTomDatoMapping;
