@@ -5,6 +5,7 @@ import { Select, type SelectProps } from '@navikt/ds-react';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
 import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
+import { getReadOnlyClassName, getReadOnlyLabel, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 import styles from './rhfSelect.module.css';
 
@@ -19,7 +20,8 @@ type Props<T extends FieldValues> = {
   hideValueOnDisable?: boolean;
   control: UseControllerProps<T>['control'];
   align?: 'left' | 'right';
-} & Omit<UseControllerProps<T>, 'control'> &
+} & ReadOnlyVariantProps &
+  Omit<UseControllerProps<T>, 'control'> &
   Omit<SelectProps, 'children' | 'value' | 'defaultValue' | 'onChange'>;
 
 export const RhfSelect = <T extends FieldValues>({
@@ -27,6 +29,7 @@ export const RhfSelect = <T extends FieldValues>({
   selectValues,
   validate = [],
   readOnly = false,
+  readOnlyVariant = 'text',
   hideValueOnDisable = false,
   onChange,
   hideLabel,
@@ -36,6 +39,7 @@ export const RhfSelect = <T extends FieldValues>({
   control,
   disabled,
   align,
+  className = align === 'right' ? styles.alignRight : undefined,
   ...rest
 }: Props<T>) => {
   const {
@@ -52,7 +56,7 @@ export const RhfSelect = <T extends FieldValues>({
     },
   });
 
-  if (readOnly) {
+  if (readOnly && readOnlyVariant === 'text') {
     const option = selectValues.map(getOptionProps).find(o => o.value === field.value);
     const value = option ? option.children : undefined;
     return (
@@ -72,10 +76,15 @@ export const RhfSelect = <T extends FieldValues>({
       ref={ref}
       size={size}
       error={getError(errors, name)}
-      label={label}
-      className={align === 'right' ? styles.alignRight : undefined}
+      label={getReadOnlyLabel(label, readOnly && isEdited)}
+      className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
+      readOnly={readOnly}
+      aria-readonly={readOnly && !disabled ? true : undefined}
       value={(hideValueOnDisable && disabled) || noCorrespondingOptionFound ? '' : field.value}
       onChange={evt => {
+        if (readOnly) {
+          return;
+        }
         if (onChange) {
           onChange(evt);
         }

@@ -1,8 +1,4 @@
-.noReadOnlyIcon {
-  legend > svg {
-    display: none;
-  }
-  label > svg {
-    display: none;
-  }
+/* stylelint-disable-next-line aksel/no-class-override -- Aksel har ingen prop for å skjule bare låsikonet. */
+.unlocked :global(.aksel-form-field__readonly-icon) {
+  display: none;
 }

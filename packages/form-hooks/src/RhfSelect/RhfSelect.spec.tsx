@@ -4,7 +4,7 @@ import { expect, vi } from 'vitest';
 
 import * as stories from './RhfSelect.stories';
 
-export const { Default, MedVerdi, ReadOnly, Deaktivert, MedValidering } = stories;
+export const { Default, MedVerdi, ReadOnly, MedValidering } = stories;
 
 describe('RhfSelect', () => {
   it('skal sende valgt verdi, ikke visningsteksten', async () => {
@@ -38,16 +38,33 @@ describe('RhfSelect', () => {
   it('skal vise teksten til valgt alternativ uten et select-felt i lesemodus', async () => {
     await ReadOnly.run();
 
-    expect(screen.getByText('Label')).toBeInTheDocument();
-    expect(screen.getByText('Test 3')).toBeInTheDocument();
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByText('Readonly som tekst')).toBeInTheDocument();
+    expect(screen.getByText('Test 3', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Readonly som tekst' })).not.toBeInTheDocument();
+  });
+
+  it('beholder valgt alternativ og skjemaverdi i den nye lesemodusen', async () => {
+    const onSubmit = vi.fn();
+    const onChange = vi.fn();
+    await MedVerdi.run({
+      args: { ...MedVerdi.composed.args, readOnly: true, readOnlyVariant: 'input-locked', onChange },
+      parameters: { ...MedVerdi.composed.parameters, onSubmit },
+    });
+
+    const select = screen.getByRole('combobox', { name: /Label/ });
+    expect(select).toHaveAttribute('aria-readonly', 'true');
+    await userEvent.selectOptions(select, 'value4');
+    expect(select).toHaveValue('value3');
+    expect(onChange).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ field: 'value3' }));
   });
 
   it('skal deaktivere select-feltet når disabled er satt', async () => {
-    await Deaktivert.run();
+    await ReadOnly.run();
 
-    const select = screen.getByRole('combobox', { name: 'Label' });
-    expect(select).toHaveAccessibleDescription('Dette er en dropdown som er deaktivert');
+    const select = screen.getByRole('combobox', { name: 'Deaktivert' });
     expect(select).toBeDisabled();
     expect(select).toHaveValue('value3');
     await userEvent.selectOptions(select, 'value4');
@@ -56,9 +73,9 @@ describe('RhfSelect', () => {
 
   it('skal skjule verdien ved deaktivering uten å slette skjemaverdien', async () => {
     const onSubmit = vi.fn();
-    await Deaktivert.run({
-      args: { ...Deaktivert.composed.args, hideValueOnDisable: true },
-      parameters: { ...Deaktivert.composed.parameters, onSubmit },
+    await MedVerdi.run({
+      args: { ...MedVerdi.composed.args, disabled: true, hideValueOnDisable: true },
+      parameters: { ...MedVerdi.composed.parameters, onSubmit },
     });
 
     expect(screen.getByRole('combobox')).toBeDisabled();

@@ -1,5 +1,6 @@
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { Feltvarianter } from '../../.storybook/Feltvarianter';
 import { RhfTextField } from './RhfTextField';
 
 const meta = preview.meta({
@@ -32,11 +33,17 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: MedVerdi.input.parameters,
-  args: {
-    description: 'Dette er et inputfelt som er readonly',
-    readOnly: true,
+  name: 'Feltvarianter',
+  parameters: {
+    defaultValues: {
+      editable: 'Hei hei',
+      field: 'Hei hei',
+      unlocked: 'Hei hei',
+      locked: 'Hei hei',
+      disabled: 'Hei hei',
+    },
   },
+  render: args => <Feltvarianter>{(felt, label) => <RhfTextField {...args} {...felt} label={label} />}</Feltvarianter>,
 });
 
 export const Høyrestilt = meta.story({
