@@ -2,6 +2,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
 
+import { TIDENES_ENDE } from '@navikt/ft-utils';
+
 import * as stories from './BeregningFaktaIndex.stories';
 
 const {
@@ -527,6 +529,37 @@ describe('BeregningFaktaIndex', () => {
         ],
       },
     ]);
+  });
+
+  it.each([
+    ['ingen ny dato', '', TIDENES_ENDE],
+    ['ny sluttdato', '31.01.2022', '2022-01-31'],
+  ])('viser tomt til-datofelt for åpen aktivitet og lagrer med %s', async (_tilfelle, nyDato, forventetTom) => {
+    const lagre = vi.fn();
+    render(<KanOverstyreBGUtenAvklaringsbehov.Component submitCallback={lagre} />);
+
+    await userEvent.click(screen.getAllByTestId('overstyringsknapp')[0]);
+    const tabell = screen.getByRole('table', { name: /Aktiviteter som gir skjæringstidspunkt/ });
+    const tilDato = within(tabell).getByRole('textbox');
+    expect(tilDato).toHaveValue('');
+
+    if (nyDato) {
+      await userEvent.type(tilDato, nyDato);
+    }
+    await userEvent.type(screen.getByLabelText('Begrunnelse'), 'Overstyrer aktiviteten');
+    await userEvent.click(finnOverstyrSubmitknapp());
+
+    await waitFor(() =>
+      expect(lagre).toHaveBeenCalledWith([
+        expect.objectContaining({
+          grunnlag: [
+            expect.objectContaining({
+              beregningsaktivitetLagreDtoList: [expect.objectContaining({ tom: forventetTom })],
+            }),
+          ],
+        }),
+      ]),
+    );
   });
 
   it('skal kunne overstyre når det ikke finnes avklaringsbehov', async () => {

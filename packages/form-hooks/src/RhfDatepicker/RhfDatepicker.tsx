@@ -5,7 +5,7 @@ import { DatePicker, type DatePickerProps, useDatepicker } from '@navikt/ds-reac
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 
-import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/ft-utils';
+import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT, TIDENES_ENDE } from '@navikt/ft-utils';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
 import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
@@ -15,6 +15,7 @@ dayjs.extend(customParseFormat);
 type Props<T extends FieldValues> = {
   label?: ReactNode;
   hideLabel?: boolean;
+  hideTidenesEnde?: boolean;
   description?: ReactNode;
   size?: 'medium' | 'small';
   readOnly?: boolean;
@@ -34,6 +35,7 @@ export const RhfDatepicker = <T extends FieldValues>({
   description,
   validate = [],
   hideLabel,
+  hideTidenesEnde,
   readOnly,
   size = 'small',
   onChange,
@@ -61,10 +63,11 @@ export const RhfDatepicker = <T extends FieldValues>({
     },
   });
 
+  const visningsdato = hideTidenesEnde && field.value === TIDENES_ENDE ? '' : field.value;
   // Feltet kan inneholde ugyldig råtekst (f.eks. fra mellomlagring), og den må ikke sendes videre som Date til Aksel
-  const gyldigDato = parseIsoDato(field.value);
+  const gyldigDato = parseIsoDato(visningsdato);
   const visningsverdi =
-    gyldigDato?.format(DDMMYYYY_DATE_FORMAT) ?? (typeof field.value === 'string' ? field.value : '');
+    gyldigDato?.format(DDMMYYYY_DATE_FORMAT) ?? (typeof visningsdato === 'string' ? visningsdato : '');
   const [fieldValue, setFieldValue] = useState<string>(visningsverdi);
 
   const { datepickerProps, inputProps } = useDatepicker({

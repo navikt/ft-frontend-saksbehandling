@@ -8,7 +8,7 @@ import { RhfDatepicker, RhfRadioGroup } from '@navikt/ft-form-hooks';
 import { dateAfterOrEqual, hasValidDate, required } from '@navikt/ft-form-validators';
 import type { ArbeidsgiverOpplysningerPerId, BeregningAktivitet } from '@navikt/ft-types';
 import { DateLabel, EditedIcon, PeriodLabel } from '@navikt/ft-ui-komponenter';
-import { formaterArbeidsgiver } from '@navikt/ft-utils';
+import { formaterArbeidsgiver, TIDENES_ENDE } from '@navikt/ft-utils';
 
 import type { AvklarAktiviteterFormValues } from '../../typer/AvklarAktiviteterFormValues';
 import type { KodeverkForPanel } from '../../typer/KodeverkForPanel';
@@ -75,16 +75,21 @@ export const VurderAktiviteterTabellRad = ({
       <Table.DataCell textSize="small">
         {!erOverstyrt && <PeriodLabel dateStringFom={aktivitet.fom} dateStringTom={aktivitet.tom} />}
         {erOverstyrt && (
-          <HStack gap="space-8" align="center">
+          <HStack gap="space-8" align="center" wrap={readOnly}>
             <DateLabel dateString={aktivitet.fom} />
             <span>-</span>
             <RhfDatepicker
               name={`avklarAktiviteterForm.${fieldId}.aktiviteterValues.${lagAktivitetFieldId(aktivitet)}.tom`}
               control={control}
-              validate={[required, hasValidDate, dateAfterOrEqual(aktivitet.fom)]}
+              validate={[
+                required,
+                dato => (aktivitet.tom === TIDENES_ENDE && dato === TIDENES_ENDE ? null : hasValidDate(dato)),
+                dateAfterOrEqual(aktivitet.fom),
+              ]}
               readOnly={readOnly}
               size="small"
               hideLabel
+              hideTidenesEnde={!readOnly}
             />
           </HStack>
         )}
