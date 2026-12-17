@@ -64,11 +64,7 @@ export const VurderAktiviteterTabell = ({
   return (
     <VStack gap="space-8">
       {finnHeading(aktiviteter, tomDatoForAktivitetGruppe, headingId)}
-      <Table
-        size="small"
-        className={erOverstyrt && !readOnly ? `${styles.table} ${styles.redigerbarTabell}` : styles.table}
-        aria-labelledby={headingId}
-      >
+      <Table size="small" className={styles.table} aria-labelledby={headingId}>
         <Table.Header>
           <Table.Row>
             <Table.HeaderCell textSize="small">
