@@ -2,7 +2,7 @@
   "BeregningsgrunnlagProsessIndex.Title": "Beregning",
   "BeregningsgrunnlagProsessIndex.TilVurdering": "Til vurdering",
   "BeregningsgrunnlagProsessIndex.IkkeTilstrekkeligInntektsgrunnlag": "Ikke tilstrekkelig inntektsgrunnlag",
-  "BeregningsgrunnlagProsessIndex.IkkeDokumentertInntektstap": "Ikke dokumentert inntektstap jf. § 9-3",
+  "BeregningsgrunnlagProsessIndex.IkkeInntektstap": "Ikke inntektstap for perioden",
   "BeregningsgrunnlagProsessIndex.HarIkkeBeregningsregler": "Har ikke beregningsregler (trer i kraft 1 jan. 2019). Sak overført til Infotrygd.",
 
   "BeregningForm.Beregning.Tittel": "Grunnlag for beregning",
@@ -162,6 +162,7 @@
   "OppsummertGrunnlagPanel.Dagsats": "Dagsats (årsinntekt/260 dager)",
   "OppsummertGrunnlagPanel.VilkarIkkeOppfylt": "Beløpet er under 1/2 G (G = {grunnbeløp}) - søker har ikke rett til ytelse",
   "OppsummertGrunnlagPanel.VilkarIkkeOppfyltMidlertidigInaktiv": "Beløpet er under 1 G (G = {grunnbeløp}) - søker har ikke rett til ytelse",
+  "OppsummertGrunnlagPanel.BeregningsgrunnlagsvilkarIkkeOppfylt": "Beregningsgrunnlagsvilkåret er ikke oppfylt.",
   "OppsummertGrunnlagPanel.UkjentAndel": "Ukjent andel",
 
   "Søknad.Tittel": "Opplysninger fra søknad",
