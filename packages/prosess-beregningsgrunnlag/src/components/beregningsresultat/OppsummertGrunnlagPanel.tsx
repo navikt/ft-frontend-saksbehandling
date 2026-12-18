@@ -93,16 +93,27 @@ const finnDagsats = (tabellData: TabellData, ytelseGrunnlag?: YtelseGrunnlag): n
   return tabellData.dagsats || 0;
 };
 
-const lagIkkeOppfyltVisning = (grunnbeløp: number, erMidlertidigInaktiv: boolean): ReactElement => (
+const finnAvslagstekst = (avslagKode: Vilkårperiode['avslagKode']): MessageId => {
+  switch (avslagKode) {
+    case '1041':
+      return 'OppsummertGrunnlagPanel.VilkarIkkeOppfylt';
+    case '1042':
+      return 'OppsummertGrunnlagPanel.VilkarIkkeOppfyltMidlertidigInaktiv';
+    case '1043':
+      return 'BeregningsgrunnlagProsessIndex.IkkeTilstrekkeligInntektsgrunnlag';
+    case '1044':
+      return 'BeregningsgrunnlagProsessIndex.IkkeDokumentertInntektstap';
+    default:
+      return 'OppsummertGrunnlagPanel.BeregningsgrunnlagsvilkarIkkeOppfylt';
+  }
+};
+
+const lagIkkeOppfyltVisning = (grunnbeløp: number, avslagstekst: MessageId): ReactElement => (
   <HStack gap="space-8">
     <XMarkOctagonFillIcon className={styles.avslåttIkon} aria-hidden />
     <BodyShort size="small" className={styles.avslåttIkon}>
       <FormattedMessage
-        id={
-          erMidlertidigInaktiv
-            ? 'OppsummertGrunnlagPanel.VilkarIkkeOppfyltMidlertidigInaktiv'
-            : 'OppsummertGrunnlagPanel.VilkarIkkeOppfylt'
-        }
+        id={avslagstekst}
         values={{
           grunnbeløp: formatCurrencyNoKr(grunnbeløp),
           b: BTag,
@@ -111,9 +122,6 @@ const lagIkkeOppfyltVisning = (grunnbeløp: number, erMidlertidigInaktiv: boolea
     </BodyShort>
   </HStack>
 );
-
-const sjekkErMidlertidigInaktiv = (beregningsgrunnlag: Beregningsgrunnlag): boolean =>
-  !!beregningsgrunnlag.aktivitetStatus && beregningsgrunnlag.aktivitetStatus.includes('MIDL_INAKTIV');
 
 const lagResultatRader = (
   tabellData: TabellData,
@@ -125,7 +133,8 @@ const lagResultatRader = (
     return null;
   }
   if (vilkårPeriode.vilkarStatus === VilkårUtfallType.IKKE_OPPFYLT) {
-    return lagIkkeOppfyltVisning(beregningsgrunnlag.grunnbeløp, sjekkErMidlertidigInaktiv(beregningsgrunnlag));
+    const avslagstekst = finnAvslagstekst(vilkårPeriode.avslagKode);
+    return lagIkkeOppfyltVisning(beregningsgrunnlag.grunnbeløp, avslagstekst);
   }
   const seksG = beregningsgrunnlag.grunnbeløp * 6;
   const skalViseAvkortetRad = sumBrutto > seksG;
