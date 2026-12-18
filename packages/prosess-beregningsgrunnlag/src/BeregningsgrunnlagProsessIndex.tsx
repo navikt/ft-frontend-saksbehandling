@@ -38,9 +38,11 @@ const avslagKodeTekst = (beregningsgrunnlagsvilkar: Vilkår | null) => {
     return 'BeregningsgrunnlagProsessIndex.IkkeTilstrekkeligInntektsgrunnlag';
   }
 
-  const ikkeInntektstap = beregningsgrunnlagsvilkar?.perioder?.some(periode => periode.avslagKode === '1044');
-  if (ikkeInntektstap) {
-    return 'BeregningsgrunnlagProsessIndex.IkkeInntektstap';
+  const ikkeDokumentertInntektstap = beregningsgrunnlagsvilkar?.perioder?.some(
+    periode => periode.avslagKode === '1044',
+  );
+  if (ikkeDokumentertInntektstap) {
+    return 'BeregningsgrunnlagProsessIndex.IkkeDokumentertInntektstap';
   }
 
   return 'BeregningsgrunnlagProsessIndex.HarIkkeBeregningsregler';
@@ -113,7 +115,6 @@ export const BeregningsgrunnlagProsessIndex = ({
     skalBrukeSidemeny && styles['mainContainer--withSideMenu'],
   );
 
-   
   useEffect(() => {
     const førsteSkjæringstidspunktMedAksjonspunktIndex = menyProps.findIndex(
       menyProp => menyProp.skalVurderes && menyProp.harAvklaringsbehov,
@@ -123,7 +124,6 @@ export const BeregningsgrunnlagProsessIndex = ({
       setAktivtBeregningsgrunnlagIndeks(førsteSkjæringstidspunktMedAksjonspunktIndex);
     }
   }, [beregningsgrunnlagListe]);
-   
 
   if (
     !beregningsgrunnlagsvilkar ||

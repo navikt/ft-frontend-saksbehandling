@@ -102,7 +102,7 @@ const finnAvslagstekst = (avslagKode: Vilkårperiode['avslagKode']): MessageId =
     case '1043':
       return 'BeregningsgrunnlagProsessIndex.IkkeTilstrekkeligInntektsgrunnlag';
     case '1044':
-      return 'BeregningsgrunnlagProsessIndex.IkkeInntektstap';
+      return 'BeregningsgrunnlagProsessIndex.IkkeDokumentertInntektstap';
     default:
       return 'OppsummertGrunnlagPanel.BeregningsgrunnlagsvilkarIkkeOppfylt';
   }

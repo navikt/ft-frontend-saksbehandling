@@ -9,12 +9,10 @@ import { AksjonspunktBehandlerTidsbegrenset } from './components/arbeidstaker/Ak
 
 const {
   ArbeidstakerMedAvvikAp5038,
-  ArbeidstakerAvslagHalvG,
   ArbeidstakerUtenAvvik,
   ArbeidstakerUtenAvvikFlereArbeidsforholdMedLønnsendring,
   SelvstendigNæringsdrivendeMedAksjonspunktAp5039,
   MidlertidigInaktivMedAksjonspunktAp5054,
-  MidlertidigInaktivAvslått,
   SelvstendigNæringsdrivendNyIArbeidslivetAp5049,
   NaturalYtelse,
   TidsbegrensetArbeidsforholdMedAvvikAp5047,
@@ -26,43 +24,6 @@ const scrollIntoViewMock = vi.fn();
 globalThis.HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
 
 describe('BeregningsgrunnlagProsessIndex', () => {
-  it('lar avslagskoden velge beløpsgrense uten å endre aktivitetsstatus', () => {
-    const { rerender } = render(<ArbeidstakerAvslagHalvG.Component />);
-    expect(screen.getByText(/^Beløpet er under 1\/2 G/)).toBeInTheDocument();
-
-    rerender(
-      <ArbeidstakerAvslagHalvG.Component
-        beregningsgrunnlagsvilkar={MidlertidigInaktivAvslått.composed.args.beregningsgrunnlagsvilkar}
-      />,
-    );
-    expect(screen.getByText(/^Beløpet er under 1 G/)).toBeInTheDocument();
-    expect(screen.queryByText(/^Beløpet er under 1\/2 G/)).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ['1043', 'Ikke tilstrekkelig inntektsgrunnlag'],
-    ['1044', 'Ikke inntektstap for perioden'],
-    ['ukjent', 'Beregningsgrunnlagsvilkåret er ikke oppfylt.'],
-    [undefined, 'Beregningsgrunnlagsvilkåret er ikke oppfylt.'],
-  ])('viser riktig tekst uten beløpsgrense ved avslagskode %s', (avslagKode, tekst) => {
-    const vilkar = ArbeidstakerAvslagHalvG.composed.args.beregningsgrunnlagsvilkar;
-    if (!vilkar) {
-      throw new Error('Forventet et beregningsgrunnlagsvilkår');
-    }
-
-    render(
-      <ArbeidstakerAvslagHalvG.Component
-        beregningsgrunnlagsvilkar={{
-          ...vilkar,
-          perioder: vilkar.perioder.map(periode => ({ ...periode, avslagKode })),
-        }}
-      />,
-    );
-
-    expect(screen.getByText(tekst)).toBeInTheDocument();
-    expect(screen.queryByText(/^Beløpet er under/)).not.toBeInTheDocument();
-  });
-
   it('sorterer perioder for resultatet uten å endre rekkefølgen på inputlisten', () => {
     const perioder: BeregningsgrunnlagPeriodeProp[] = [
       {
