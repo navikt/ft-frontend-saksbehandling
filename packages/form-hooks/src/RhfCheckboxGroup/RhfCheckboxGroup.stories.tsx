@@ -2,6 +2,7 @@ import { Checkbox } from '@navikt/ds-react';
 
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { Feltvarianter } from '../../.storybook/Feltvarianter';
 import { RhfCheckboxGroup } from './RhfCheckboxGroup';
 
 const meta = preview.meta({
@@ -50,6 +51,22 @@ export const ReadOnlyMedOverstyrtMarkering = meta.story({
     isEdited: true,
     description: 'Dette er en readonly checkboxpanel med overstyrt markering',
   },
+});
+
+export const ReadOnly = meta.story({
+  name: 'Feltvarianter',
+  parameters: {
+    defaultValues: {
+      editable: ['verdi1', 'verdi3'],
+      field: ['verdi1', 'verdi3'],
+      unlocked: ['verdi1', 'verdi3'],
+      locked: ['verdi1', 'verdi3'],
+      disabled: ['verdi1', 'verdi3'],
+    },
+  },
+  render: args => (
+    <Feltvarianter>{(felt, legend) => <RhfCheckboxGroup {...args} {...felt} legend={legend} />}</Feltvarianter>
+  ),
 });
 
 export const MedValidering = meta.story({

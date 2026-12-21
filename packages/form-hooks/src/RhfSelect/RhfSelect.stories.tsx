@@ -1,5 +1,6 @@
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { Feltvarianter } from '../../.storybook/Feltvarianter';
 import { RhfSelect } from './RhfSelect';
 
 const meta = preview.meta({
@@ -48,19 +49,12 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: MedVerdi.input.parameters,
-  args: {
-    description: 'Dette er en dropdown som er readonly',
-    readOnly: true,
-    selectValues: [
-      <option value="value3" key="1">
-        Test 3
-      </option>,
-      <option value="value4" key="2">
-        Test 4
-      </option>,
-    ],
+  name: 'Feltvarianter',
+  parameters: {
+    defaultValues: { editable: 'value3', field: 'value3', unlocked: 'value3', locked: 'value3', disabled: 'value3' },
   },
+  args: { selectValues: MedVerdi.input.args.selectValues },
+  render: args => <Feltvarianter>{(felt, label) => <RhfSelect {...args} {...felt} label={label} />}</Feltvarianter>,
 });
 
 export const Høyrestilt = meta.story({
@@ -68,15 +62,6 @@ export const Høyrestilt = meta.story({
   args: {
     ...MedVerdi.input.args,
     align: 'right',
-  },
-});
-
-export const Deaktivert = meta.story({
-  parameters: MedVerdi.input.parameters,
-  args: {
-    ...MedVerdi.input.args,
-    description: 'Dette er en dropdown som er deaktivert',
-    disabled: true,
   },
 });
 
