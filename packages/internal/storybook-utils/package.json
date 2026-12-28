@@ -18,12 +18,12 @@
   "devDependencies": {
     "@navikt/ft-config-eslint": "workspace:^",
     "@navikt/ft-config-typescript": "workspace:^",
-    "@storybook/react-vite": "11.0.4",
+    "@storybook/react-vite": "11.0.7",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "eslint": "10.15.0",
     "react-dom": "19.3.1",
-    "storybook": "11.0.4",
+    "storybook": "11.0.7",
     "typescript": "6.0.3",
     "vite": "8.4.3"
   },
