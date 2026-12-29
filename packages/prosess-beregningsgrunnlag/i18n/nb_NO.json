@@ -162,6 +162,7 @@
   "OppsummertGrunnlagPanel.Dagsats": "Dagsats (årsinntekt/260 dager)",
   "OppsummertGrunnlagPanel.VilkarIkkeOppfylt": "Beløpet er under 1/2 G (G = {grunnbeløp}) - søker har ikke rett til ytelse",
   "OppsummertGrunnlagPanel.VilkarIkkeOppfyltMidlertidigInaktiv": "Beløpet er under 1 G (G = {grunnbeløp}) - søker har ikke rett til ytelse",
+  "OppsummertGrunnlagPanel.BeregningsgrunnlagsvilkarIkkeOppfylt": "Beregningsgrunnlagsvilkåret er ikke oppfylt.",
   "OppsummertGrunnlagPanel.UkjentAndel": "Ukjent andel",
 
   "Søknad.Tittel": "Opplysninger fra søknad",

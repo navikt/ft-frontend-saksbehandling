@@ -175,6 +175,11 @@ const vilkarMedUtfall = (kode: VilkårUtfallType, fom?: string, tom?: string): V
   overstyrbar: true,
 });
 
+const vilkarMedAvslag = (avslagKode: string): Vilkår => {
+  const vilkar = vilkarMedUtfall(VilkårUtfallType.IKKE_OPPFYLT);
+  return { ...vilkar, perioder: vilkar.perioder.map(periode => ({ ...periode, avslagKode })) };
+};
+
 const arbeidsgiverOpplysninger: ArbeidsgiverOpplysningerPerId = {
   999999996: {
     identifikator: '999999996',
@@ -539,7 +544,7 @@ export const MidlertidigInaktivAvslått = meta.story({
         [],
       ),
     ],
-    beregningsgrunnlagsvilkar: vilkarMedUtfall(VilkårUtfallType.IKKE_OPPFYLT),
+    beregningsgrunnlagsvilkar: vilkarMedAvslag('1042'),
   },
 });
 
@@ -1306,7 +1311,7 @@ export const ArbeidstakerAvslagHalvG = meta.story({
         malSGGrunnlag(SammenligningType.AT_FL),
       ]),
     ],
-    beregningsgrunnlagsvilkar: vilkarMedUtfall(VilkårUtfallType.IKKE_OPPFYLT),
+    beregningsgrunnlagsvilkar: vilkarMedAvslag('1041'),
   },
 });
 
