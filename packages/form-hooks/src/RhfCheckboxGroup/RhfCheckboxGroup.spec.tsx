@@ -4,9 +4,18 @@ import { expect } from 'vitest';
 
 import * as stories from './RhfCheckboxGroup.stories';
 
-const { Default, MedValidering } = stories;
+const { Default, MedValidering, ReadOnlyMedOverstyrtMarkering } = stories;
 
 describe('RhfCheckboxGroup', () => {
+  it('viser bare valgte alternativer som tekst', async () => {
+    await ReadOnlyMedOverstyrtMarkering.run({
+      args: { ...ReadOnlyMedOverstyrtMarkering.composed.args, readOnlyVariant: 'text' },
+    });
+
+    expect(screen.getByText('Verdi 1, Verdi 3')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
   it('skal sette verdi', async () => {
     await Default.run();
     expect(screen.getByText('Legend')).toBeInTheDocument();

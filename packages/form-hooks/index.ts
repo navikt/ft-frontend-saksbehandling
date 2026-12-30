@@ -11,3 +11,4 @@ export { RhfTextarea } from './src/RhfTextarea/RhfTextarea';
 export { RhfForm } from './src/RhfForm';
 export { RhfFieldArray, RhfFieldArrayAppendButton, RhfFieldArrayRemoveButton } from './src/RhfFieldArray/RhfFieldArray';
 export { useCustomValidation } from './src/useCustomValidation';
+export type { ReadOnlyVariant } from './src/readOnlyVariant';

@@ -1,5 +1,6 @@
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { Feltvarianter } from '../../.storybook/Feltvarianter';
 import { RhfNumericField } from './RhfNumericField';
 
 const meta = preview.meta({
@@ -33,11 +34,11 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: { defaultValues: { field: 45.1 } },
-  args: {
-    description: 'Dette er et nummerfelt som er readonly',
-    readOnly: true,
-  },
+  name: 'Feltvarianter',
+  parameters: { defaultValues: { editable: 45.1, field: 45.1, unlocked: 45.1, locked: 45.1, disabled: 45.1 } },
+  render: args => (
+    <Feltvarianter>{(felt, label) => <RhfNumericField {...args} {...felt} label={label} />}</Feltvarianter>
+  ),
 });
 
 export const MedValidering = meta.story({

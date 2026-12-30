@@ -5,6 +5,7 @@ import { Tag, Textarea, type TextareaProps } from '@navikt/ds-react';
 
 import { getError, getValidationRules, type ValidationReturnType } from '../formUtils';
 import { ReadOnlyField } from '../ReadOnlyField/ReadOnlyField';
+import { getReadOnlyClassName, getReadOnlyLabel, type ReadOnlyVariantProps } from '../readOnlyVariant';
 
 import styles from './rhfTextarea.module.css';
 
@@ -21,7 +22,8 @@ type Props<T extends FieldValues> = {
   parse?: (value: string | number) => string | number;
   isEdited?: boolean;
   control: UseControllerProps<T>['control'];
-} & Omit<TextareaProps, 'value' | 'defaultValue'> &
+} & ReadOnlyVariantProps &
+  Omit<TextareaProps, 'value' | 'defaultValue'> &
   Omit<UseControllerProps<T>, 'control'>;
 
 export const RhfTextarea = <T extends FieldValues>({
@@ -30,12 +32,14 @@ export const RhfTextarea = <T extends FieldValues>({
   label,
   hideLabel,
   readOnly,
+  readOnlyVariant = 'text',
   badges,
   validate = [],
   parse = value => value,
   isEdited,
   autoComplete = 'off',
   size = 'small',
+  className,
   ...props
 }: Props<T>) => {
   const {
@@ -50,7 +54,7 @@ export const RhfTextarea = <T extends FieldValues>({
     },
   });
 
-  if (readOnly) {
+  if (readOnly && readOnlyVariant === 'text') {
     return (
       <ReadOnlyField
         size={size}
@@ -75,12 +79,18 @@ export const RhfTextarea = <T extends FieldValues>({
         </div>
       )}
       <Textarea
+        className={getReadOnlyClassName(className, readOnly, readOnlyVariant)}
         size={size}
-        label={label}
+        label={getReadOnlyLabel(label, readOnly && isEdited)}
+        readOnly={readOnly}
         hideLabel={hideLabel}
         autoComplete={autoComplete}
         {...field}
-        onChange={event => field.onChange(event.currentTarget.value !== '' ? parse(event.currentTarget.value) : null)}
+        onChange={event => {
+          if (!readOnly) {
+            field.onChange(event.currentTarget.value !== '' ? parse(event.currentTarget.value) : null);
+          }
+        }}
         value={field.value ? field.value : ''}
         error={getError(errors, name)}
         {...props}

@@ -76,6 +76,15 @@ describe('RhfDatepicker', () => {
     expect(screen.getByLabelText('Label')).toHaveValue('11.10.2022');
   });
 
+  it('viser datoen i et skrivebeskyttet felt uten aktiv kalenderknapp', async () => {
+    await MedVerdi.run({ args: { ...MedVerdi.composed.args, readOnly: true, readOnlyVariant: 'input' } });
+
+    const felt = screen.getByRole('textbox', { name: 'Label' });
+    expect(felt).toHaveAttribute('readonly');
+    expect(felt).toHaveValue('11.10.2022');
+    expect(screen.getByRole('button', { name: /datovelger/i })).toBeDisabled();
+  });
+
   it('skal fokusere datofeltet ved valideringsfeil', async () => {
     await MedValidering.run();
 

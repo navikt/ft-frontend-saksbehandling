@@ -1,5 +1,6 @@
 import preview from '../../../internal/storybook/.storybook/preview';
 import { rhfDecorator } from '../../.storybook/decorators';
+import { Feltvarianter } from '../../.storybook/Feltvarianter';
 import { RhfTextarea } from './RhfTextarea';
 
 const meta = preview.meta({
@@ -35,11 +36,17 @@ export const MedVerdi = meta.story({
 });
 
 export const ReadOnly = meta.story({
-  parameters: MedVerdi.input.parameters,
-  args: {
-    description: 'Dette er et tekstfelt som er readonly',
-    readOnly: true,
+  name: 'Feltvarianter',
+  parameters: {
+    defaultValues: {
+      editable: 'Første linje.\nAndre linje.',
+      field: 'Første linje.\nAndre linje.',
+      unlocked: 'Første linje.\nAndre linje.',
+      locked: 'Første linje.\nAndre linje.',
+      disabled: 'Første linje.\nAndre linje.',
+    },
   },
+  render: args => <Feltvarianter>{(felt, label) => <RhfTextarea {...args} {...felt} label={label} />}</Feltvarianter>,
 });
 
 export const MedMaxLength = meta.story({
