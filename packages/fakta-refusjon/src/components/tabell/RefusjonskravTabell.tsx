@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { BriefcaseClockIcon, HourglassBottomFilledIcon, PersonHeadsetIcon } from '@navikt/aksel-icons';
@@ -11,6 +11,7 @@ import { finnRefusjonsstart, refusjonsandelNøkkel, sammenlignAndelerEtterRefusj
 
 interface Props {
   rader: RefusjonsandelDto[];
+  raderMedFeil?: number[];
   dokumenter: Saksdokument[];
   renderRowContent: (andel: RefusjonsandelDto, andelIndex: number, dokument?: Saksdokument) => ReactNode;
   åpneRader: Set<number>;
@@ -24,6 +25,7 @@ interface RefusjonSortering extends SortState {
 
 export const RefusjonskravTabell = ({
   rader,
+  raderMedFeil,
   dokumenter,
   renderRowContent,
   formaterArbeidsgiverNavn,
@@ -31,6 +33,22 @@ export const RefusjonskravTabell = ({
   onOpenChange,
 }: Props) => {
   const [sortering, setSortering] = useState<RefusjonSortering>();
+  const tabellRef = useRef<HTMLTableElement>(null);
+
+  useLayoutEffect(() => {
+    if (!raderMedFeil?.length) {
+      return;
+    }
+
+    const radknapp = Array.from(
+      tabellRef.current?.querySelectorAll<HTMLButtonElement>('tr[data-andel-index] button[aria-controls]') ?? [],
+    ).find(knapp => raderMedFeil.includes(Number(knapp.closest('tr')?.dataset['andelIndex'])));
+    if (radknapp) {
+      const radinnhold = radknapp.ownerDocument.getElementById(radknapp.getAttribute('aria-controls') ?? '');
+      const felt = radinnhold?.querySelector<HTMLElement>('input[aria-invalid="true"], select[aria-invalid="true"]');
+      (felt ?? radknapp).focus();
+    }
+  }, [raderMedFeil]);
 
   const raderMedIndeks = rader.map((andel, andelIndex) => ({
     andel,
@@ -45,6 +63,7 @@ export const RefusjonskravTabell = ({
 
   return (
     <Table
+      ref={tabellRef}
       sort={sortering}
       onSortChange={orderBy => {
         if (orderBy === 'arbeidsgiver' || orderBy === 'refusjonFra') {
@@ -84,6 +103,7 @@ export const RefusjonskravTabell = ({
           return (
             <Table.ExpandableRow
               key={refusjonsandelNøkkel(andel)}
+              data-andel-index={andelIndex}
               content={content}
               togglePlacement="right"
               open={åpneRader.has(andelIndex)}
