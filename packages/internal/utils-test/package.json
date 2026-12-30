@@ -13,13 +13,13 @@
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-intl": "12.2.3"
+    "react-intl": "13.0.0"
   },
   "devDependencies": {
     "@navikt/ft-config-eslint": "workspace:^",
     "@navikt/ft-config-typescript": "workspace:^",
-    "@types/react": "19.3.0",
-    "eslint": "10.15.0",
+    "@types/react": "19.3.4",
+    "eslint": "10.17.0",
     "typescript": "6.0.3"
   }
 }
